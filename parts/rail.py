@@ -47,6 +47,8 @@ def make_rail(num_teeth: int = params.WALL_RAIL_TEETH, **overrides) -> cq.Workpl
         "wall_screw_cbore_d": params.WALL_SCREW_CBORE_D,
         "wall_screw_cbore_depth": params.WALL_SCREW_CBORE_DEPTH,
         "wall_screw_count": params.WALL_SCREW_COUNT,
+        "dual_bolt_ends": False,
+        "wall_screw_y2": params.TABLE_RAIL_SCREW_Z2,
         "end_insert_d": params.M3_INSERT_D,
         "end_insert_depth": params.M3_INSERT_DEPTH,
         "end_screw_z": params.END_STOP_SCREW_Z,
@@ -112,6 +114,9 @@ def make_rail(num_teeth: int = params.WALL_RAIL_TEETH, **overrides) -> cq.Workpl
         screw_xs = [-0.5 * span + i * (span / (n_screws - 1)) for i in range(n_screws)]
 
     screw_pts = [(x, screw_y) for x in screw_xs]
+    if cfg["dual_bolt_ends"] and len(screw_xs) >= 2:
+        screw_pts.append((screw_xs[0], cfg["wall_screw_y2"]))
+        screw_pts.append((screw_xs[-1], cfg["wall_screw_y2"]))
     rail = (
         rail.faces(">Z[-2]")  # pocket floor at Z = back_t
         .workplane()

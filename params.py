@@ -62,6 +62,16 @@ M4_WASHER_D = 9.4
 M4_NUT_AF = 7.0     # across flats
 M4_NUT_H = 3.2
 
+# M8 clamp screw, hex nut & flat washer (for wide-range table C-clamp)
+M8_CLEAR_D = 8.6
+M8_NUT_AF = 13.0
+M8_NUT_AC = M8_NUT_AF / math.cos(math.radians(30.0))  # 15.01 mm across corners
+M8_NUT_H = 6.5
+M8_HEAD_AF = 13.0
+M8_HEAD_H = 5.5
+M8_WASHER_OD = 16.0
+M8_WASHER_T = 1.6
+
 # 1/4"-20 UNC camera mounting bolt / D-ring thumbscrew
 CAM_BOLT_NOMINAL_D = 0.25 * IN  # 6.35 mm
 CAM_BOLT_CLEAR_D = 6.8
@@ -115,8 +125,8 @@ PAWL_TEETH = 3
 WALL_RAIL_TEETH = 54
 WALL_RAIL_LEN = WALL_RAIL_TEETH * RACK_PITCH    # 254.469 mm (10.02 in)
 
-TABLE_RAIL_TEETH = 63
-TABLE_RAIL_LEN = TABLE_RAIL_TEETH * RACK_PITCH  # 296.881 mm (11.69 in)
+TABLE_RAIL_TEETH = 62
+TABLE_RAIL_LEN = TABLE_RAIL_TEETH * RACK_PITCH  # 292.168 mm (11.50 in, even count -> center lock at x=0)
 
 COUPON_RAIL_TEETH = 8
 COUPON_RAIL_LEN = COUPON_RAIL_TEETH * RACK_PITCH  # 37.699 mm
@@ -217,3 +227,35 @@ CAM_BOLT_DZ_FROM_TILT = -3.5               # Z = 8.0 mm
 CRADLE_LIP_HEIGHT = 3.2
 CRADLE_LIP_CLEAR = 0.30      # per-side anti-twist clearance around 29 mm cube
 CRADLE_FRONT_SETBACK = 6.0   # anti-twist walls stop 6 mm behind front camera face
+
+# ---------------------------------------------------------------------------
+# Phase 2: Rear table-clamped mount (~1 ft / 63T rail + 2x C-clamps + 2x risers)
+# ---------------------------------------------------------------------------
+TABLE_RAIL_SCREW_Z2 = -7.0   # secondary anti-twist M4 rail hole (14 mm below +7.0 primary hole)
+
+# Wide-range screw C-clamp (tabletop surface at Z = 0, edge at Y = 0, table extends -Y)
+CLAMP_JAW_OPENING = 68.0     # raw throat opening -> 10..64 mm range with 2 mm grip pads
+CLAMP_THROAT_BITE = 52.0     # inward bite onto tabletop (-Y)
+CLAMP_WIDTH = 34.0           # X_local width ([-17, +17])
+CLAMP_SPINE_T = 18.0         # Y in [+2, +20] outside front table edge
+CLAMP_TOP_JAW_T = 15.0       # Z in [+2, +17] above 2 mm top pad recess
+CLAMP_BOT_JAW_T = 18.0       # Z in [-86, -68] housing captured M8 nut + jam nut recess
+CLAMP_PAD_RECESS = 2.0
+CLAMP_SCREW_Y = -28.0        # M8 screw centerline (centered in jaw bite)
+CLAMP_DECK_Y_MIN = -48.0
+CLAMP_DECK_Y_MAX = 16.0
+CLAMP_BOLT_XS = (-8.5, 8.5)
+CLAMP_BOLT_YS = (-40.0, 8.0)
+
+CLAMP_KNOB_D = 44.0
+CLAMP_KNOB_H = 16.0
+CLAMP_SWIVEL_PAD_D = 32.0
+CLAMP_SWIVEL_PAD_H = 9.5
+
+# Modular edge-printed riser (Z_table = 17.0 -> rail centerline Z_table = 180.0 mm)
+TABLE_RISER_HEIGHT = 180.0   # tabletop to rear rail centerline (mm); swaps cleanly for any table height
+RISER_WIDTH = 28.0           # X_local in [-14, +14] (uniform width -> 0 overhangs when printed flat)
+RISER_BASE_T = 8.0           # Z_table in [17, 25]
+RISER_RAIL_BACK_Y = -10.0    # rail backplate sits 10 mm back over the table to center CoM
+RISER_COL_T = 12.0           # Y in [-22, -10]
+RISER_OUTER_X = 0.5 * (TABLE_RAIL_LEN - 64.0)  # 116.4405 mm (exact outer rail_table screw X)

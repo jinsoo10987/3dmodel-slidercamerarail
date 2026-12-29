@@ -16,6 +16,13 @@ from parts.rack_lock import make_rack_lock, make_lock_thumb_cap
 from parts.pan_tilt import make_pan_tilt
 from parts.camera_cradle import make_camera_cradle
 from parts.test_fit_coupon import make_test_fit_coupon
+from parts.table_clamp import (
+    make_table_clamp,
+    make_clamp_knob,
+    make_clamp_swivel_pad,
+    make_clamp_pad,
+)
+from parts.riser import make_riser
 
 OUT_DIR = Path(__file__).resolve().parent / "out"
 MESH_TOLERANCE = 0.01
@@ -23,6 +30,7 @@ MESH_ANGULAR_TOLERANCE = 0.1
 
 PART_BUILDERS: dict[str, Callable[[], cq.Workplane]] = {
     "rail_wall": lambda: make_rail(num_teeth=params.WALL_RAIL_TEETH),
+    "rail_table": lambda: make_rail(num_teeth=params.TABLE_RAIL_TEETH, dual_bolt_ends=True),
     "gib": make_gib,
     "end_stop": make_end_stop,
     "carriage": make_carriage,
@@ -32,6 +40,11 @@ PART_BUILDERS: dict[str, Callable[[], cq.Workplane]] = {
     "pan_tilt": make_pan_tilt,
     "camera_cradle": make_camera_cradle,
     "test_fit_coupon": make_test_fit_coupon,
+    "table_clamp": make_table_clamp,
+    "clamp_knob": make_clamp_knob,
+    "clamp_swivel_pad": make_clamp_swivel_pad,
+    "clamp_pad": make_clamp_pad,
+    "riser": make_riser,
 }
 
 

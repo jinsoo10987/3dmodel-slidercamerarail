@@ -23,6 +23,13 @@ from parts.pinion_knob import make_pinion_knob
 from parts.rack_lock import make_rack_lock, make_lock_thumb_cap
 from parts.pan_tilt import make_pan_tilt
 from parts.camera_cradle import make_camera_cradle
+from parts.table_clamp import (
+    make_table_clamp,
+    make_clamp_knob,
+    make_clamp_swivel_pad,
+    make_clamp_pad,
+)
+from parts.riser import make_riser
 
 
 def _place_on_camera_head(
@@ -41,21 +48,23 @@ def _place_on_camera_head(
     )
 
 
-def get_wall_mounted_parts(
+def _get_slider_and_head_parts(
     slide_x: float = 0.0,
     pan_deg: float = 0.0,
     tilt_deg: float = 0.0,
     locked: bool = True,
     num_teeth: int = params.WALL_RAIL_TEETH,
+    rail_key: str = "rail_wall",
+    dual_bolt_ends: bool = False,
 ) -> dict[str, cq.Workplane]:
-    """Return all printed parts transformed into their mounted wall positions."""
+    """Build the shared rail, end stops, carriage, gib, pinion, lock, pan/tilt, and cradle."""
     rail_len = num_teeth * params.RACK_PITCH
     half_rail = 0.5 * rail_len
     half_carr = 0.5 * params.CARRIAGE_LEN
 
     # 1. Rail: (X_p, Y_p, Z_p) -> (-X_p, +Z_p, +Y_p)
     rail = (
-        make_rail(num_teeth=num_teeth)
+        make_rail(num_teeth=num_teeth, dual_bolt_ends=dual_bolt_ends)
         .rotate((0.0, 0.0, 0.0), (1.0, 0.0, 0.0), 90.0)
         .rotate((0.0, 0.0, 0.0), (0.0, 0.0, 1.0), 180.0)
     )
@@ -85,10 +94,7 @@ def get_wall_mounted_parts(
 
     # 5. Pinion knob: kinematically synchronized with rack tooth spaces at any slide_x
     pinion_x_wall = slide_x + params.PINION_X
-    # Space centers on rail are at -half_rail + k * RACK_PITCH
     spaces_from_left = (pinion_x_wall - (-half_rail)) / params.RACK_PITCH
-    space_phase_x = spaces_from_left * params.RACK_PITCH - 0.0  # distance from left end
-    # At integer spaces_from_left, a rack space is directly below pinion center -> tooth 0 points -Z_wall (+90 deg in XY)
     roll_deg = math.degrees((spaces_from_left % 1.0) * params.RACK_PITCH / params.PINION_PITCH_R)
     pinion_knob = (
         make_pinion_knob()
@@ -126,7 +132,7 @@ def get_wall_mounted_parts(
     camera_cradle = _place_on_camera_head(cradle_tilt_local, slide_x, pan_deg, tilt_deg)
 
     return {
-        "rail_wall": rail,
+        rail_key: rail,
         "end_stop_left": end_stop_left,
         "end_stop_right": end_stop_right,
         "carriage": carriage,
@@ -137,6 +143,92 @@ def get_wall_mounted_parts(
         "pan_tilt": pan_tilt,
         "camera_cradle": camera_cradle,
     }
+
+
+def get_wall_mounted_parts(
+    slide_x: float = 0.0,
+    pan_deg: float = 0.0,
+    tilt_deg: float = 0.0,
+    locked: bool = True,
+    num_teeth: int = params.WALL_RAIL_TEETH,
+) -> dict[str, cq.Workplane]:
+    """Return all printed parts transformed into their mounted wall positions."""
+    return _get_slider_and_head_parts(
+        slide_x=slide_x,
+        pan_deg=pan_deg,
+        tilt_deg=tilt_deg,
+        locked=locked,
+        num_teeth=num_teeth,
+        rail_key="rail_wall",
+        dual_bolt_ends=False,
+    )
+
+
+def get_table_mounted_parts(
+    slide_x: float = 0.0,
+    pan_deg: float = 0.0,
+    tilt_deg: float = 0.0,
+    table_thickness: float = 2.0 * params.IN,
+    locked: bool = True,
+    rail_height: float = params.TABLE_RISER_HEIGHT,
+) -> dict[str, cq.Workplane]:
+    """Return all printed parts for the Rear (DTL) dual-clamp table slider in table coords.
+
+    Tabletop top surface is at `Z = 0`, front edge at `Y = 0` (table extends into `-Y`).
+    """
+    slider_parts = _get_slider_and_head_parts(
+        slide_x=slide_x,
+        pan_deg=pan_deg,
+        tilt_deg=tilt_deg,
+        locked=locked,
+        num_teeth=params.TABLE_RAIL_TEETH,
+        rail_key="rail_table",
+        dual_bolt_ends=True,
+    )
+    rail_offset = (0.0, params.RISER_RAIL_BACK_Y, rail_height)
+    mounted: dict[str, cq.Workplane] = {
+        name: wp.translate(rail_offset) for name, wp in slider_parts.items()
+    }
+
+    # Build base oriented clamp, pad, swivel foot, knob, and riser centered at X = 0
+    clamp_base = (
+        make_table_clamp()
+        .translate((0.0, 0.0, -0.5 * params.CLAMP_WIDTH))
+        .rotate((0.0, 0.0, 0.0), (1.0, 0.0, 0.0), 90.0)
+        .rotate((0.0, 0.0, 0.0), (0.0, 0.0, 1.0), 90.0)
+    )
+    top_pad_base = (
+        make_clamp_pad()
+        .rotate((0.0, 0.0, 0.0), (0.0, 0.0, 1.0), 90.0)
+        .translate((0.0, -27.0, 0.0))
+    )
+    # Swivel pad rests with its Z_print=0 flat contact face against table underside (Z = -table_thickness)
+    swivel_base = (
+        make_clamp_swivel_pad()
+        .rotate((0.0, 0.0, 0.0), (1.0, 0.0, 0.0), 180.0)
+        .translate((0.0, params.CLAMP_SCREW_Y, -table_thickness))
+    )
+    # Clamp knob sits at bottom of M8 bolt below lower jaw (Z = -86 - 16)
+    knob_base = (
+        make_clamp_knob()
+        .translate((0.0, params.CLAMP_SCREW_Y, -params.CLAMP_JAW_OPENING - params.CLAMP_BOT_JAW_T - params.CLAMP_KNOB_H - 4.0))
+    )
+    clamp_deck_z = params.CLAMP_PAD_RECESS + params.CLAMP_TOP_JAW_T
+    riser_base = (
+        make_riser(rail_height=rail_height)
+        .translate((0.0, 0.0, -0.5 * params.RISER_WIDTH))
+        .rotate((0.0, 0.0, 0.0), (0.0, 1.0, 0.0), -90.0)
+        .translate((0.0, 0.0, clamp_deck_z))
+    )
+
+    for side, cx in (("left", -params.RISER_OUTER_X), ("right", params.RISER_OUTER_X)):
+        mounted[f"table_clamp_{side}"] = clamp_base.translate((cx, 0.0, 0.0))
+        mounted[f"clamp_pad_{side}"] = top_pad_base.translate((cx, 0.0, 0.0))
+        mounted[f"clamp_swivel_{side}"] = swivel_base.translate((cx, 0.0, 0.0))
+        mounted[f"clamp_knob_{side}"] = knob_base.translate((cx, 0.0, 0.0))
+        mounted[f"riser_{side}"] = riser_base.translate((cx, 0.0, 0.0))
+
+    return mounted
 
 
 def get_camera_reference_solids(
@@ -182,6 +274,12 @@ def get_camera_reference_solids(
     )
     fisheye_lens = cq.Workplane(xz_front).circle(0.5 * params.FISHEYE_D).extrude(params.FISHEYE_L)
 
+    # Telephoto zoom lens barrel + radial thumbscrew/finger clearance ring
+    telephoto_lens = cq.Workplane(xz_front).circle(0.5 * params.TELEPHOTO_D).extrude(params.TELEPHOTO_L)
+    telephoto_ring_clear = cq.Workplane(xz_front).circle(
+        0.5 * params.TELEPHOTO_D + params.TELEPHOTO_THUMB_R
+    ).extrude(params.TELEPHOTO_L)
+
     # 50 mm rear Micro-USB 3.0 plug clearance envelope directly behind the 29x29 mm camera rear face
     usb_clearance_box = (
         cq.Workplane("XY")
@@ -214,9 +312,33 @@ def get_camera_reference_solids(
         "uneekor_bracket": _place_on_camera_head(bracket, slide_x, pan_deg, tilt_deg),
         "camera_body": _place_on_camera_head(camera_body, slide_x, pan_deg, tilt_deg),
         "fisheye_lens": _place_on_camera_head(fisheye_lens, slide_x, pan_deg, tilt_deg),
+        "telephoto_lens": _place_on_camera_head(telephoto_lens, slide_x, pan_deg, tilt_deg),
+        "telephoto_ring_clear": _place_on_camera_head(telephoto_ring_clear, slide_x, pan_deg, tilt_deg),
         "usb_clearance_box": _place_on_camera_head(usb_clearance_box, slide_x, pan_deg, tilt_deg),
         "fisheye_fov_cone": _place_on_camera_head(fov_cone_local, slide_x, pan_deg, tilt_deg),
     }
+
+
+def get_table_reference_solids(
+    slide_x: float = 0.0,
+    pan_deg: float = 0.0,
+    tilt_deg: float = 0.0,
+    table_thickness: float = 2.0 * params.IN,
+    rail_height: float = params.TABLE_RISER_HEIGHT,
+) -> dict[str, cq.Workplane]:
+    """Return reference solids for the clamped tabletop slab + telephoto camera/USB envelope."""
+    cam_refs = get_camera_reference_solids(slide_x=slide_x, pan_deg=pan_deg, tilt_deg=tilt_deg)
+    rail_offset = (0.0, params.RISER_RAIL_BACK_Y, rail_height)
+    shifted = {k: wp.translate(rail_offset) for k, wp in cam_refs.items()}
+    tabletop = (
+        cq.Workplane("XY")
+        .workplane(offset=-table_thickness)
+        .center(0.0, -140.0)
+        .rect(320.0, 280.0)
+        .extrude(table_thickness)
+    )
+    shifted["tabletop"] = tabletop
+    return shifted
 
 
 def make_wall_assembly(
@@ -261,11 +383,82 @@ def make_wall_assembly(
     return assy
 
 
+def make_table_assembly(
+    slide_x: float = 0.0,
+    pan_deg: float = 0.0,
+    tilt_deg: float = 0.0,
+    table_thickness: float = 2.0 * params.IN,
+    locked: bool = True,
+    include_camera_ghost: bool = True,
+) -> cq.Assembly:
+    """Build a color-coded CadQuery Assembly of the rear (DTL) table-clamped slider."""
+    assy = cq.Assembly(name="table_slider_mount")
+
+    base_colors = {
+        "rail_table": cq.Color(0.22, 0.25, 0.30, 1.0),
+        "end_stop_left": cq.Color(0.85, 0.35, 0.15, 1.0),
+        "end_stop_right": cq.Color(0.85, 0.35, 0.15, 1.0),
+        "carriage": cq.Color(0.18, 0.48, 0.78, 1.0),
+        "gib": cq.Color(0.90, 0.72, 0.15, 1.0),
+        "pinion_knob": cq.Color(0.88, 0.38, 0.14, 1.0),
+        "rack_lock": cq.Color(0.82, 0.20, 0.22, 1.0),
+        "lock_thumb_cap": cq.Color(0.82, 0.20, 0.22, 1.0),
+        "pan_tilt": cq.Color(0.25, 0.62, 0.45, 1.0),
+        "camera_cradle": cq.Color(0.32, 0.72, 0.55, 1.0),
+    }
+    for side in ("left", "right"):
+        base_colors[f"table_clamp_{side}"] = cq.Color(0.26, 0.30, 0.36, 1.0)
+        base_colors[f"clamp_pad_{side}"] = cq.Color(0.15, 0.15, 0.18, 1.0)
+        base_colors[f"clamp_swivel_{side}"] = cq.Color(0.45, 0.50, 0.55, 1.0)
+        base_colors[f"clamp_knob_{side}"] = cq.Color(0.88, 0.38, 0.14, 1.0)
+        base_colors[f"riser_{side}"] = cq.Color(0.20, 0.54, 0.68, 1.0)
+
+    parts = get_table_mounted_parts(
+        slide_x=slide_x,
+        pan_deg=pan_deg,
+        tilt_deg=tilt_deg,
+        table_thickness=table_thickness,
+        locked=locked,
+    )
+    for name, wp in parts.items():
+        assy.add(wp, name=name, color=base_colors[name])
+
+    if include_camera_ghost:
+        refs = get_table_reference_solids(
+            slide_x=slide_x,
+            pan_deg=pan_deg,
+            tilt_deg=tilt_deg,
+            table_thickness=table_thickness,
+        )
+        assy.add(refs["tabletop"], name="ref_tabletop_2in", color=cq.Color(0.55, 0.42, 0.28, 0.35))
+        assy.add(refs["uneekor_bracket"], name="ref_uneekor_bracket", color=cq.Color(0.6, 0.6, 0.6, 0.75))
+        assy.add(refs["camera_body"], name="ref_swing_optix_body", color=cq.Color(0.12, 0.12, 0.12, 0.75))
+        assy.add(refs["telephoto_lens"], name="ref_telephoto_lens", color=cq.Color(0.15, 0.15, 0.18, 0.75))
+        assy.add(refs["usb_clearance_box"], name="ref_usb_50mm_clearance", color=cq.Color(0.2, 0.8, 1.0, 0.20))
+
+    return assy
+
+
 if __name__ == "__main__":
-    wall_assy = make_wall_assembly()
-    print("Built wall_slider_mount assembly with", len(wall_assy.children), "components.")
+    import sys
+
+    mode = sys.argv[1].lower() if len(sys.argv) > 1 else "table"
+    if mode == "wall":
+        target = make_wall_assembly()
+    elif mode == "both":
+        target = cq.Assembly(name="swing_optix_mounts")
+        target.add(make_wall_assembly(), name="side_wall_mount")
+        target.add(
+            make_table_assembly(),
+            name="rear_table_mount",
+            loc=cq.Location((400.0, 0.0, 0.0)),
+        )
+    else:
+        target = make_table_assembly()
+
+    print(f"Built {target.name} assembly with {len(target.children)} components.")
     try:
         from ocp_vscode import show
-        show(wall_assy)
+        show(target)
     except Exception as exc:
         print(f"ocp_vscode preview skipped ({exc})")

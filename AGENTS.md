@@ -109,7 +109,7 @@ Mechanism details (shared across both mounts):
 - **Print orientation:** rail segment lies on its **wall face**, teeth on the top/bottom edge so the **tooth profile lies in the XY plane** (smooth, accurate involutes; tooth bending load doesn't split layers).
 - **One-piece lengths (`length = N · π · m`):** parameterize `rail.py` by tooth count `N`:
   - **Wall rail (~10 in):** **`N = 54` teeth → `254.47 mm` (`10.02 in`)**
-  - **Rear table rail (~1 ft):** **`N = 63` teeth → `296.88 mm` (`11.69 in`)** — stays `< 300 mm` so it fits **both** the Bambu Lab H2D's 325 × 320 mm single-nozzle area and its **300 × 320 mm dual-nozzle area**.
+  - **Rear table rail (~1 ft):** **`N = 62` teeth → `292.17 mm` (`11.50 in`)** — even tooth count keeps the `0` center scale mark as an exact pawl-lock position and stays `< 300 mm` so it fits **both** the Bambu Lab H2D's 325 × 320 mm single-nozzle area and its **300 × 320 mm dual-nozzle area**.
   - If a rail > 300–320 mm is ever added later, split at an integer multiple of the rack pitch (`4.712 mm`) and align with dowels/dovetail.
 - **End stops** at both ends (screwed, not just glued) so the carriage can't run off.
 - **Scale / index marks** embossed along the rail for repeatable positions (e.g. right- vs left-handed or per-player marks).
