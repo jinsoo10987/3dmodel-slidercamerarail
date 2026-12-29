@@ -1,0 +1,271 @@
+"""Mounted 3D assembly of the Side (Face-On) Wall-Mounted Camera Slider Rail.
+
+Wall coordinate frame:
+- X: horizontal travel axis along the OSB wall (`0` = rail midpoint).
+- Y: outward normal from the OSB wall (`Y = 0` = OSB wall surface; `+Y` points toward golfer).
+- Z: vertical up (`Z = 0` = rail horizontal centerline, ~1.10 m / 3.6 ft off floor).
+
+Every part is built in its support-free print orientation (`Z = 0` on bed) and placed
+into the mounted wall frame using pure rigid rotations (`det = +1`) and translations.
+"""
+
+from __future__ import annotations
+
+import math
+import cadquery as cq
+
+import params
+from parts.rail import make_rail
+from parts.end_stop import make_end_stop
+from parts.carriage import make_carriage
+from parts.gib import make_gib
+from parts.pinion_knob import make_pinion_knob
+from parts.rack_lock import make_rack_lock, make_lock_thumb_cap
+from parts.pan_tilt import make_pan_tilt
+from parts.camera_cradle import make_camera_cradle
+
+
+def _place_on_camera_head(
+    wp: cq.Workplane,
+    slide_x: float,
+    pan_deg: float,
+    tilt_deg: float,
+) -> cq.Workplane:
+    """Transform a solid from tilt-pivot-local (X_local, Y_tilt, Z_tilt) into wall coords."""
+    pt_z_local = params.TILT_PIVOT_Z - params.PAN_SHELF_TOP_Z
+    return (
+        wp.rotate((0.0, 0.0, 0.0), (1.0, 0.0, 0.0), tilt_deg)
+        .translate((0.0, params.TILT_PIVOT_DY, pt_z_local))
+        .rotate((0.0, 0.0, 0.0), (0.0, 0.0, 1.0), pan_deg)
+        .translate((slide_x + params.PAN_PIVOT_X, params.PAN_PIVOT_Y, params.PAN_SHELF_TOP_Z))
+    )
+
+
+def get_wall_mounted_parts(
+    slide_x: float = 0.0,
+    pan_deg: float = 0.0,
+    tilt_deg: float = 0.0,
+    locked: bool = True,
+    num_teeth: int = params.WALL_RAIL_TEETH,
+) -> dict[str, cq.Workplane]:
+    """Return all printed parts transformed into their mounted wall positions."""
+    rail_len = num_teeth * params.RACK_PITCH
+    half_rail = 0.5 * rail_len
+    half_carr = 0.5 * params.CARRIAGE_LEN
+
+    # 1. Rail: (X_p, Y_p, Z_p) -> (-X_p, +Z_p, +Y_p)
+    rail = (
+        make_rail(num_teeth=num_teeth)
+        .rotate((0.0, 0.0, 0.0), (1.0, 0.0, 0.0), 90.0)
+        .rotate((0.0, 0.0, 0.0), (0.0, 0.0, 1.0), 180.0)
+    )
+
+    # 2. Left & right end stops (identical single part rotated 180 deg around Y_wall for +X end)
+    es_base = (
+        make_end_stop()
+        .rotate((0.0, 0.0, 0.0), (0.0, 1.0, 0.0), 90.0)
+        .rotate((0.0, 0.0, 0.0), (1.0, 0.0, 0.0), 90.0)
+    )
+    end_stop_left = es_base.translate((-half_rail - params.END_STOP_THICK, 0.0, 0.0))
+    end_stop_right = (
+        es_base.rotate((0.0, 0.0, 0.0), (0.0, 1.0, 0.0), 180.0)
+        .translate((half_rail + params.END_STOP_THICK, 0.0, 0.0))
+    )
+
+    # 3. Carriage: (-Y_w, +Z_w, half_carr - X_c) -> (slide_x + X_c, +Y_w, +Z_w)
+    carriage = (
+        make_carriage()
+        .rotate((0.0, 0.0, 0.0), (0.0, 1.0, 0.0), -90.0)
+        .rotate((0.0, 0.0, 0.0), (1.0, 0.0, 0.0), 90.0)
+        .translate((half_carr + slide_x, 0.0, 0.0))
+    )
+
+    # 4. Gib: sits in lower carriage jaw with 0.25 mm nominal running clearance to 45-deg flank
+    gib = make_gib().translate((slide_x, 8.0, -34.75))
+
+    # 5. Pinion knob: kinematically synchronized with rack tooth spaces at any slide_x
+    pinion_x_wall = slide_x + params.PINION_X
+    # Space centers on rail are at -half_rail + k * RACK_PITCH
+    spaces_from_left = (pinion_x_wall - (-half_rail)) / params.RACK_PITCH
+    space_phase_x = spaces_from_left * params.RACK_PITCH - 0.0  # distance from left end
+    # At integer spaces_from_left, a rack space is directly below pinion center -> tooth 0 points -Z_wall (+90 deg in XY)
+    roll_deg = math.degrees((spaces_from_left % 1.0) * params.RACK_PITCH / params.PINION_PITCH_R)
+    pinion_knob = (
+        make_pinion_knob()
+        .rotate((0.0, 0.0, 0.0), (0.0, 0.0, 1.0), 90.0 + roll_deg)
+        .rotate((0.0, 0.0, 0.0), (1.0, 0.0, 0.0), -90.0)
+        .translate((pinion_x_wall, params.PINION_GEAR_Y_MIN, params.PINION_CENTER_Z))
+    )
+
+    # 6. Rack lock pawl & thumbscrew cap
+    lift_z = 0.0 if locked else params.PAWL_LIFT_TRAVEL
+    rack_lock = (
+        make_rack_lock()
+        .rotate((0.0, 0.0, 0.0), (1.0, 0.0, 0.0), 90.0)
+        .rotate((0.0, 0.0, 0.0), (0.0, 0.0, 1.0), 180.0)
+        .translate((slide_x + params.PAWL_X, params.PAWL_GEAR_Y_MIN, lift_z))
+    )
+    lock_thumb_cap = make_lock_thumb_cap().translate(
+        (slide_x + params.PAWL_X, params.PAWL_SCREW_Y, params.CARRIAGE_TOP_Z + 2.0 + lift_z)
+    )
+
+    # 7. Pan/tilt L-knuckle
+    pan_tilt = (
+        make_pan_tilt()
+        .rotate((0.0, 0.0, 0.0), (0.0, 0.0, 1.0), pan_deg)
+        .translate((slide_x + params.PAN_PIVOT_X, params.PAN_PIVOT_Y, params.PAN_SHELF_TOP_Z))
+    )
+
+    # 8. Camera cradle: (-Y_tilt, +Z_tilt, outer_x - X_local) -> tilt-local -> pan -> wall
+    cradle_tilt_local = (
+        make_camera_cradle()
+        .rotate((0.0, 0.0, 0.0), (0.0, 1.0, 0.0), -90.0)
+        .rotate((0.0, 0.0, 0.0), (1.0, 0.0, 0.0), 90.0)
+        .translate((params.PT_CHEEK_OUTER_DX + params.CRADLE_WALL_THICK, 0.0, 0.0))
+    )
+    camera_cradle = _place_on_camera_head(cradle_tilt_local, slide_x, pan_deg, tilt_deg)
+
+    return {
+        "rail_wall": rail,
+        "end_stop_left": end_stop_left,
+        "end_stop_right": end_stop_right,
+        "carriage": carriage,
+        "gib": gib,
+        "pinion_knob": pinion_knob,
+        "rack_lock": rack_lock,
+        "lock_thumb_cap": lock_thumb_cap,
+        "pan_tilt": pan_tilt,
+        "camera_cradle": camera_cradle,
+    }
+
+
+def get_camera_reference_solids(
+    slide_x: float = 0.0,
+    pan_deg: float = 0.0,
+    tilt_deg: float = 0.0,
+    fov_cone_length: float = 220.0,
+) -> dict[str, cq.Workplane]:
+    """Build reference envelopes for the Swing Optix camera, fisheye lens, USB clearance, and 165-deg FOV cone."""
+    # In tilt-pivot-local coords:
+    # Cradle inner face is at X_local = PT_CHEEK_OUTER_DX (+4.5 mm).
+    # Uneekor 6 mm bracket occupies X_local in [-1.5, +4.5], centered at (Y_tilt = CAM_BOLT_DY_FROM_TILT, Z_tilt = CAM_BOLT_DZ_FROM_TILT).
+    x_cradle_inner = params.PT_CHEEK_OUTER_DX
+    x_bracket_cx = x_cradle_inner - 0.5 * params.CAM_BRACKET_T
+    x_cam_cx = x_cradle_inner - params.CAM_BRACKET_T - 0.5 * params.CAM_BODY_W
+    y_cam_cy = params.CAM_BOLT_DY_FROM_TILT
+    z_cam_cz = params.CAM_BOLT_DZ_FROM_TILT
+
+    bracket = (
+        cq.Workplane("XY")
+        .workplane(offset=z_cam_cz - 0.5 * params.CAM_BRACKET_W)
+        .center(x_bracket_cx, y_cam_cy)
+        .rect(params.CAM_BRACKET_T, params.CAM_BRACKET_LEN)
+        .extrude(params.CAM_BRACKET_W)
+    )
+
+    camera_body = (
+        cq.Workplane("XY")
+        .workplane(offset=z_cam_cz - 0.5 * params.CAM_BODY_H)
+        .center(x_cam_cx, y_cam_cy)
+        .rect(params.CAM_BODY_W, params.CAM_BODY_L)
+        .extrude(params.CAM_BODY_H)
+    )
+
+    y_cam_front = y_cam_cy + 0.5 * params.CAM_BODY_L
+    y_cam_rear = y_cam_cy - 0.5 * params.CAM_BODY_L
+
+    # Fisheye lens barrel protruding +Y_tilt from camera front face
+    xz_front = cq.Plane(
+        origin=(x_cam_cx, y_cam_front, z_cam_cz),
+        xDir=(1.0, 0.0, 0.0),
+        normal=(0.0, 1.0, 0.0),
+    )
+    fisheye_lens = cq.Workplane(xz_front).circle(0.5 * params.FISHEYE_D).extrude(params.FISHEYE_L)
+
+    # 50 mm rear Micro-USB 3.0 plug clearance envelope directly behind the 29x29 mm camera rear face
+    usb_clearance_box = (
+        cq.Workplane("XY")
+        .workplane(offset=z_cam_cz - 0.5 * (params.CAM_BODY_H - 1.0))
+        .center(x_cam_cx, y_cam_rear - 0.5 * params.USB_REAR_CLEARANCE)
+        .rect(params.CAM_BODY_W - 1.0, params.USB_REAR_CLEARANCE)
+        .extrude(params.CAM_BODY_H - 1.0)
+    )
+
+    # 165-deg (85-deg half-angle) FOV cone originating at front center vertex of fisheye lens
+    y_lens_vertex = y_cam_front + params.FISHEYE_L
+    half_angle_rad = math.radians(params.FISHEYE_FOV_HALF_DEG)
+    # Use axial distance L_axial along +Y_tilt so outer radius = L_axial * tan(85 deg) stays bounded & wide
+    l_axial = 30.0
+    r_cone = l_axial * math.tan(half_angle_rad)  # ~343 mm diameter wide-angle frustum!
+    fov_profile = [
+        (0.0, 0.0),
+        (r_cone, l_axial),
+        (0.0, l_axial),
+    ]
+    fov_cone_local = (
+        cq.Workplane("XY")
+        .polyline(fov_profile)
+        .close()
+        .revolve(360.0, (0.0, 0.0, 0.0), (0.0, 1.0, 0.0))
+        .translate((x_cam_cx, y_lens_vertex, z_cam_cz))
+    )
+
+    return {
+        "uneekor_bracket": _place_on_camera_head(bracket, slide_x, pan_deg, tilt_deg),
+        "camera_body": _place_on_camera_head(camera_body, slide_x, pan_deg, tilt_deg),
+        "fisheye_lens": _place_on_camera_head(fisheye_lens, slide_x, pan_deg, tilt_deg),
+        "usb_clearance_box": _place_on_camera_head(usb_clearance_box, slide_x, pan_deg, tilt_deg),
+        "fisheye_fov_cone": _place_on_camera_head(fov_cone_local, slide_x, pan_deg, tilt_deg),
+    }
+
+
+def make_wall_assembly(
+    slide_x: float = 0.0,
+    pan_deg: float = 0.0,
+    tilt_deg: float = 0.0,
+    locked: bool = True,
+    include_camera_ghost: bool = True,
+) -> cq.Assembly:
+    """Build a color-coded CadQuery Assembly of the side wall-mounted camera slider."""
+    assy = cq.Assembly(name="wall_slider_mount")
+
+    colors = {
+        "rail_wall": cq.Color(0.22, 0.25, 0.30, 1.0),
+        "end_stop_left": cq.Color(0.85, 0.35, 0.15, 1.0),
+        "end_stop_right": cq.Color(0.85, 0.35, 0.15, 1.0),
+        "carriage": cq.Color(0.18, 0.48, 0.78, 1.0),
+        "gib": cq.Color(0.90, 0.72, 0.15, 1.0),
+        "pinion_knob": cq.Color(0.88, 0.38, 0.14, 1.0),
+        "rack_lock": cq.Color(0.82, 0.20, 0.22, 1.0),
+        "lock_thumb_cap": cq.Color(0.82, 0.20, 0.22, 1.0),
+        "pan_tilt": cq.Color(0.25, 0.62, 0.45, 1.0),
+        "camera_cradle": cq.Color(0.32, 0.72, 0.55, 1.0),
+    }
+
+    parts = get_wall_mounted_parts(
+        slide_x=slide_x,
+        pan_deg=pan_deg,
+        tilt_deg=tilt_deg,
+        locked=locked,
+    )
+    for name, wp in parts.items():
+        assy.add(wp, name=name, color=colors[name])
+
+    if include_camera_ghost:
+        refs = get_camera_reference_solids(slide_x=slide_x, pan_deg=pan_deg, tilt_deg=tilt_deg)
+        assy.add(refs["uneekor_bracket"], name="ref_uneekor_bracket", color=cq.Color(0.6, 0.6, 0.6, 0.75))
+        assy.add(refs["camera_body"], name="ref_swing_optix_body", color=cq.Color(0.12, 0.12, 0.12, 0.75))
+        assy.add(refs["fisheye_lens"], name="ref_fisheye_lens", color=cq.Color(0.15, 0.15, 0.18, 0.75))
+        assy.add(refs["usb_clearance_box"], name="ref_usb_50mm_clearance", color=cq.Color(0.2, 0.8, 1.0, 0.20))
+
+    return assy
+
+
+if __name__ == "__main__":
+    wall_assy = make_wall_assembly()
+    print("Built wall_slider_mount assembly with", len(wall_assy.children), "components.")
+    try:
+        from ocp_vscode import show
+        show(wall_assy)
+    except Exception as exc:
+        print(f"ocp_vscode preview skipped ({exc})")
