@@ -33,12 +33,21 @@ Verifies single-solid B-rep validity, `Z = 0` bed alignment, Bambu Lab H2D dual-
 .venv/bin/python -m unittest discover -s tests -v
 ```
 
-### 3. Export `.step`, `.stl`, and `.3mf` Deliverables
-Generates all 16 printable parts into `out/step/`, `out/stl/`, and `out/3mf/`:
+### 3. Export `.step`, `.stl`, `.3mf` & Packed Bambu Studio H2D Plates
+Generates all 16 single-part `.step` / `.stl` / `.3mf` files **plus** ready-to-slice multi-object Bambu Studio build plates (`300 × 320 mm` H2D dual-nozzle area) in `out/plates/`:
 
 ```bash
-.venv/bin/python export.py
+.venv/bin/python export.py          # exports individual parts + out/plates/*.3mf
+.venv/bin/python pack_plates.py     # regenerates out/plates/*.3mf only
 ```
+
+Ready-to-load build plates (`out/plates/`):
+- **`h2d_side_mount_plate.3mf`** — Complete Side Wall Mount (`10` parts on 1 plate)
+- **`h2d_rear_mount_plate.3mf`** — Complete Rear Table Mount (`22` rigid parts on 1 plate)
+- **`h2d_max_pack_plate1.3mf`** & **`h2d_max_pack_plate2.3mf`** — All `32` rigid parts for both mounts packed onto `2` H2D plates (`83.9%` + `19.3%` bed fill)
+- **`h2d_test_coupon_plate.3mf`** (`3` parts) & **`h2d_tpu_pads_plate.3mf`** (`2` TPU pads)
+
+*(Open any plate in Bambu Studio via drag-and-drop / "Import geometry only" with Bambu Lab H2D selected — every part loads as a separate named, movable object.)*
 
 *(If setting up `.venv` on a new machine: `uv venv --python 3.12 .venv && uv pip install --python .venv/bin/python cadquery ocp_vscode`.)*
 
@@ -147,7 +156,8 @@ parts/               # One CadQuery module per printable part (`make_<part>() ->
   riser.py           # Reversible 270 mm front-mounted slotted height riser (`-245..+185 mm`)
   test_fit_coupon.py # 8-tooth tolerance & heat-set insert test coupon
 assembly.py          # Mounted wall & table `cq.Assembly` previews (`wall`, `table`, `both`)
-export.py            # Validates and exports all STEP / STL / 3MF files into `out/`
-tests/               # Automated B-rep, bed-fit, collision, USB & FOV verification tests
-out/                 # Generated STEP / STL / 3MF binaries (git-ignored)
+export.py            # Validates and exports all STEP / STL / 3MF files + H2D plates into `out/`
+pack_plates.py       # 2D MaxRects packer & multi-object 3MF generator for Bambu Studio H2D plates
+tests/               # Automated B-rep, bed-fit, collision, USB, FOV & 3MF plate packing tests
+out/                 # Generated STEP / STL / 3MF binaries & `out/plates/` (git-ignored)
 ```

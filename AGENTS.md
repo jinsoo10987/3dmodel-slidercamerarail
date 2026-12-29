@@ -60,11 +60,13 @@ parts/                 # One module per printable part, exposing make_<part>(**o
   riser.py             # Edge-printed reversible 270 mm slotted riser (`-245..+185 mm`)
   test_fit_coupon.py   # 8-tooth dovetail & M3/M4 heat-set insert calibration coupon
 assembly.py            # `make_wall_assembly()`, `make_table_assembly()`, live `ocp_vscode` preview
-export.py              # Validates & exports STEP / STL / 3MF into `out/`
+export.py              # Validates & exports STEP / STL / 3MF + packed H2D plates into `out/`
+pack_plates.py         # 2D MaxRects packer & multi-object 3MF generator (`out/plates/`)
 tests/
   test_wall_mount.py   # Phase 1 B-rep, H2D fit, collision, USB & 165° FOV cone tests
   test_table_mount.py  # Phase 2 B-rep, H2D fit, 2" & 1/2" tabletop collisions (-220..+170 mm), telephoto ring & USB tests
-out/                   # Generated `.step`, `.stl`, `.3mf` files (git-ignored)
+  test_plate_packing.py # Validates H2D multi-object .3mf plates (counts, Z=0, 300x320 bed fit, gaps)
+out/                   # Generated `.step`, `.stl`, `.3mf` & `plates/*.3mf` files (git-ignored)
 ```
 
 ## 4. Coding & CAD conventions
@@ -76,13 +78,13 @@ out/                   # Generated `.step`, `.stl`, `.3mf` files (git-ignored)
 
 ## 5. Verification & export workflow
 
-Run both checks after any edit to `params.py`, `parts/*.py`, `assembly.py`, or `export.py`:
+Run both checks after any edit to `params.py`, `parts/*.py`, `assembly.py`, `export.py`, or `pack_plates.py`:
 
 ```bash
-# 1. Automated B-rep, H2D bed-fit, multi-pose collision, USB-clearance, and lens FOV tests
+# 1. Automated B-rep, H2D bed-fit, multi-pose collision, USB-clearance, FOV & plate-packing tests
 .venv/bin/python -m unittest discover -s tests -v
 
-# 2. Validate and regenerate all 48 STEP / STL / 3MF deliverables
+# 2. Validate and regenerate all 48 single-part deliverables + 6 packed H2D .3mf plates
 .venv/bin/python export.py
 ```
 

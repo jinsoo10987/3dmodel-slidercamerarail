@@ -25,6 +25,9 @@ BED_DUAL_Z = 320.0
 NOZZLE_D = 0.4
 MIN_WALL = 1.6  # 4 perimeters at 0.4 mm nozzle
 
+PLATE_BED_MARGIN = 3.5  # fits 292.17 mm rail_table inside 300 mm H2D dual-nozzle bed
+PLATE_PART_GAP = 4.0    # minimum XY spacing between neighboring objects on a build plate
+
 # ---------------------------------------------------------------------------
 # 3D-printing fit clearances (PLA / PETG on Bambu Lab H2D)
 # ---------------------------------------------------------------------------

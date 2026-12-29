@@ -48,8 +48,11 @@ PART_BUILDERS: dict[str, Callable[[], cq.Workplane]] = {
 }
 
 
-def export_all(out_dir: Path = OUT_DIR) -> dict[str, tuple[float, float, float]]:
-    """Build, validate, and export STEP, STL, and 3MF files for all Phase 1 parts."""
+def export_all(
+    out_dir: Path = OUT_DIR,
+    include_plates: bool = True,
+) -> dict[str, tuple[float, float, float]]:
+    """Build, validate, and export STEP, STL, and 3MF files for all parts and H2D plates."""
     step_dir = out_dir / "step"
     stl_dir = out_dir / "stl"
     threemf_dir = out_dir / "3mf"
@@ -97,8 +100,15 @@ def export_all(out_dir: Path = OUT_DIR) -> dict[str, tuple[float, float, float]]
         )
         bboxes[name] = (bb.xlen, bb.ylen, bb.zlen)
 
+    if include_plates:
+        from pack_plates import pack_all_plates
+
+        pack_all_plates(builders=PART_BUILDERS, plates_dir=out_dir / "plates")
+
     return bboxes
 
 
 if __name__ == "__main__":
-    export_all()
+    import sys
+
+    export_all(include_plates="--no-plates" not in sys.argv[1:])
