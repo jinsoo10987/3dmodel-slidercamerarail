@@ -1,0 +1,148 @@
+# Swing Optix Camera Mounts (Wall Slider Rail + Table Clamp)
+
+Parametric **CadQuery** 3D-printable mounts for a pair of **Uneekor Swing Optix** high-speed golf swing cameras in a simulator bay, generating `.step`, `.stl`, and `.3mf` files for a **Bambu Lab H2D** (PLA / PETG).
+
+| Camera | Mount | Travel & Range | Reference |
+| --- | --- | --- | --- |
+| **Side / face-on** (2.5 mm fisheye, ~165° FOV), 5 ft from ball | **Wall-mounted slider rail** on 3/4" OSB at ~3.6 ft (1.10 m) hip height | **254.5 mm** (`54` teeth, ~10 in) single-piece rail; ~170 mm carriage travel | [Setup Guide (PDF)](https://download.uneekor.com/docs/Swing_Optix_Setup_Guide.pdf) |
+| **Rear / down-the-line (DTL)** (3.1–8.6 mm telephoto zoom), 6 ft behind ball | **Dual-clamp table slider** with modular `180 mm` risers | **292.2 mm** (`62` teeth, ~11.5 in) single-piece rail; **10–64 mm** table thickness (`~3/8"–2.5"`) | [Setup Guide (PDF)](https://download.uneekor.com/docs/Swing_Optix_Setup_Guide.pdf) |
+
+No tripod parts are reused. Each camera stays semi-permanently bolted via Uneekor's factory `1/4"-20` bracket into a rigid, zero-play **printed camera cradle** (with Uneekor's required **90° left portrait roll** baked in) on a separate-axis **±15° pan/tilt stage**. Both mounts share the same manual **module-1.5 / 20° rack-and-pinion slider** with an adjustable 45° gib and a **3-tooth zero-backlash pawl lock**.
+
+---
+
+## Quick Start (Viewing, Testing & Exporting)
+
+All CAD files are generated programmatically from Python (`CadQuery 2.8.0`) inside `.venv` (Python 3.12).
+
+### 1. Live 3D Preview (Antigravity + OCP CAD Viewer)
+Open the **OCP CAD Viewer** panel in Antigravity (configured via [`.vscode/settings.json`](.vscode/settings.json) to use `.venv`), then run:
+
+```bash
+.venv/bin/python assembly.py both    # both side wall + rear table mounts
+.venv/bin/python assembly.py wall    # side wall mount only
+.venv/bin/python assembly.py table   # rear table clamp mount only
+```
+
+You can also run any module in `parts/` directly (e.g., `.venv/bin/python parts/rail.py`) to inspect that single part in its print orientation.
+
+### 2. Run Automated Geometry, Collision & FOV Tests
+Verifies single-solid B-rep validity, `Z = 0` bed alignment, Bambu Lab H2D dual-nozzle fit (`≤ 300 × 320 mm`), zero 3D interference across full travel and `±15°` pan/tilt extremes (on both 2" and 1/2" tabletops), `≥ 50 mm` rear Micro-USB 3.0 clearance, `165°` fisheye FOV clearance, and telephoto zoom-ring finger access:
+
+```bash
+.venv/bin/python -m unittest discover -s tests -v
+```
+
+### 3. Export `.step`, `.stl`, and `.3mf` Deliverables
+Generates all 16 printable parts into `out/step/`, `out/stl/`, and `out/3mf/`:
+
+```bash
+.venv/bin/python export.py
+```
+
+*(If setting up `.venv` on a new machine: `uv venv --python 3.12 .venv && uv pip install --python .venv/bin/python cadquery ocp_vscode`.)*
+
+---
+
+## Printable Parts & Print Settings
+
+Every part is modelled flat on `Z = 0` in its **support-free** print orientation for a **Bambu Lab H2D** (`0.4 mm` nozzle, `≥ 4` wall loops, `25–35%` gyroid/grid infill):
+
+| Part (`out/3mf/<part>.3mf`) | Side Qty | Rear Qty | Print Size `X × Y × Z` (mm) | Recommended Material | Notes |
+| --- | :-: | :-: | --- | --- | --- |
+| `rail_wall` | 1 | — | `254.47 × 62.00 × 16.00` | PLA | 54-tooth rack + 4× `#8` OSB counterbores + scale marks |
+| `rail_table` | — | 1 | `292.17 × 62.00 × 16.00` | PLA | 62-tooth rack (fits `< 300 mm` H2D dual-nozzle bed) |
+| `carriage` | 1 | 1 | `63.10 × 82.00 × 76.00` | PLA | Captive 45° dovetail saddle + USB strain-relief loop |
+| `gib` | 1 | 1 | `74.00 × 7.00 × 10.60` | PLA | 45° preload bar with 3× M3 screw dimples |
+| `pinion_knob` | 1 | 1 | `35.00 × 35.00 × 29.50` | PLA | 18-tooth drop-in pinion (`84.8 mm/turn`) + fluted knob |
+| `rack_lock` | 1 | 1 | `13.80 × 27.48 × 20.00` | PLA or PETG | 3-tooth zero-backlash wedge pawl |
+| `lock_thumb_cap` | 1 | 1 | `19.81 × 20.00 × 12.00` | PLA | Press-fit cap for M4 SHCS lock screw |
+| `end_stop` | 2 | 2 | `16.00 × 62.00 × 9.00` | PLA | Symmetric cap (fits both rail ends) + cable tie slot |
+| `pan_tilt` | 1 | 1 | `22.50 × 47.00 × 38.50` | PLA | Gusseted `±15°` 2-axis L-knuckle |
+| `camera_cradle` | 1 | 1 | `55.20 × 37.00 × 14.70` | PLA | Direct `1/4"-20` 90°-roll portrait cradle |
+| `table_clamp` | — | 2 | `75.50 × 103.00 × 34.00` | PLA or PETG | `10–64 mm` jaw range (`52 mm` bite); PETG resists creep |
+| `clamp_knob` | — | 2 | `42.56 × 44.00 × 16.00` | PLA or PETG | Captive M8 hex-head clamping knob |
+| `clamp_swivel_pad` | — | 2 | `32.00 × 32.00 × 9.50` | PLA or PETG | Snap-on swivel foot for M8 bolt tip |
+| `clamp_pad` | — | 2 | `41.40 × 25.40 × 2.20` | TPU *(or rubber sheet)* | Non-slip top-jaw pad (plus stick-on pad for swivel foot) |
+| `riser` | — | 2 | `182.00 × 64.00 × 28.00` | PLA | Edge-printed `180 mm` riser (`TABLE_RISER_HEIGHT` in `params.py`) |
+| `test_fit_coupon` | *(test)* | *(test)* | `37.70 × 62.00 × 16.00` | PLA | **Print first** (~20 min) to verify M3/M4 inserts & sliding fit |
+
+> [!TIP]
+> **Print `test_fit_coupon.3mf` + `gib.3mf` + `rack_lock.3mf` first** before committing filament to `rail_wall` or `rail_table`. If dovetail play or insert fit needs tuning, adjust `CLEAR_SLIDE`, `M3_INSERT_D`, or `M4_INSERT_D` in [`params.py`](params.py) and re-run `export.py`.
+>
+> **Heat warning for PLA:** PLA softens around 55–60 °C. If your simulator bay is an unconditioned garage in summer or sits in direct sun / projector exhaust, print the load-bearing parts (`table_clamp`, `rack_lock`, `riser`, `carriage`) in **PETG**.
+
+---
+
+## Hardware Bill of Materials (Non-Printed)
+
+### Per Slider & Camera Head *(Shared — multiply by 2 if building both mounts)*
+
+| Qty | Hardware | Used For |
+| :-: | --- | --- |
+| 8 | **M3** brass heat-set inserts (`Ø 4.0 × 5.5 mm` pocket) | `4` in rail ends (`end_stop`), `3` in `carriage` gib jaw, `1` in `carriage` pinion retainer |
+| 8 | `M3 × 10 mm` socket or button-head screws | `4` for `end_stop` (2/side), `3` for `gib` preload, `1` for pinion retainer |
+| 1 | `M3` wide/fender washer (`Ø 9–12 mm`) | Retains `pinion_knob` in front carriage bore |
+| 5 | **M4** brass heat-set inserts (`Ø 5.6 × 7.0 mm` pocket) | `1` in `carriage` pawl bridge, `2` in `carriage` pan shelf, `2` in `pan_tilt` cheek |
+| 1 | `M4 × 25 mm` socket-head cap screw (SHCS) | `rack_lock` captive locking screw (presses into `lock_thumb_cap`) |
+| 4 | `M4 × 12 mm` socket or button-head screws + `4 × M4` washers | `pan_tilt` & `camera_cradle` pivots and `±15°` arc locks |
+| 1 | `1/4"-20 UNC × 3/8"` bolt *(or camera D-ring thumbscrew)* | Bolts `camera_cradle` directly into Uneekor's factory camera bracket |
+
+### Side Wall Mount Additions (`rail_wall` → 3/4" OSB)
+
+| Qty | Hardware | Used For |
+| :-: | --- | --- |
+| 4 | `#8 × 1"` (or `3/4"`) pan- or washer-head wood screws | Screwed straight into 3/4" OSB (avoid cone countersunk heads; keep `≥ 10 mm` from OSB edges) |
+
+### Rear Table Mount Additions (`table_clamp` ×2 + `riser` ×2 → `rail_table`)
+
+| Qty | Hardware | Used For |
+| :-: | --- | --- |
+| 2 | `M8 × 90 mm` hex-head bolts | `table_clamp` clamping screws |
+| 4 | `M8` hex nuts | `2` captured in lower clamp jaws + `2` top jam/lock nuts against bumps |
+| 2 | `M8` flat washers | Under `clamp_swivel_pad` snap collars |
+| 12 | **M4** brass heat-set inserts (`Ø 5.6 × 7.0 mm` pocket) | `8` in `table_clamp` top decks (`4 × 2`), `4` in `riser` heads (`2 × 2`) |
+| 8 | `M4 × 12 mm` SHCS + `8 × M4` washers | Fastens both `riser` feet to `table_clamp` top decks |
+| 4 | `M4 × 10 mm` **button-head** screws *(head height `≤ 2.8 mm`)* | Fastens `rail_table` onto `riser` heads (sits recessed below pinion/pawl sweep) |
+
+---
+
+## Assembly & Calibration Notes
+
+1. **Verify `# UNVERIFIED` dimensions with calipers first:** Check your Uneekor `1/4"-20` bracket thickness and thread depth (`CAM_BRACKET_T`, `CAM_CRADLE_MOUNT_WALL` in [`params.py`](params.py)) so the `1/4"-20` bolt engages ~4–5 mm of thread without bottoming out against the aluminum camera housing.
+2. **Install heat-set inserts square** using a soldering iron before assembling the carriage, clamps, and risers.
+3. **Assemble each slider:**
+   - Slide `gib` into the lower `carriage` jaw, engage the 3 × M3 preload screws into the gib dimples, and slide the carriage onto the rail. Adjust the 3 M3 screws evenly until sliding play is zero without binding.
+   - Insert `rack_lock` up into its carriage slot, drop the `M4 × 25 mm` screw through the top M4 insert so its head captures in the pawl T-slot, and press `lock_thumb_cap` onto the screw head.
+   - Drop `pinion_knob` into the front bore and retain with the M3 screw + fender washer. Screw an `end_stop` onto each end of the rail.
+4. **Orient & wire the cameras:**
+   - Bolt each camera into `camera_cradle` so it sits **rolled 90° to the left** (portrait orientation per the Uneekor guide). Keep the cradle's anti-twist rails behind the front lens plane so the `165°` fisheye FOV stays clear.
+   - Leave the right-angle Micro-USB 3.0 plug and blue/red status LED unobstructed (`≥ 50 mm` rear clearance is built in), and zip-tie the USB cable to the strain-relief slots on `camera_cradle`, `carriage`, and `end_stop` so cable weight never pulls on the Micro-B port. *(Note: Uneekor's 15 ft and 21 ft repeater cables cannot be extended.)*
+5. **Adjust table height if needed:** If you move the rear mount to a different table height, change `TABLE_RISER_HEIGHT` in [`params.py`](params.py), re-run `export.py`, and reprint only the two `riser` parts.
+
+---
+
+## Repository Layout
+
+```
+README.md            # Project overview, BOM, printing & assembly guide (this file)
+AGENTS.md            # AI agent instructions, CAD design rules, and conventions
+params.py            # All shared dimensions, tolerances, and hardware sizes (mm)
+parts/               # One CadQuery module per printable part (`make_<part>() -> cq.Workplane`)
+  gears.py           # Pure-CadQuery ISO 53 20° involute rack & spur gear builder
+  rail.py            # Parameterized dovetail rack rail (`rail_wall` 54T, `rail_table` 62T)
+  carriage.py        # Captive dovetail saddle, pinion bore, pawl pocket, pan shelf
+  pinion_knob.py     # 18-tooth drop-in spur pinion + fluted hand knob
+  rack_lock.py       # 3-tooth zero-backlash pawl + M4 thumbscrew cap
+  gib.py             # 45° tapered preload gib strip
+  end_stop.py        # Symmetric dual-M3 rail end stop
+  pan_tilt.py        # ±15° 2-axis pan/tilt L-knuckle
+  camera_cradle.py   # Direct 1/4"-20 90°-roll portrait camera cradle
+  table_clamp.py     # 10–64 mm C-clamp, M8 knob, swivel pad, grip pad
+  riser.py           # Modular 180 mm edge-printed gusseted riser
+  test_fit_coupon.py # 8-tooth tolerance & heat-set insert test coupon
+assembly.py          # Mounted wall & table `cq.Assembly` previews (`wall`, `table`, `both`)
+export.py            # Validates and exports all STEP / STL / 3MF files into `out/`
+tests/               # Automated B-rep, bed-fit, collision, USB & FOV verification tests
+out/                 # Generated STEP / STL / 3MF binaries (git-ignored)
+```
