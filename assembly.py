@@ -467,23 +467,23 @@ def make_table_assembly(
 if __name__ == "__main__":
     import sys
 
-    mode = sys.argv[1].lower() if len(sys.argv) > 1 else "table"
+    mode = sys.argv[1].lower() if len(sys.argv) > 1 else "both"
     if mode == "wall":
         target = make_wall_assembly()
-    elif mode == "both":
+    elif mode == "table":
+        target = make_table_assembly()
+    else:
         target = cq.Assembly(name="swing_optix_mounts")
         target.add(make_wall_assembly(), name="side_wall_mount")
         target.add(
             make_table_assembly(),
             name="rear_table_mount",
-            loc=cq.Location((400.0, 0.0, 0.0)),
+            loc=cq.Location((420.0, 0.0, 0.0)),
         )
-    else:
-        target = make_table_assembly()
 
     print(f"Built {target.name} assembly with {len(target.children)} components.")
     try:
-        from ocp_vscode import show
-        show(target)
+        from ocp_vscode import show, Camera
+        show(target, reset_camera=Camera.RESET)
     except Exception as exc:
         print(f"ocp_vscode preview skipped ({exc})")
