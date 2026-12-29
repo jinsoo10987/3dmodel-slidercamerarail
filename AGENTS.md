@@ -8,10 +8,10 @@ Design **3D-printable mounts** for the two **Uneekor Swing Optix** high-speed go
 
 | Camera                                   | Mount                                                                 |
 | ---------------------------------------- | --------------------------------------------------------------------- |
-| **Side / face-on** (fisheye), 5 ft from ball  | **Wall-mounted slider rail** on the OSB wall — camera slides along the rail and locks at any position |
-| **Rear / down-the-line** (telephoto), 6 ft behind ball | **Table clamp mount** — clamps onto the edge of a table behind the hitting area |
+| **Side / face-on** (fisheye), 5 ft from ball  | **Wall-mounted slider rail (~10 in / ~254 mm)** on the OSB wall — camera slides along the rail and locks at any position |
+| **Rear / down-the-line** (telephoto), 6 ft behind ball | **Table-clamped slider mount (~1 ft / ~300 mm)** — wide-range adjustable clamp on a table behind the hitting area, with its own horizontal slider for target-line alignment |
 
-Both mounts reuse the same tripod quick-release interface (see §2), so either camera can move between tripod, rail and table clamp without changes.
+No tripod parts are reused — each camera stays on its dedicated mount, bolted directly via Uneekor's factory 1/4"-20 camera bracket into a shared 3D-printed camera cradle + 2-axis pan/tilt stage (see §2).
 
 Deliverables for every printable part:
 
@@ -33,62 +33,56 @@ Reference: [Swing Optix Setup Guide (PDF)](https://download.uneekor.com/docs/Swi
   - **Face-on** camera with **fisheye lens**: placed **5 ft (≈1.52 m)** from the ball, square to the target line.
   - **Down-the-line (DTL)** camera with **telephoto zoom lens** (zoom / aperture / focus rings with thumbscrews): placed **6 ft (≈1.83 m)** behind the ball.
   - **Side (face-on) → wall rail; rear (DTL) → table clamp** (see §1).
-- **Mounting chain (factory):** camera base ← 4 small screws ← **Uneekor camera bracket** (flat plate with a **female 1/4"-20 brass insert**) → tripod. The rail must accept this bracket via its 1/4"-20 socket; do not modify the camera.
-- **Orientation:** the guide requires the camera to be **rolled 90° to the left** (portrait / sideways) relative to the bracket-down position. The pan/tilt head is **not** reused (see below), so the **printed QR receiver bakes in this fixed 90° roll**, mounted on a **compact 2-axis pan/tilt stage** for fine aiming.
+- **Mounting chain (factory):** camera base ← 4 small screws ← **Uneekor camera bracket** (flat plate with a **female 1/4"-20 brass insert**). Both printed mounts bolt directly to this bracket via a 1/4"-20 screw / thumbscrew; do not modify the camera.
+- **Orientation:** the guide requires the camera to be **rolled 90° to the left** (portrait / sideways) relative to the bracket-down position. The **printed camera cradle bakes in this fixed 90° roll** (bracket face vertical), mounted on a **compact 2-axis pan/tilt stage** for fine aiming.
 - **Recommended height & distance:** **hip / waist height** (≈0.9–1.1 m / ~3.6 ft above floor); minimum **5 ft (1.52 m)** face-on and **6 ft (1.83 m)** DTL (optimal 3–4 m face-on and 4–5 m DTL where bay space allows). Whole body and club must be in frame, so the mount must not block the lens field of view — especially the **~165° diagonal FOV** fisheye (keep all mount/rail geometry behind the front lens plane and clear of an ~85° half-angle cone).
 - **Cables:** rear-panel **Micro USB 3.0 (Micro-B)** with right-angle plug and thumbscrew lock, next to a round 6-pin **PWR** (Hirose GPIO) connector and status LED (blue = OK, red = connection fault). Supplied cables are 21 ft, 15 ft and 9 ft; the **15 ft and 21 ft cables have built-in repeaters and cannot be extended**.
   - Leave **≥ 50 mm clearance behind the camera** for the right-angle plug (`# UNVERIFIED`) and keep the LED visible.
   - Add **strain relief / cable clips** on the carriage so cable weight never hangs on the micro-USB socket, and enough slack (or a cable chain) for the full travel.
-- **Dimensions & mass** (`# UNVERIFIED` — compiled from Uneekor, OEM Hikrobot 29 mm series, and retailer specs; printed parts mate only to the QR plate, so these govern clearance, FOV and stiffness):
+- **Dimensions & mass** (`# UNVERIFIED` — compiled from Uneekor, OEM Hikrobot 29 mm series, and retailer specs; verify bracket width, thickness and 1/4"-20 thread depth with calipers before final print):
   - **Camera body:** standard **29 × 29 × 30 mm** (`≈ 1.14"` cube) ADC12 die-cast aluminium industrial USB3 Vision housing (Swing Optix 1.0 used OEM Hikrobot `HC-CA016-10UC` / `MV-CA016-10UC`; 2.0 uses a 1/2.6" 2.3 MP 1920 × 1200, 3.0 µm global-shutter unit in the same form factor), excluding the ~5–8 mm CS-mount neck.
-  - **Uneekor 1/4"-20 bracket:** ~27–29 × 18–25 × 5–7 mm anodized aluminium plate bolted to the camera base with 4 × M2 screws (stays permanently on the camera).
+  - **Uneekor 1/4"-20 bracket:** ~27–29 × 18–25 × 5–7 mm anodized aluminium plate bolted to the camera base with 4 × M2 screws (stays permanently on each camera).
   - **Face-on fisheye lens (2.5 mm, CS-mount, ~165° FOV):** ~Ø 35–38 mm × 25–35 mm protruding length.
   - **DTL telephoto zoom lens (3.1–8.6 mm varifocal, CS-mount, `Mega 3.0-8.0mm` class):** ~Ø 33–40 mm barrel (+ ~8 mm radial clearance for the zoom / aperture / focus locking thumbscrews) × 40–55 mm length. Leave finger room to adjust all three rings and thumbscrews while mounted.
   - **Overall clearance envelope:** retailers list **6.0" × 4.0" × 2.0" (152 × 102 × 51 mm)**; actual assembled length (zoom lens + body + right-angle Micro-USB 3.0 plug) is ~**115–135 mm**.
-  - **Mass:** Uneekor lists **10 g** bare (standard 29 × 29 × 30 mm ADC12 USB3 cameras weigh ~36–58 g bare); full assembly with bracket, lens and QR plate is **~120–180 g (< 0.25 kg)**. Design stiffness for **≥ 0.5–1.0 kg** so zero-vibration rigidity, not strength, governs sizing.
+  - **Mass:** Uneekor lists **10 g** bare (standard 29 × 29 × 30 mm ADC12 USB3 cameras weigh ~36–58 g bare); full assembly with bracket and lens is **~100–160 g (< 0.25 kg)**. Design stiffness for **≥ 0.5–1.0 kg** so zero-vibration rigidity, not strength, governs sizing.
 - High-speed capture (global shutter, 120–180 fps) means **any vibration or wobble shows up in footage** — stiffness and zero play in the locked mount matter far more than load capacity or slide smoothness.
 
-### Camera mount — reuse the tripod QR plate only
+### Camera mount — direct 1/4"-20 cradle (no tripod parts reused)
 
-The camera is currently on an **Amazon Basics 50" Lightweight Tripod** — https://www.amazon.com/dp/B00XI87KV8
-**Decision: only the quick-release (QR) plate is reused.** The pan/tilt head stays on the tripod. Both the wall-rail carriage and the table clamp get a **printed QR receiver** that accepts the original plate, so the camera (with plate attached) moves between tripod, rail and table clamp without tools.
+**Decision: no tripod parts or quick-release plates are reused.** Each camera stays semi-permanently attached to its own dedicated mount (side fisheye on the wall rail, rear telephoto on the table clamp), keeping the stack shorter, stiffer, and free of quick-release latch play.
 
-Full chain: **camera → Uneekor bracket (female 1/4"-20) → QR plate thumbscrew → QR plate → printed QR receiver → 2-axis pan/tilt knuckle → rail carriage / table clamp riser.**
+Full chain: **camera → Uneekor bracket (female 1/4"-20) ← 1/4"-20 bolt or D-ring thumbscrew through printed camera cradle → 2-axis pan/tilt knuckle → rail carriage / table clamp riser.**
 
-Known details about the QR plate (from public listings; **verify with calipers before final design**):
+Printed camera cradle requirements:
 
-- Bottom insert: ~**27 × 27 mm square, tapered**, drops into the receiver
-- Top platform: ~**51 × 38 mm**
-- Camera screw: **1/4"-20 UNC** thumbscrew with D-ring
-- Head is rated 2 kg (4.4 lb) — far above the camera's mass
-
-Printed QR receiver requirements:
-
-- Tapered square socket matching the plate (taper angle and insert height **TBD — measure**), with 0.2–0.3 mm clearance per side, tuned with a test coupon.
-- **Positive lock** replacing the tripod's spring lever: e.g. a sliding/rotating latch or a thumbscrew with heat-set insert that bears on the plate. The plate must not lift out even if bumped.
-- Fixed **90° roll** (portrait, see camera section) baked into the receiver, paired with **small pan (yaw) and tilt (pitch) adjustment (~±10°–15° each)** on both mounts to compensate for wall/table alignment and frame the golfer cleanly:
-  - Keep **pan and tilt on two separate axes** (no printed ball joints — PLA ball sockets creep, slip, and disturb the 90° horizon roll).
+- **1/4"-20 fastener hole:** clearance hole (Ø 6.7–6.8 mm) with a flat counterbore / seat for a standard **1/4"-20 UNC** socket/hex bolt or D-ring camera thumbscrew. Size the cradle wall thickness so ~4–5 mm of thread engages the Uneekor bracket's brass insert **without bottoming out** against the camera housing (`# UNVERIFIED` — confirm bracket thread depth before assembly).
+- **Anti-twist walls (positive rotational lock):** shallow raised lips / side walls registering against the Uneekor bracket or the 29 × 29 mm camera cube (~0.25–0.3 mm clearance per side) so the camera cannot twist around the single 1/4"-20 screw and is locked cleanly into its **fixed 90° left roll** (portrait orientation).
+- **Clearances:** keep anti-twist walls behind the front camera face / CS-mount ring (out of the 165° fisheye FOV cone) and clear of the rear right-angle Micro-USB 3.0 plug, 6-pin PWR connector, and status LED.
+- **2-axis fine aiming (~±10°–15° pan and tilt)** on both mounts to compensate for wall/table alignment and frame the golfer cleanly:
+  - Keep **pan (yaw) and tilt (pitch) on two separate axes** (no printed ball joints — PLA ball sockets creep, slip, and disturb the 90° horizon roll).
   - Lock each axis positively with metal screws + heat-set inserts — e.g. a **pivot screw + curved arc-slot clamping screw** (or fine radial serrations / lock washer) for wide clamping leverage and zero play when locked.
-- The 1/4"-20 thumbscrew only clamps by friction; keep the plate's rubber pad so the camera doesn't twist on the plate.
 
 ### Wall
 
-- Wall type: **OSB (oriented strand board)** panels. Thickness **TBD** (commonly 7/16" ≈ 11 mm, 1/2", 5/8" or 3/4" ≈ 18 mm) and stud spacing **TBD** (usually 16" = 406 mm on centre) — measure.
-- **Fasteners:** screw straight into the OSB with **wood / construction screws** — no hollow-wall anchors needed. Default **#8 (≈ M4) pan- or washer-head screws**, length ≈ OSB thickness + rail flange + 5 mm, and ≥ 2 screws per rail segment. Hit a stud where possible for extra pull-out strength; the camera is light, so OSB alone is acceptable for the other screws.
-  - Model wall holes as clearance holes (Ø 4.5–5.0 mm for #8) with a **flat-bottom counterbore** for the screw head or a washer — avoid countersunk (cone) heads, which wedge and split printed parts.
-  - Use **slotted or closely spaced mounting holes** along the rail so screws can land on studs regardless of rail position.
+- Wall type: **3/4 in (≈ 19 mm) OSB (oriented strand board)** panels. Stud locations do **not** need to be targeted — 3/4" OSB alone has far more pull-out and shear strength than this lightweight (~150 g) camera + rail needs.
+- **Fasteners:** screw straight into the 3/4" OSB with **wood / construction screws** — no anchors needed. Default **#8 (≈ M4) pan- or washer-head screws**, **3/4" to 1" (19–25 mm) long** (≈ rail flange thickness + 15–19 mm thread engagement in OSB), ≥ 2–3 evenly spaced screws per rail segment.
+  - Model wall holes as simple evenly spaced clearance holes (Ø 4.5–5.0 mm for #8, also reusable as M4 bolt holes when mounting the rear ~300 mm rail segment to `riser.py`) with a **flat-bottom counterbore** for the screw head or washer — avoid countersunk (cone) heads, which wedge and split printed parts.
   - Keep screws ≥ 10 mm from OSB panel edges.
-- Mounting height: hip height per the Uneekor guide (exact value **TBD**). Rail length: **TBD**.
+- **Mounting height:** **~3.6 ft (≈ 1.10 m)** above the floor, matching Uneekor's recommended waist/hip height.
+- **Wall rail length:** **54 rack teeth = 254.5 mm (10.02 in)** at module 1.5 — prints as a **single one-piece rail** on the Bambu Lab H2D bed with no splice joints needed.
 
 > Measured values go in `params.py` (see §5) with a comment `# measured YYYY-MM-DD`. Until then, mark values as `# UNVERIFIED`.
 
 ### Table (rear / DTL camera)
 
-- The rear camera mount **clamps onto a table edge** (no permanent fixing). Table top thickness, edge profile (square / rounded / lip) and material: **TBD** — measure.
-- Use a **screw clamp** (C-clamp style) with a printed body, a metal threaded rod or bolt (e.g. M8 or 5/16" with heat-set / captured nut) and **soft pads** (TPU or rubber) on both jaws to protect the table and resist slipping. Clamp range should cover the measured thickness ± 10 mm.
-- **Height:** a typical table is ≈ 0.72–0.76 m, below hip height, so the mount likely needs a **riser / post** to lift the camera to ≈ 0.9–1.0 m. Keep the riser short and stiff (wide base, ribbed or tubular section) — wobble shows up in the footage.
-- The camera must sit **on the target line, 6 ft (≈ 1.83 m) behind the ball**; the table position decides the distance, the clamp only needs local fine adjustment (optional short slide or pan).
-- The table can be bumped — add a positive lock on the clamp screw (e.g. lock nut or knob with high friction pad) and keep the camera’s centre of mass close to the clamp.
+- The rear camera mount **clamps onto a table edge** (no permanent fixing) and carries its own **~1 ft (≈ 300 mm) horizontal slider** so the DTL camera can be aligned precisely onto the target line without moving the table.
+- **Wide-range adjustable clamp (swappable across tables):** current table top is **~2 in (≈ 51 mm)** thick, and the mount may later move to a thinner table or a different surface.
+  - Use a **screw C-clamp** with a printed body, a metal threaded rod or long bolt (e.g. M8 or 5/16" through a heat-set / captured nut), a **swivelling pressure pad**, and **soft pads** (TPU or rubber) on both jaws so it grips square or rounded edges across different materials without marring.
+  - Size the jaw opening for **~10–65 mm** (`~3/8"` to `~2.5"`) with ~50–65 mm throat depth so it handles anything from thin shelves/tabletops up to 2"+ thick tops.
+- **Rear ~1 ft (≈ 300 mm) slider — reuses the wall-rail system:** a single ~300 mm rack-and-pinion rail segment fits in one piece on the Bambu Lab H2D bed (≤ 300–320 mm) and reuses the **same carriage, pinion knob, rack lock, gib, and end stops** as the wall mount, bolted onto the table-clamp riser(s). Supporting the ~300 mm rail with **two clamps** (or a wide gusseted T-riser) prevents torsional flex at the ends of travel.
+- **Height / modular riser:** a typical table is ≈ 0.72–0.76 m (below ~0.9–1.1 m hip height), and height will vary if the table changes. Keep the **riser** short, wide, and stiff (ribbed or tubular section), and make height easy to adapt (bolt-on interchangeable riser or clamped telescoping post).
+- **Bump resistance:** the table sits **6 ft (≈ 1.83 m) behind the ball** and can be bumped — add a positive lock on the clamp screw (e.g. jam/lock nut + high-friction knob) and keep the rail/camera centre of mass close over the clamp footprint.
 
 ## 3. Design requirements
 
@@ -96,19 +90,27 @@ Printed QR receiver requirements:
 2. **Rigidity** — no flex or play when locked. Prefer wide carriage footprints, preloaded or adjustable gibs, and short cantilevers from the wall.
 3. **Repeatable positioning** — optional detents or a printed scale along the rail (e.g. marks for the 5 ft face-on / 6 ft DTL distances, or right- vs left-handed setups).
 4. **Cable management** — integrated strain relief on the carriage and clips/channel along the rail for the USB 3.0 cable (see §2).
-5. **Printability** — every part must fit the **Bambu Lab H2D** bed (single-nozzle area **325 × 320 mm**, 325 mm tall; both-nozzle area 300 × 320 mm). Long rails split into segments ≤ 300 mm with aligned joints (dowel pins / dovetail + screws).
+5. **Printability** — every part must fit the **Bambu Lab H2D** bed (single-nozzle area **325 × 320 mm**, 325 mm tall; both-nozzle area 300 × 320 mm). Both the **~10 in (≈ 254 mm) wall rail** and the **~1 ft (≈ 300 mm) rear table rail** fit as **single-piece prints**; only rails > 300–320 mm would need multi-segment joints (dowel pins / dovetail + screws).
 6. **Serviceability** — use standard hardware (metric screws, heat-set inserts, 1/4"-20 where the camera interface needs it).
 
-### Wall rail mechanism — fully printed, manual rack-and-pinion (decided)
+### Slider rail mechanism — fully printed, manual rack-and-pinion (shared by wall & table mounts)
 
-**Purpose of sliding:** line the face-on camera up with the **ball / hands position** (different stances, clubs, ball positions). Travel is horizontal along the wall, short (length **TBD**), set by hand and locked.
+**Purpose of sliding:**
+- **Side (wall) rail:** **~10 in (≈ 254 mm, single printed piece)** horizontal rail along the OSB wall at ~3.6 ft (≈ 1.10 m) height to line the face-on camera up with the **ball / hands position** (different stances, clubs, ball positions).
+- **Rear (table) rail:** **~1 ft (≈ 300 mm, single printed piece)** horizontal travel across the target line to align the DTL camera behind the ball without shifting the table.
+
+Mechanism details (shared across both mounts):
 
 - **Fully printed** rail — no aluminium extrusion or steel rods. Only screws, heat-set inserts and (optionally) a metal pin as pinion shaft.
 - **Guide:** the carriage rides on a captive profile (dovetail or T-slot) so it can't pull away from the wall; take up play with an **adjustable gib strip** + set screws (heat-set inserts). Play matters more than friction.
-- **Toothed rack** integrated into each rail segment, **20° pressure angle, module 1.5–2** (big enough to print cleanly and survive in PLA). Hand-turned **pinion with knob** on the carriage for fine positioning (travel per turn = π · m · z, e.g. m1.5 × 16 teeth ≈ 75 mm/turn).
-- **Positive lock:** a pawl / locking thumbscrew that drops into the rack teeth (or locks the pinion) — not friction alone. Locking should also remove backlash so the camera can't rattle.
+- **Toothed rack & pinion (decided):** **module `m = 1.5 mm`, `20°` pressure angle, `10 mm` face width** (pitch `p = π · m ≈ 4.712 mm`, tooth depth `3.375 mm`, pitch-line tooth thickness `2.36 mm` ≈ 6 perimeters on a 0.4 mm nozzle — sturdy in PLA while keeping discrete pawl-lock steps fine at **4.71 mm**).
+  - **Pinion:** **`z = 18` teeth** (zero involute undercut at 20°, compact **27.0 mm** pitch Ø / **30.0 mm** tip Ø, **84.8 mm travel per knob turn** ≈ 3 turns for full travel).
+- **Positive lock — rack-engaging pawl (decided):** a **3-tooth** (`~14.1 mm` span) matching 20° pawl / wedge block on the carriage that engages directly into the rack teeth, clamped down positively by a thumbscrew into a heat-set insert (avoid relying on a PLA spring arm, which creeps). Driving the 20° pawl flanks into the rack spaces locks the carriage directly to the rail and **wedges out all gear-mesh backlash** so the camera cannot rattle (unlike a pinion-shaft lock, which still leaves pinion-to-rack backlash).
 - **Print orientation:** rail segment lies on its **wall face**, teeth on the top/bottom edge so the **tooth profile lies in the XY plane** (smooth, accurate involutes; tooth bending load doesn't split layers).
-- **Segment joints:** segment length must be a **whole multiple of the rack pitch (π · m)** so teeth stay continuous across joints; align with dowels/dovetail, then screw each segment to the wall.
+- **One-piece lengths (`length = N · π · m`):** parameterize `rail.py` by tooth count `N`:
+  - **Wall rail (~10 in):** **`N = 54` teeth → `254.47 mm` (`10.02 in`)**
+  - **Rear table rail (~1 ft):** **`N = 63` teeth → `296.88 mm` (`11.69 in`)** — stays `< 300 mm` so it fits **both** the Bambu Lab H2D's 325 × 320 mm single-nozzle area and its **300 × 320 mm dual-nozzle area**.
+  - If a rail > 300–320 mm is ever added later, split at an integer multiple of the rack pitch (`4.712 mm`) and align with dowels/dovetail.
 - **End stops** at both ends (screwed, not just glued) so the carriage can't run off.
 - **Scale / index marks** embossed along the rail for repeatable positions (e.g. right- vs left-handed or per-player marks).
 - Gear geometry: write a small involute rack/pinion helper, or use [`cq_gears`](https://github.com/meadiode/cq_gears) (`SpurGear`, `GearRack`) — see §4.
@@ -147,19 +149,19 @@ Keep `show(...)` calls under `if __name__ == "__main__":` so modules can be impo
 AGENTS.md
 params.py            # ALL shared dimensions, tolerances and hardware sizes (mm)
 parts/               # one module per printable part, each exposing make_<part>() -> cq.Workplane
-  # side camera — wall rail (printed rack-and-pinion)
-  rail.py            # rail segment with integrated rack + wall screw holes
+  # shared rack-and-pinion slider (used on OSB wall AND as a ~300 mm single segment on the table mount)
+  rail.py            # rail segment with integrated rack + wall/riser screw holes
   carriage.py
   pinion_knob.py
-  rack_lock.py       # pawl / locking thumbscrew
+  rack_lock.py       # thumbscrew-clamped multi-tooth rack pawl (zero-backlash lock)
   gib.py
   end_stop.py
-  # rear camera — table clamp
-  table_clamp.py
-  riser.py
-  # shared
+  # shared camera head
+  camera_cradle.py   # direct 1/4"-20 camera mount (90° portrait roll + anti-twist walls)
   pan_tilt.py        # 2-axis fine pan/tilt knuckle (~±15°) with positive screw lock
-  qr_receiver.py
+  # rear camera — table clamp & riser (supports a ~300 mm rail segment)
+  table_clamp.py     # wide-range (~10–65 mm) screw C-clamp + swivelling pad
+  riser.py           # stiff clamp-to-rail riser (modular/adjustable height)
 assembly.py          # cq.Assembly per mount (wall rail, table clamp) in mounted position (for checking fit)
 export.py            # builds every part and writes STEP / STL / 3MF into out/
 out/                 # generated files (git-ignored, or committed only for releases)
@@ -192,7 +194,7 @@ out/                 # generated files (git-ignored, or committed only for relea
 | Loose fit / hole for bolt       | +0.3–0.5 mm on diameter                         |
 | Min wall                        | 1.6 mm (4 perimeters at 0.4 mm nozzle for structural parts) |
 | Overhangs                       | ≤ 45° without supports; add chamfers instead of bottom fillets |
-| Threads                         | **Heat-set inserts** (M3/M4/M5, 1/4"-20); no printed threads on load paths |
+| Threads                         | **Heat-set inserts** (M3/M4/M5); no printed threads on load paths (camera uses a 1/4"-20 screw into Uneekor's brass bracket insert) |
 | Layer orientation               | Keep layer lines **not parallel** to the main bending/pull-out load |
 
 When fit is uncertain, generate a small **tolerance test coupon** (`parts/test_*.py`) before printing a full part.
@@ -204,13 +206,9 @@ When fit is uncertain, generate a small **tolerance test coupon** (`parts/test_*
   - **Creep:** PLA slowly relaxes under constant stress. Don't rely on long-term preload in PLA (clamp jaws, gib preload, snap latches) — use metal screws into heat-set inserts and re-adjustable set screws instead of interference/spring-plastic preload.
   - **Heat:** PLA softens around 55–60 °C. Keep parts out of direct sun / hot projector exhaust; a hot garage bay in summer is a risk. If it gets hot, print the same files in PETG.
   - **Brittleness:** add fillets at tooth roots and inside corners; avoid thin cantilever latches.
-- Recommended PETG candidates (if any part shows creep or cracking): **table clamp body / jaws** (sustained clamp force), **rack lock pawl**, **QR receiver latch**.
+- Recommended PETG candidates (if any part shows creep or cracking): **table clamp body / jaws** (sustained clamp force), **rack lock pawl**.
 - With dual nozzles, PETG can be used as a **support interface for PLA** (they don't bond), giving clean supported faces.
 
 ## 8. Open questions (remove once decided and documented above)
 
-- [ ] Table top thickness, edge profile and material; table height; does the rear mount need its own slide or just a fixed clamp?
-- [ ] Measured QR plate dimensions (taper angle, insert height, chamfers)
-- [ ] Rail length / travel and exact height (guide says hip height); horizontal travel assumed
-- [ ] Rack module, pinion tooth count and lock style (pawl vs pinion lock)
-- [ ] OSB thickness and stud spacing / locations
+_None currently — all initial design parameters are decided and documented in §§1–7._
