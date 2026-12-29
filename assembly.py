@@ -170,11 +170,13 @@ def get_table_mounted_parts(
     tilt_deg: float = 0.0,
     table_thickness: float = 2.0 * params.IN,
     locked: bool = True,
-    rail_height: float = params.TABLE_RISER_HEIGHT,
+    rail_height: float = params.TABLE_RISER_DEFAULT_Z,
 ) -> dict[str, cq.Workplane]:
     """Return all printed parts for the Rear (DTL) dual-clamp table slider in table coords.
 
     Tabletop top surface is at `Z = 0`, front edge at `Y = 0` (table extends into `-Y`).
+    Supports both drop-down (`rail_height < -55 mm`) and flip-up (`rail_height >= -55 mm`)
+    configurations covering `-245 mm` to `+185 mm` continuously.
     """
     slider_parts = _get_slider_and_head_parts(
         slide_x=slide_x,
@@ -190,7 +192,7 @@ def get_table_mounted_parts(
         name: wp.translate(rail_offset) for name, wp in slider_parts.items()
     }
 
-    # Build base oriented clamp, pad, swivel foot, knob, and riser centered at X = 0
+    # Build base oriented clamp, pad, swivel foot, knob, and reversible riser centered at X = 0
     clamp_base = (
         make_table_clamp()
         .translate((0.0, 0.0, -0.5 * params.CLAMP_WIDTH))
@@ -202,24 +204,40 @@ def get_table_mounted_parts(
         .rotate((0.0, 0.0, 0.0), (0.0, 0.0, 1.0), 90.0)
         .translate((0.0, -27.0, 0.0))
     )
-    # Swivel pad rests with its Z_print=0 flat contact face against table underside (Z = -table_thickness)
     swivel_base = (
         make_clamp_swivel_pad()
         .rotate((0.0, 0.0, 0.0), (1.0, 0.0, 0.0), 180.0)
         .translate((0.0, params.CLAMP_SCREW_Y, -table_thickness))
     )
-    # Clamp knob sits at bottom of M8 bolt below lower jaw (Z = -86 - 16)
     knob_base = (
         make_clamp_knob()
         .translate((0.0, params.CLAMP_SCREW_Y, -params.CLAMP_JAW_OPENING - params.CLAMP_BOT_JAW_T - params.CLAMP_KNOB_H - 4.0))
     )
-    clamp_deck_z = params.CLAMP_PAD_RECESS + params.CLAMP_TOP_JAW_T
-    riser_base = (
-        make_riser(rail_height=rail_height)
-        .translate((0.0, 0.0, -0.5 * params.RISER_WIDTH))
-        .rotate((0.0, 0.0, 0.0), (0.0, 1.0, 0.0), -90.0)
-        .translate((0.0, 0.0, clamp_deck_z))
-    )
+
+    # Reversible slotted riser mounted onto front spine face (Y = +23.5 mm)
+    if rail_height < -55.0:
+        # Drop-down mode: rail head at bottom, bar extends upward across spine
+        riser_base = (
+            make_riser()
+            .translate((0.0, 0.0, -0.5 * params.RISER_WIDTH))
+            .rotate((0.0, 0.0, 0.0), (0.0, 1.0, 0.0), -90.0)
+            .translate((0.0, params.CLAMP_SPINE_OUT_Y, rail_height - params.RISER_RAIL_CENTER_L))
+        )
+        active_zs = (-72.0, -38.0) if rail_height <= -91.0 else (-38.0, 2.0)
+    else:
+        # Flip-up mode: rail head at top, bar extends downward across spine
+        riser_base = (
+            make_riser()
+            .translate((0.0, 0.0, -0.5 * params.RISER_WIDTH))
+            .rotate((0.0, 0.0, 0.0), (0.0, 1.0, 0.0), 90.0)
+            .translate((0.0, params.CLAMP_SPINE_OUT_Y, rail_height + params.RISER_RAIL_CENTER_L))
+        )
+        active_zs = (-38.0, 2.0) if rail_height >= 21.0 else (-72.0, -38.0)
+
+    # Rotate +90 around X so the open M4 head pocket (Z_p=12) faces -Y_table toward the riser slot;
+    # sits at Y = 36.8 .. 48.8 mm (0.3 mm clear of riser front face, 2.7 mm clear behind rail_table at 51.5 mm).
+    lock_cap_y = params.CLAMP_SPINE_OUT_Y + params.RISER_BAR_T + params.LOCK_THUMB_CAP_H + 0.3
+    height_cap_base = make_lock_thumb_cap().rotate((0.0, 0.0, 0.0), (1.0, 0.0, 0.0), 90.0)
 
     for side, cx in (("left", -params.RISER_OUTER_X), ("right", params.RISER_OUTER_X)):
         mounted[f"table_clamp_{side}"] = clamp_base.translate((cx, 0.0, 0.0))
@@ -227,6 +245,8 @@ def get_table_mounted_parts(
         mounted[f"clamp_swivel_{side}"] = swivel_base.translate((cx, 0.0, 0.0))
         mounted[f"clamp_knob_{side}"] = knob_base.translate((cx, 0.0, 0.0))
         mounted[f"riser_{side}"] = riser_base.translate((cx, 0.0, 0.0))
+        for idx, z_ins in enumerate(active_zs):
+            mounted[f"riser_lock_cap_{side}_{idx}"] = height_cap_base.translate((cx, lock_cap_y, z_ins))
 
     return mounted
 
@@ -324,7 +344,7 @@ def get_table_reference_solids(
     pan_deg: float = 0.0,
     tilt_deg: float = 0.0,
     table_thickness: float = 2.0 * params.IN,
-    rail_height: float = params.TABLE_RISER_HEIGHT,
+    rail_height: float = params.TABLE_RISER_DEFAULT_Z,
 ) -> dict[str, cq.Workplane]:
     """Return reference solids for the clamped tabletop slab + telephoto camera/USB envelope."""
     cam_refs = get_camera_reference_solids(slide_x=slide_x, pan_deg=pan_deg, tilt_deg=tilt_deg)
@@ -388,6 +408,7 @@ def make_table_assembly(
     pan_deg: float = 0.0,
     tilt_deg: float = 0.0,
     table_thickness: float = 2.0 * params.IN,
+    rail_height: float = params.TABLE_RISER_DEFAULT_Z,
     locked: bool = True,
     include_camera_ghost: bool = True,
 ) -> cq.Assembly:
@@ -412,12 +433,15 @@ def make_table_assembly(
         base_colors[f"clamp_swivel_{side}"] = cq.Color(0.45, 0.50, 0.55, 1.0)
         base_colors[f"clamp_knob_{side}"] = cq.Color(0.88, 0.38, 0.14, 1.0)
         base_colors[f"riser_{side}"] = cq.Color(0.20, 0.54, 0.68, 1.0)
+        for idx in (0, 1):
+            base_colors[f"riser_lock_cap_{side}_{idx}"] = cq.Color(0.82, 0.20, 0.22, 1.0)
 
     parts = get_table_mounted_parts(
         slide_x=slide_x,
         pan_deg=pan_deg,
         tilt_deg=tilt_deg,
         table_thickness=table_thickness,
+        rail_height=rail_height,
         locked=locked,
     )
     for name, wp in parts.items():
@@ -429,6 +453,7 @@ def make_table_assembly(
             pan_deg=pan_deg,
             tilt_deg=tilt_deg,
             table_thickness=table_thickness,
+            rail_height=rail_height,
         )
         assy.add(refs["tabletop"], name="ref_tabletop_2in", color=cq.Color(0.55, 0.42, 0.28, 0.35))
         assy.add(refs["uneekor_bracket"], name="ref_uneekor_bracket", color=cq.Color(0.6, 0.6, 0.6, 0.75))

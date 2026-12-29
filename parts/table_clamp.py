@@ -39,6 +39,10 @@ def make_table_clamp(**overrides) -> cq.Workplane:
         "bot_jaw_t": params.CLAMP_BOT_JAW_T,
         "pad_recess": params.CLAMP_PAD_RECESS,
         "screw_y": params.CLAMP_SCREW_Y,
+        "key_depth": params.CLAMP_KEY_DEPTH,
+        "key_outer_w": params.CLAMP_KEY_OUTER_W,
+        "key_inner_w": params.CLAMP_KEY_INNER_W,
+        "spine_insert_zs": params.CLAMP_SPINE_INSERT_ZS,
         "m4_insert_d": params.M4_INSERT_D,
         "m4_insert_depth": params.M4_INSERT_DEPTH,
         "m8_clear_d": params.M8_CLEAR_D,
@@ -102,20 +106,43 @@ def make_table_clamp(**overrides) -> cq.Workplane:
     )
     clamp = clamp.cut(pad_cut)
 
-    # 3. Cut 4 x M4 heat-set insert pockets in top deck (Y_print = +17.0, teardrop roof in XZ)
-    td_m4 = _teardrop_xz(0.5 * cfg["m4_insert_d"])
-    xz_top = cq.Plane(origin=(0.0, y_top_deck + 0.2, 0.0), xDir=(1.0, 0.0, 0.0), normal=(0.0, -1.0, 0.0))
-    for bx in params.CLAMP_BOLT_YS:  # (-40.0, +8.0) along X_print = Y_table
-        for bz in params.CLAMP_BOLT_XS:  # (-8.5, +8.5) offset from half_w along Z_print
-            cz = half_w + bz
-            poly = [(bx + px, cz + pz) for px, pz in td_m4]
-            ins_cut = (
-                cq.Workplane(xz_top)
-                .polyline(poly)
-                .close()
-                .extrude(cfg["m4_insert_depth"] + 0.2)
-            )
-            clamp = clamp.cut(ins_cut)
+    # 3. Cut 45-deg vertical alignment keyway & 3x M4 heat-set inserts on 3230 mm^2 front spine face
+    # Front vertical flat spans Y_print in [y_bot_jaw_out + 4.0, y_top_deck - 4.0] = [-82.0, +13.0].
+    key_d = cfg["key_depth"]
+    outer_hw = 0.5 * cfg["key_outer_w"]
+    inner_hw = 0.5 * cfg["key_inner_w"]
+    groove_xz = [
+        (x_spine_out + 0.2, half_w - outer_hw),
+        (x_spine_out - key_d, half_w - inner_hw),
+        (x_spine_out - key_d, half_w + inner_hw),
+        (x_spine_out + 0.2, half_w + outer_hw),
+    ]
+    p_groove = cq.Plane(
+        origin=(0.0, y_bot_jaw_out - 2.0, 0.0),
+        xDir=(1.0, 0.0, 0.0),
+        normal=(0.0, -1.0, 0.0),
+    )
+    groove_cut = cq.Workplane(p_groove).polyline(groove_xz).close().extrude(-(y_top_deck - y_bot_jaw_out + 4.0))
+    clamp = clamp.cut(groove_cut)
+
+    # 3 x M4 brass heat-set insert pockets (teardrop roof pointing +Z_print) at groove floor
+    r_m4 = 0.5 * cfg["m4_insert_d"]
+    td_m4_yz: list[tuple[float, float]] = []
+    for i in range(25):
+        ang = math.radians(135.0) + math.radians(270.0) * (i / 24)
+        td_m4_yz.append((r_m4 * math.cos(ang), r_m4 * math.sin(ang)))
+    td_m4_yz.append((0.0, r_m4 * math.sqrt(2.0)))
+
+    for z_ins in cfg["spine_insert_zs"]:
+        poly = [(z_ins + py, half_w + pz) for py, pz in td_m4_yz]
+        ins_cut = (
+            cq.Workplane("YZ")
+            .workplane(offset=x_spine_out - key_d + 0.2)
+            .polyline(poly)
+            .close()
+            .extrude(-(cfg["m4_insert_depth"] + 0.2))
+        )
+        clamp = clamp.cut(ins_cut)
 
     # 4. Cut vertical M8 screw clearance bore through lower jaw (X_print = -28.0, Z_print = 17.0)
     sx = cfg["screw_y"]  # -28.0 mm

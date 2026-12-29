@@ -62,23 +62,31 @@ class TestTableSliderMount(unittest.TestCase):
                     expected_len = params.TABLE_RAIL_TEETH * math.pi * params.GEAR_MODULE
                     self.assertAlmostEqual(bb.xlen, expected_len, delta=0.05)
 
-    def test_no_part_collisions_on_2in_and_half_in_tabletops(self) -> None:
-        """Rear assembly must have zero part-to-part interference across full travel, aim, and tabletop thickness."""
+    def test_no_part_collisions_across_adjustable_heights_and_tabletops(self) -> None:
+        """Rear assembly must have zero interference across drop-down/flip-up heights, travel, aim, and tabletops."""
         pitch = params.RACK_PITCH
         test_poses = [
-            (0.0, 0.0, 0.0, 2.0 * params.IN, True),
-            (-22.0 * pitch, 15.0, 15.0, 2.0 * params.IN, True),
-            (22.0 * pitch, -15.0, -15.0, 2.0 * params.IN, True),
-            (11.5 * pitch, 15.0, -15.0, 0.5 * params.IN, False),
-            (-11.5 * pitch, -15.0, 15.0, 0.5 * params.IN, False),
+            (0.0, 0.0, 0.0, 2.0 * params.IN, -140.0, True),    # default drop-down (>3.6 ft table)
+            (-22.0 * pitch, 15.0, 15.0, 2.0 * params.IN, -220.0, True),  # deep drop-down limit
+            (22.0 * pitch, -15.0, -15.0, 2.0 * params.IN, -72.0, True),  # upper drop-down limit
+            (11.5 * pitch, 15.0, -15.0, 0.5 * params.IN, -4.0, False),   # lower flip-up limit
+            (-11.5 * pitch, -15.0, 15.0, 0.5 * params.IN, 170.0, False), # flip-up high (short table)
         ]
-        for slide_x, pan_deg, tilt_deg, t_thick, locked in test_poses:
-            with self.subTest(slide_x=round(slide_x, 1), pan=pan_deg, tilt=tilt_deg, thick=round(t_thick, 1), locked=locked):
+        for slide_x, pan_deg, tilt_deg, t_thick, rail_h, locked in test_poses:
+            with self.subTest(
+                slide_x=round(slide_x, 1),
+                pan=pan_deg,
+                tilt=tilt_deg,
+                thick=round(t_thick, 1),
+                rail_h=rail_h,
+                locked=locked,
+            ):
                 parts = get_table_mounted_parts(
                     slide_x=slide_x,
                     pan_deg=pan_deg,
                     tilt_deg=tilt_deg,
                     table_thickness=t_thick,
+                    rail_height=rail_h,
                     locked=locked,
                 )
                 for (n1, p1), (n2, p2) in itertools.combinations(parts.items(), 2):
@@ -87,25 +95,26 @@ class TestTableSliderMount(unittest.TestCase):
                         vol,
                         1e-2,
                         f"Collision ({vol:.4f} mm^3) between '{n1}' and '{n2}' at "
-                        f"slide_x={slide_x:.1f}, pan={pan_deg}, tilt={tilt_deg}, t={t_thick:.1f}",
+                        f"slide_x={slide_x:.1f}, pan={pan_deg}, tilt={tilt_deg}, t={t_thick:.1f}, h={rail_h}",
                     )
 
     def test_telephoto_lens_ring_usb_and_tabletop_clearances(self) -> None:
         """Zero interference with telephoto zoom rings, >=50 mm USB clearance, and the clamped tabletop."""
         test_poses = [
-            (0.0, 0.0, 0.0, 2.0 * params.IN),
-            (0.0, 15.0, 15.0, 2.0 * params.IN),
-            (0.0, -15.0, -15.0, 2.0 * params.IN),
-            (-22.0 * params.RACK_PITCH, -15.0, 0.0, 0.5 * params.IN),
-            (22.0 * params.RACK_PITCH, 15.0, 0.0, 0.5 * params.IN),
+            (0.0, 0.0, 0.0, 2.0 * params.IN, -140.0),
+            (0.0, 15.0, 15.0, 2.0 * params.IN, -220.0),
+            (0.0, -15.0, -15.0, 2.0 * params.IN, -72.0),
+            (-22.0 * params.RACK_PITCH, -15.0, 0.0, 0.5 * params.IN, -4.0),
+            (22.0 * params.RACK_PITCH, 15.0, 0.0, 0.5 * params.IN, 170.0),
         ]
-        for slide_x, pan_deg, tilt_deg, t_thick in test_poses:
-            with self.subTest(slide_x=round(slide_x, 1), pan=pan_deg, tilt=tilt_deg, thick=round(t_thick, 1)):
+        for slide_x, pan_deg, tilt_deg, t_thick, rail_h in test_poses:
+            with self.subTest(slide_x=round(slide_x, 1), pan=pan_deg, tilt=tilt_deg, thick=round(t_thick, 1), rail_h=rail_h):
                 parts = get_table_mounted_parts(
                     slide_x=slide_x,
                     pan_deg=pan_deg,
                     tilt_deg=tilt_deg,
                     table_thickness=t_thick,
+                    rail_height=rail_h,
                     locked=True,
                 )
                 refs = get_table_reference_solids(
@@ -113,6 +122,7 @@ class TestTableSliderMount(unittest.TestCase):
                     pan_deg=pan_deg,
                     tilt_deg=tilt_deg,
                     table_thickness=t_thick,
+                    rail_height=rail_h,
                 )
                 for part_name, part_wp in parts.items():
                     for ref_key in (
@@ -128,7 +138,7 @@ class TestTableSliderMount(unittest.TestCase):
                             vol,
                             1e-2,
                             f"Part '{part_name}' encroaches ({vol:.4f} mm^3) into '{ref_key}' at "
-                            f"slide_x={slide_x:.1f}, pan={pan_deg}, tilt={tilt_deg}, t={t_thick:.1f}",
+                            f"slide_x={slide_x:.1f}, pan={pan_deg}, tilt={tilt_deg}, t={t_thick:.1f}, h={rail_h}",
                         )
 
 

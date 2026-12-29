@@ -237,25 +237,33 @@ TABLE_RAIL_SCREW_Z2 = -7.0   # secondary anti-twist M4 rail hole (14 mm below +7
 CLAMP_JAW_OPENING = 68.0     # raw throat opening -> 10..64 mm range with 2 mm grip pads
 CLAMP_THROAT_BITE = 52.0     # inward bite onto tabletop (-Y)
 CLAMP_WIDTH = 34.0           # X_local width ([-17, +17])
-CLAMP_SPINE_T = 18.0         # Y in [+2, +20] outside front table edge
+CLAMP_SPINE_T = 18.0         # Y in [+5.5, +23.5] outside front table edge
+CLAMP_SPINE_OUT_Y = 23.5     # 3230.00 mm^2 front vertical mounting face (95 x 34 mm)
+CLAMP_KEY_DEPTH = 3.0        # vertical 45-deg alignment keyway depth into front spine
+CLAMP_KEY_OUTER_W = 18.4     # outer groove width at Y = +23.5 mm
+CLAMP_KEY_INNER_W = 12.4     # inner groove floor width at Y = +20.5 mm
+CLAMP_SPINE_INSERT_ZS = (2.0, -38.0, -72.0)  # 3x M4 brass inserts for full overlap range
 CLAMP_TOP_JAW_T = 15.0       # Z in [+2, +17] above 2 mm top pad recess
-CLAMP_BOT_JAW_T = 18.0       # Z in [-86, -68] housing captured M8 nut + jam nut recess
+CLAMP_BOT_JAW_T = 18.0       # Z in [-86, -68] housing captured M8 nut
 CLAMP_PAD_RECESS = 2.0
 CLAMP_SCREW_Y = -28.0        # M8 screw centerline (centered in jaw bite)
-CLAMP_DECK_Y_MIN = -48.0
-CLAMP_DECK_Y_MAX = 16.0
-CLAMP_BOLT_XS = (-8.5, 8.5)
-CLAMP_BOLT_YS = (-40.0, 8.0)
 
 CLAMP_KNOB_D = 44.0
 CLAMP_KNOB_H = 16.0
 CLAMP_SWIVEL_PAD_D = 32.0
 CLAMP_SWIVEL_PAD_H = 9.5
 
-# Modular edge-printed riser (Z_table = 17.0 -> rail centerline Z_table = 180.0 mm)
-TABLE_RISER_HEIGHT = 180.0   # tabletop to rear rail centerline (mm); swaps cleanly for any table height
+# Reversible edge-printed adjustable slotted riser (attaches to 3230 mm^2 front spine face)
+RISER_BAR_LEN = 270.0        # < 300 mm H2D dual-nozzle bed; reversible up/down (-245..+185 mm)
 RISER_WIDTH = 28.0           # X_local in [-14, +14] (uniform width -> 0 overhangs when printed flat)
-RISER_BASE_T = 8.0           # Z_table in [17, 25]
-RISER_RAIL_BACK_Y = -10.0    # rail backplate sits 10 mm back over the table to center CoM
-RISER_COL_T = 12.0           # Y in [-22, -10]
+RISER_BAR_T = 13.0           # Y in [+23.5, +36.5]
+RISER_HEAD_STANDOFF = 15.0   # steps rail head forward to +51.5 mm (leaves 2.7 mm clear behind rail for lock caps)
+RISER_HEAD_LEN = 34.0        # L in [0, 34] rail mounting head
+RISER_RAIL_CENTER_L = 17.0   # center of symmetric +/-7.0 mm M4 rail-mounting inserts
+RISER_SLOT_L_MIN = 36.0
+RISER_SLOT_L_MAX = 260.0
+RISER_SLOT_CBORE_D = 9.8
+RISER_SLOT_CBORE_DEPTH = 3.2
+RISER_RAIL_BACK_Y = CLAMP_SPINE_OUT_Y + RISER_BAR_T + RISER_HEAD_STANDOFF  # +51.5 mm
+TABLE_RISER_DEFAULT_Z = -140.0  # default drop-down height for tables > 3.6 ft (range -245..+185 mm)
 RISER_OUTER_X = 0.5 * (TABLE_RAIL_LEN - 64.0)  # 116.4405 mm (exact outer rail_table screw X)

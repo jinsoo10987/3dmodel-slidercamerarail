@@ -7,7 +7,7 @@ Technical rules, geometric constraints, and coding conventions for AI agents wor
 Generate parametric **CadQuery** 3D-printable models (`.step`, `.stl`, `.3mf`) for two **Uneekor Swing Optix** high-speed golf swing camera mounts:
 
 - **Side / face-on (2.5 mm fisheye):** one-piece `54`-tooth (`254.47 mm` / `10.02 in`) rack-and-pinion slider rail screwed directly into a **3/4 in (19 mm) OSB wall** at ~3.6 ft (`~1.10 m`) height.
-- **Rear / down-the-line (3.1–8.6 mm telephoto zoom):** one-piece `62`-tooth (`292.17 mm` / `11.50 in`) rack-and-pinion slider rail bolted to two modular `180 mm` risers on wide-range (`10–64 mm` jaw opening) screw C-clamps.
+- **Rear / down-the-line (3.1–8.6 mm telephoto zoom):** one-piece `62`-tooth (`292.17 mm` / `11.50 in`) rack-and-pinion slider rail bolted to two reversible `270 mm` front-mounted slotted risers (`-245..+185 mm` height range) on wide-range (`10–64 mm` jaw opening) screw C-clamps.
 
 All geometry is generated **from code in `params.py` and `parts/`**. Never hand-edit files in `out/`; modify source parameters/builders and re-export via `export.py`.
 
@@ -56,8 +56,8 @@ parts/                 # One module per printable part, exposing make_<part>(**o
   end_stop.py          # Symmetric dual-M3 rail end cap
   pan_tilt.py          # ±15° 2-axis pan/tilt L-knuckle (`make_curved_slot_solid` helper)
   camera_cradle.py     # Direct 1/4"-20 portrait cradle (90° left roll + anti-twist rails)
-  table_clamp.py       # Wide-range C-clamp, M8 knob, swivel foot, TPU grip pad
-  riser.py             # Edge-printed modular gusseted riser (`TABLE_RISER_HEIGHT = 180.0`)
+  table_clamp.py       # Wide-range C-clamp (front 3230 mm^2 45-deg keyway + 3x M4 inserts), M8 knob, swivel foot, pad
+  riser.py             # Edge-printed reversible 270 mm slotted riser (`-245..+185 mm`)
   test_fit_coupon.py   # 8-tooth dovetail & M3/M4 heat-set insert calibration coupon
 assembly.py            # `make_wall_assembly()`, `make_table_assembly()`, live `ocp_vscode` preview
 export.py              # Validates & exports STEP / STL / 3MF into `out/`
