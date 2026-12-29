@@ -29,7 +29,7 @@ All geometry is generated **from code in `params.py` and `parts/`**. Never hand-
 - **PLA creep rule:** Parts are printed primarily in **PLA** on a **Bambu Lab H2D** (`300 × 320 × 320 mm` dual-nozzle / `325 × 320 × 325 mm` single-nozzle, `0.4 mm` nozzle). Never rely on printed spring arms, snap preload, or printed load-bearing threads — use metal screws + heat-set inserts or captured M8 nuts.
 - **Wall & table fastener rules:**
   - OSB holes use flat-bottom counterbores (`Ø 4.8 mm` thru, `Ø 9.6 × 3.2 mm` cbore), never cone countersinks (which split printed layers).
-  - `rail_table` (`dual_bolt_ends=True`) puts two M4 counterbored holes (`Z = +7.0` and `-7.0 mm`) at `X = ±116.44 mm`; screw heads must sit below `Y_rail = 6.0 mm` (use `M4 × 10 mm` button-head screws).
+  - `rail_table` (`dual_bolt_ends=True`) puts two M4 counterbored holes (`Z = +7.0` and `-7.0 mm`) at `X = ±114.08 mm`; screw heads must sit below `Y_rail = 6.0 mm` (use `M4 × 10 mm` button-head screws).
 - **Rack-and-pinion constants (shared across both mounts):**
   - **Module `m = 1.5 mm`, `20°` pressure angle, `10 mm` face width** (`p = π·m ≈ 4.712 mm`, tooth depth `3.375 mm`), implemented analytically in `parts/gears.py`.
   - **Pinion:** `z = 18` teeth (`27.0 mm` pitch Ø, `30.0 mm` tip Ø, `84.8 mm/turn`).
@@ -63,7 +63,7 @@ assembly.py            # `make_wall_assembly()`, `make_table_assembly()`, live `
 export.py              # Validates & exports STEP / STL / 3MF into `out/`
 tests/
   test_wall_mount.py   # Phase 1 B-rep, H2D fit, collision, USB & 165° FOV cone tests
-  test_table_mount.py  # Phase 2 B-rep, H2D fit, 2" & 1/2" tabletop collisions, telephoto ring & USB tests
+  test_table_mount.py  # Phase 2 B-rep, H2D fit, 2" & 1/2" tabletop collisions (-220..+170 mm), telephoto ring & USB tests
 out/                   # Generated `.step`, `.stl`, `.3mf` files (git-ignored)
 ```
 

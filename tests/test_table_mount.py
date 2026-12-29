@@ -33,7 +33,7 @@ def _intersection_volume(a: cq.Workplane, b: cq.Workplane) -> float:
 
 class TestTableSliderMount(unittest.TestCase):
     def test_phase2_parts_valid_on_bed_and_fit_h2d(self) -> None:
-        """All Phase 2 parts (including 63T rail_table) must be single valid solids on Z=0 fitting H2D."""
+        """All Phase 2 parts (including 62T rail_table) must be single valid solids on Z=0 fitting H2D."""
         dual_xy = sorted((params.BED_DUAL_X, params.BED_DUAL_Y))
         phase2_names = (
             "rail_table",

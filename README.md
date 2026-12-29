@@ -4,8 +4,8 @@ Parametric **CadQuery** 3D-printable mounts for a pair of **Uneekor Swing Optix*
 
 | Camera | Mount | Travel & Range | Reference |
 | --- | --- | --- | --- |
-| **Side / face-on** (2.5 mm fisheye, ~165° FOV), 5 ft from ball | **Wall-mounted slider rail** on 3/4" OSB at ~3.6 ft (1.10 m) hip height | **254.5 mm** (`54` teeth, ~10 in) single-piece rail; ~170 mm carriage travel | [Setup Guide (PDF)](https://download.uneekor.com/docs/Swing_Optix_Setup_Guide.pdf) |
-| **Rear / down-the-line (DTL)** (3.1–8.6 mm telephoto zoom), 6 ft behind ball | **Dual-clamp table slider** with reversible `270 mm` adjustable slotted risers | **292.2 mm** (`62` teeth, ~11.5 in) single-piece rail; **10–64 mm** table thickness; **-245 to +185 mm** height range | [Setup Guide (PDF)](https://download.uneekor.com/docs/Swing_Optix_Setup_Guide.pdf) |
+| **Side / face-on** (2.5 mm fisheye, ~165° FOV), 5 ft from ball | **Wall-mounted slider rail** on 3/4" OSB at ~3.6 ft (1.10 m) hip height | **254.5 mm** (`54` teeth, ~10 in) single-piece rail; ~170 mm locked travel (`±18` teeth) | [Setup Guide (PDF)](https://download.uneekor.com/docs/Swing_Optix_Setup_Guide.pdf) |
+| **Rear / down-the-line (DTL)** (3.1–8.6 mm telephoto zoom), 6 ft behind ball | **Dual-clamp table slider** with reversible `270 mm` adjustable slotted risers | **292.2 mm** (`62` teeth, ~11.5 in) single-piece rail; ~207 mm locked travel (`±22` teeth); **10–64 mm** table thickness; **-245 to +185 mm** height range | [Setup Guide (PDF)](https://download.uneekor.com/docs/Swing_Optix_Setup_Guide.pdf) |
 
 No tripod parts are reused. Each camera stays semi-permanently bolted via Uneekor's factory `1/4"-20` bracket into a rigid, zero-play **printed camera cradle** (with Uneekor's required **90° left portrait roll** baked in) on a separate-axis **±15° pan/tilt stage**. Both mounts share the same manual **module-1.5 / 20° rack-and-pinion slider** with an adjustable 45° gib and a **3-tooth zero-backlash pawl lock**.
 
@@ -118,9 +118,12 @@ Every part is modelled flat on `Z = 0` in its **support-free** print orientation
 4. **Orient & wire the cameras:**
    - Bolt each camera into `camera_cradle` so it sits **rolled 90° to the left** (portrait orientation per the Uneekor guide). Keep the cradle's anti-twist rails behind the front lens plane so the `165°` fisheye FOV stays clear.
    - Leave the right-angle Micro-USB 3.0 plug and blue/red status LED unobstructed (`≥ 50 mm` rear clearance is built in), and zip-tie the USB cable to the strain-relief slots on `camera_cradle`, `carriage`, and `end_stop` so cable weight never pulls on the Micro-B port. *(Note: Uneekor's 15 ft and 21 ft repeater cables cannot be extended.)*
-5. **Adjust rear table height:** Both `riser` bars attach to the `95 × 34 mm` front spine face of `table_clamp` via a self-centering `45°` keyway and `2 × M4 × 16 mm` clamping knobs:
-   - **Tall table (`> 3.6 ft`):** Mount `riser` pointing **down** (`-245 mm` to `-69 mm` below tabletop, default `-140 mm`).
-   - **Shorter table:** Flip the exact same `riser` **180° pointing up** (`-8 mm` to `+185 mm` above tabletop). Use the embossed `10 mm` scale marks to set both sides level.
+5. **Assemble & adjust the rear table clamps (`2×`):**
+   - Press each `M8 × 90 mm` hex bolt head into `clamp_knob`, thread an `M8` jam/lock nut onto the bolt, pass the bolt through the bottom jaw into the captured `M8` hex nut in the lower-jaw side slot, place an `M8` flat washer on the bolt tip, snap `clamp_swivel_pad` onto the tip, and seat `clamp_pad` into the top-jaw recess.
+   - Bolt `rail_table` onto the stepped heads of both `riser` bars using the `4 × M4 × 10 mm` button-head screws (`X = ±114.08 mm`, `Z = ±7.0 mm`).
+   - Attach both `riser` bars into the `45°` front spine keyways on `table_clamp` using `4 × M4 × 16 mm` SHCS + washers + `lock_thumb_cap` knobs:
+     - **Tall table (`> 3.6 ft`):** Mount `riser` pointing **down** (`-245 mm` to `-69 mm` below tabletop; default `-140 mm`) using spine inserts `(-72, -38 mm)` or `(-38, +2 mm)`.
+     - **Shorter table:** Flip the exact same `riser` **180° pointing up** (`-8 mm` to `+185 mm` above tabletop) using spine inserts `(-72, -38 mm)` or `(-38, +2 mm)`. Use the embossed `10 mm` scale marks to set both sides level, and tighten the bottom `M8` jam nuts against the clamps once positioned.
 
 ---
 

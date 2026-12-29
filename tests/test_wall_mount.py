@@ -55,7 +55,7 @@ class TestWallSliderMount(unittest.TestCase):
                     self.assertAlmostEqual(bb.xlen, expected_len, delta=0.05)
 
     def test_rear_table_rail_also_fits_h2d_dual_nozzle_bed(self) -> None:
-        """Verify parameterized make_rail(TABLE_RAIL_TEETH=63) stays < 300 mm for Phase 2 reuse."""
+        """Verify parameterized make_rail(TABLE_RAIL_TEETH=62) stays < 300 mm for Phase 2 reuse."""
         from parts.rail import make_rail
 
         rear_rail = make_rail(num_teeth=params.TABLE_RAIL_TEETH)
