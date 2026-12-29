@@ -15,7 +15,7 @@ All geometry is generated **from code in `params.py` and `parts/`**. Never hand-
 
 ### Uneekor Swing Optix camera ([Setup Guide PDF](https://download.uneekor.com/docs/Swing_Optix_Setup_Guide.pdf))
 
-- **No tripod parts reused:** Each camera stays attached to its dedicated mount via Uneekor's factory **1/4"-20 female brass bracket** bolted straight into `parts/camera_cradle.py` (with anti-twist register walls around the `29 × 29 mm` camera cube).
+- **Direct camera mounting:** Each camera attaches to its dedicated mount via Uneekor's factory **1/4"-20 female brass bracket** bolted straight into `parts/camera_cradle.py` (with anti-twist register walls around the `29 × 29 mm` camera cube).
 - **Mandatory 90° left portrait roll:** Baked directly into `camera_cradle.py`, paired with a separate-axis **±15° pan / ±15° tilt** stage (`parts/pan_tilt.py`). Never use printed ball joints (PLA creeps and loses roll alignment).
 - **Optical & ring clearances:**
   - Face-on `2.5 mm` fisheye (`~165°` diagonal FOV): keep all printed geometry behind the front camera/lens plane and clear of an **85° half-angle** FOV cone across all `±15°` pan/tilt angles.

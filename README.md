@@ -7,7 +7,7 @@ Parametric **CadQuery** 3D-printable mounts for a pair of **Uneekor Swing Optix*
 | **Side / face-on** (2.5 mm fisheye, ~165° FOV), 5 ft from ball | **Wall-mounted slider rail** on 3/4" OSB at ~3.6 ft (1.10 m) hip height | **254.5 mm** (`54` teeth, ~10 in) single-piece rail; ~170 mm locked travel (`±18` teeth) | [Setup Guide (PDF)](https://download.uneekor.com/docs/Swing_Optix_Setup_Guide.pdf) |
 | **Rear / down-the-line (DTL)** (3.1–8.6 mm telephoto zoom), 6 ft behind ball | **Dual-clamp table slider** with reversible `270 mm` adjustable slotted risers | **292.2 mm** (`62` teeth, ~11.5 in) single-piece rail; ~207 mm locked travel (`±22` teeth); **10–64 mm** table thickness; **-245 to +185 mm** height range | [Setup Guide (PDF)](https://download.uneekor.com/docs/Swing_Optix_Setup_Guide.pdf) |
 
-No tripod parts are reused. Each camera stays semi-permanently bolted via Uneekor's factory `1/4"-20` bracket into a rigid, zero-play **printed camera cradle** (with Uneekor's required **90° left portrait roll** baked in) on a separate-axis **±15° pan/tilt stage**. Both mounts share the same manual **module-1.5 / 20° rack-and-pinion slider** with an adjustable 45° gib and a **3-tooth zero-backlash pawl lock**.
+Each camera bolts directly via Uneekor's factory `1/4"-20` bracket into a rigid, zero-play **printed camera cradle** (with Uneekor's required **90° left portrait roll** baked in) on a separate-axis **±15° pan/tilt stage**. Both mounts share the same manual **module-1.5 / 20° rack-and-pinion slider** with an adjustable 45° gib and a **3-tooth zero-backlash pawl lock**.
 
 ---
 
