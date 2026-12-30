@@ -76,23 +76,22 @@ All `32` rigid PLA/PETG parts + `2` TPU clamp pads are packed in [`out/plates_by
 
 ### 2.2 Non-Printed Hardware BOM
 
-| Category | Qty (1× Slider) | Qty (Both Mounts) | Fastener / Component | Exact Usage & Clearance Notes |
-| --- | :-: | :-: | --- | --- |
-| **Shared Head** | 8 | **16** | **M3 brass heat-set inserts** (`Ø 4.0 × 5.5 mm`) | `4` in rail ends, `3` in `carriage` gib jaw, `1` in `carriage` pinion boss |
-| **Shared Head** | 8 | **16** | **`M3 × 10 mm`** socket or button-head screws | `4` end stops, `3` gib preload, `1` pinion retainer |
-| **Shared Head** | 1 | **2** | **`M3` wide / fender washer** (`Ø 9–12 mm`) | Captures `pinion_knob` rim inside carriage front bore |
-| **Shared Head** | 5 | **10** | **M4 brass heat-set inserts** (`Ø 5.6 × 7.0 mm`) | `1` in `carriage` top bridge, `2` in `carriage` pan shelf, `2` in `pan_tilt` cheek |
-| **Shared Head** | 1 | **2** | **`M4 × 25 mm` SHCS** *(socket-head cap screw)* | Captive locking screw inside `rack_lock` (`lock_thumb_cap` presses onto head) |
-| **Shared Head** | 4 | **8** | **`M4 × 12 mm`** socket or button-head screws | Pan pivot (`1`), pan arc lock (`1`), tilt pivot (`1`), tilt arc lock (`1`) |
-| **Shared Head** | 4 | **8** | **`M4` flat washers** | Under each `M4 × 12 mm` screw head across slotted arcs |
-| **Shared Head** | 1 | **2** | **`1/4"-20 UNC × 3/8"` bolt** *(or D-ring screw)* | Fastens `camera_cradle` straight into Uneekor's factory bracket |
-| **Side Wall** | 4 | **4** | **`#8 × 1"` (or `3/4"`) pan/washer-head wood screws** | Fastens `rail_wall` into 3/4" OSB (`Ø 4.8 mm` thru / `Ø 9.6 mm` flat cbore) |
-| **Rear Clamp** | — | **2** | **`M8 × 90 mm` hex-head bolts** | Main table-clamp drive screws |
-| **Rear Clamp** | — | **4** | **`M8` hex nuts** | `2` slide into lower jaw slots + `2` bottom jam/lock nuts |
-| **Rear Clamp** | — | **2** | **`M8` flat washers** | Seated on bolt tip neck before snapping `clamp_swivel_pad` |
-| **Rear Riser** | — | **10** | **M4 brass heat-set inserts** (`Ø 5.6 × 7.0 mm`) | `6` in `table_clamp` front spine grooves (`3 × 2`), `4` in `riser` rail heads (`2 × 2`) |
-| **Rear Riser** | — | **4** | **`M4 × 16 mm` SHCS** + **`4× M4` washers** | Clamps `riser` slot onto clamp spine (press `lock_thumb_cap` onto heads) |
-| **Rear Riser** | — | **4** | **`M4 × 10 mm` button-head screws** *(head ≤ 2.8 mm)* | Bolts `rail_table` onto stepped `riser` heads (`SHCS` will collide with carriage!) |
+| Fastener / Component | Side Qty | Rear Qty | Total | Exact Usage & Clearance Notes |
+| --- | :-: | :-: | :-: | --- |
+| **M3 brass heat-set inserts** (`Ø 4.0 × 5.5 mm`) | 8 | 8 | **16** | Per slider (`×2`): `4` in rail ends, `3` in `carriage` gib jaw, `1` in `carriage` pinion boss |
+| **M4 brass heat-set inserts** (`Ø 5.6 × 7.0 mm`*) | 5 | 15 | **20** | Both heads (`5×2`): `1` pawl bridge, `2` pan shelf, `2` `pan_tilt` cheek (*use `5 mm` short); Rear only (`+10`): `6` in `table_clamp` spines + `4` in `riser` rail heads |
+| **`M3 × 10 mm`** SHCS or button-head screws | 8 | 8 | **16** | Per slider (`×2`): `4` end stops, `3` gib preload, `1` pinion retainer |
+| **`M4 × 10 mm` button-head screws** *(head `≤ 2.8 mm`)* | — | 4 | **4** | Rear only: bolts `rail_table` onto stepped `riser` heads (`SHCS` will collide with carriage!) |
+| **`M4 × 12 mm`** SHCS or button-head screws | 4 | 4 | **8** | Per head (`×2`): pan pivot (`1`), pan arc lock (`1`), tilt pivot (`1`), tilt arc lock (`1`) |
+| **`M4 × 16 mm` SHCS** *(socket-head cap screws)* | — | 4 | **4** | Rear only: clamps `2× riser` slots onto `table_clamp` spines (`lock_thumb_cap` presses onto heads) |
+| **`M4 × 25 mm` SHCS** *(socket-head cap screws)* | 1 | 1 | **2** | Per slider (`×2`): captive locking screw inside `rack_lock` (`lock_thumb_cap` presses onto heads) |
+| **`M8 × 90 mm` hex-head bolts** | — | 2 | **2** | Rear only: main `table_clamp` drive screws (hex heads press into `clamp_knob`) |
+| **`1/4"-20 UNC × 3/8"` bolt** *(or D-ring screw)* | 1 | 1 | **2** | Per camera (`×2`): fastens `camera_cradle` straight into Uneekor's factory bracket |
+| **`#8 × 1"` (or `3/4"`) pan/washer-head wood screws** | 4 | — | **4** | Side only: fastens `rail_wall` into 3/4" OSB (`Ø 4.8 mm` thru / `Ø 9.6 mm` flat cbore) |
+| **`M3` wide / fender washers** (`Ø 9–12 mm`) | 1 | 1 | **2** | Per slider (`×2`): captures `pinion_knob` retaining rim inside carriage front bore |
+| **`M4` flat washers** | 4 | 8 | **12** | Under `M4 × 12 mm` pan/tilt screws (`4` Side + `4` Rear) and `M4 × 16 mm` riser locks (`4` Rear) |
+| **`M8` flat washers** | — | 2 | **2** | Rear only: seated on bolt tip neck before snapping `clamp_swivel_pad` |
+| **`M8` hex nuts** | — | 4 | **4** | Rear only: `2` captured in lower clamp jaw slots + `2` bottom jam/lock nuts |
 
 ---
 
