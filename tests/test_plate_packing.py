@@ -196,6 +196,20 @@ class TestPlatePacking(unittest.TestCase):
                 settings_root = ET.fromstring(zf.read("Metadata/model_settings.config"))
                 project_cfg = json.loads(zf.read("Metadata/project_settings.config"))
 
+                # Verify every sub-object mesh is watertight (welded vertices, 0 open boundary edges)
+                for obj_path in sorted(n for n in names if n.startswith("3D/Objects/")):
+                    obj_root = ET.fromstring(zf.read(obj_path))
+                    dir_edges: Counter[tuple[int, int]] = Counter()
+                    for tri in obj_root.findall(".//m:triangle", NS_3MF):
+                        v1, v2, v3 = int(tri.attrib["v1"]), int(tri.attrib["v2"]), int(tri.attrib["v3"])
+                        dir_edges[(v1, v2)] += 1
+                        dir_edges[(v2, v3)] += 1
+                        dir_edges[(v3, v1)] += 1
+                    open_edges = sum(
+                        abs(cnt - dir_edges[(b, a)]) for (a, b), cnt in dir_edges.items() if cnt > dir_edges[(b, a)]
+                    )
+                    self.assertEqual(open_edges, 0, f"{obj_path} has {open_edges} open boundary edges")
+
             self.assertEqual(project_cfg.get("printer_model"), "Bambu Lab H2D")
             self.assertEqual(len(project_cfg.get("extruder_type", [])), len(project_cfg.get("nozzle_diameter", [])))
             self.assertEqual(len(project_cfg.get("filament_colour", [])), len(COLOR_PLATE_SPECS))
