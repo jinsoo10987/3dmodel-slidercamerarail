@@ -1,0 +1,299 @@
+# Assembly Guideline — Uneekor Swing Optix Custom Slider Mounts
+
+Step-by-step build, mounting, cabling, and calibration guide for both **Uneekor Swing Optix** high-speed camera mounts:
+- **Side / Face-On Mount (`rail_wall`):** One-piece `254.5 mm` (`54`-tooth) rack-and-pinion slider screwed directly to a **3/4 in (19 mm) OSB wall** at ~3.6 ft (`1.10 m`) height.
+- **Rear / Down-the-Line Mount (`rail_table`):** One-piece `292.2 mm` (`62`-tooth) rack-and-pinion slider bolted to dual **270 mm reversible slotted risers** on **10–64 mm** wide-range table C-clamps (`-245 mm` to `+185 mm` height adjustment).
+
+![Complete System Overview of Both Swing Optix Mounts](docs/images/01_overview_both_mounts.png)
+
+---
+
+## Table of Contents
+
+- [1. Before You Start (Checks & Print Verification)](#1-before-you-start-checks--print-verification)
+- [2. Items Needed](#2-items-needed)
+  - [2.1 Printed Parts Checklist (34 Total Parts)](#21-printed-parts-checklist-34-total-parts)
+  - [2.2 Non-Printed Hardware BOM](#22-non-printed-hardware-bom)
+  - [2.3 Tools & Consumables](#23-tools--consumables)
+- [3. Phase 1 — Brass Heat-Set Insert Installation](#3-phase-1--brass-heat-set-insert-installation)
+- [4. Phase 2 — Slider Carriage, Gib, Pinion & Pawl Lock *(Build 2×)*](#4-phase-2--slider-carriage-gib-pinion--pawl-lock-build-2x)
+- [5. Phase 3 — 2-Axis Pan/Tilt Knuckle & Cradle Mechanics *(Build 2×)*](#5-phase-3--2-axis-pantilt-knuckle--cradle-mechanics-build-2x)
+- [6. Phase 4 — Camera Mounting (`90°` Roll), Lenses & Cabling *(Build 2×)*](#6-phase-4--camera-mounting-90-roll-lenses--cabling-build-2x)
+- [7. Phase 5 — Side (Face-On) OSB Wall Mount Installation](#7-phase-5--side-face-on-osb-wall-mount-installation)
+- [8. Phase 6 — Rear (DTL) Table Clamp & Reversible Riser Installation](#8-phase-6--rear-dtl-table-clamp--reversible-riser-installation)
+- [9. Final Alignment, Pawl Locking & Troubleshooting](#9-final-alignment-pawl-locking--troubleshooting)
+
+---
+
+## 1. Before You Start (Checks & Print Verification)
+
+```mermaid
+flowchart LR
+    A["1. Print test_fit_coupon<br/>+ gib + rack_lock"] --> B["2. Check camera 1/4-20<br/>bracket thread depth"]
+    B --> C["3. Install 16x M3<br/>+ 20x M4 inserts"]
+    C --> D["4. Assemble 2x sliders<br/>+ pan/tilt cradles"]
+    D --> E["5. Mount Swing Optix<br/>90 deg left + USB cable"]
+    E --> F["6A. Screw rail_wall<br/>to 3/4 in OSB wall"]
+    E --> G["6B. Clamp table_clamps<br/>+ risers + rail_table"]
+    F --> H["7. Center at 0,<br/>aim & lock pawls"]
+    G --> H
+```
+
+1. **Test-fit first (~20 min print):** Print [`out/plates/h2d_test_coupon_plate.3mf`](out/plates/h2d_test_coupon_plate.3mf) (`test_fit_coupon`, `gib`, `rack_lock`) before full rails/clamps. Confirm M3 (`Ø 4.0 mm` pocket) and M4 (`Ø 5.6 mm` pocket) heat-set inserts melt in cleanly and that the dovetail/pawl slide smoothly without binding. If adjustments are needed, update `CLEAR_SLIDE`, `M3_INSERT_D`, or `M4_INSERT_D` in [`params.py`](params.py) and re-run `.venv/bin/python export.py`.
+2. **Verify `# UNVERIFIED` camera bracket depth with calipers:** `camera_cradle` has a `5.5 mm` mounting wall (`CAM_CRADLE_MOUNT_WALL`). Measure Uneekor's factory `1/4"-20` brass bracket depth before tightening the `1/4"-20 × 3/8"` (`9.5 mm`) bolt so ~`4 mm` of thread engages cleanly without bottoming against the aluminum camera housing.
+3. **Check bay temperature (PLA vs PETG):** PLA softens near `55–60 °C`. For warm/unconditioned garages or direct projector exhaust, print the load-bearing parts (`table_clamp`, `rack_lock`, `riser`, `carriage`) in **PETG**.
+
+> [!CAUTION]
+> **Never substitute cone/countersunk screws on printed parts.** Flat-head countersinks act like wedges and split 3D-printed layer lines. Use **socket-head (SHCS)**, **button-head**, or **pan/washer-head** screws everywhere specified below.
+
+---
+
+## 2. Items Needed
+
+### 2.1 Printed Parts Checklist (34 Total Parts)
+
+All `32` rigid PLA/PETG parts + `2` TPU clamp pads are packed in [`out/plates_by_color/h2d_all_colors_multiplate.3mf`](out/plates_by_color/h2d_all_colors_multiplate.3mf) (matching the color plates below) as well as mount-grouped files in [`out/plates/`](out/plates/).
+
+| Plate / Color | Printed Part | Side Qty | Rear Qty | Total | Purpose |
+| --- | --- | :-: | :-: | :-: | --- |
+| **1. Charcoal (PLA)** | `rail_wall` | 1 | — | **1** | `54T / 254.5 mm` OSB slider rail |
+| **1. Charcoal (PLA)** | `rail_table` | — | 1 | **1** | `62T / 292.2 mm` table slider rail |
+| **1. Charcoal (PLA)** | `table_clamp` | — | 2 | **2** | Wide-range `10–64 mm` C-clamp frame |
+| **1. Charcoal (PLA)** | `clamp_swivel_pad` | — | 2 | **2** | Snap-on `Ø 32 mm` pressure foot |
+| **2. Blue (PLA/PETG)** | `carriage` | 1 | 1 | **2** | Captive dovetail saddle + pan shelf |
+| **2. Blue (PLA/PETG)** | `riser` | — | 2 | **2** | Reversible `270 mm` height bar |
+| **3. Orange (PLA)** | `pinion_knob` | 1 | 1 | **2** | 1-piece `18T` pinion + hand knob |
+| **3. Orange (PLA)** | `end_stop` | 2 | 2 | **4** | Symmetric end caps + USB tie slot |
+| **3. Orange (PLA)** | `clamp_knob` | — | 2 | **2** | Captive `M8` clamping knob |
+| **4. Red (PLA/PETG)** | `rack_lock` | 1 | 1 | **2** | 3-tooth zero-backlash locking pawl |
+| **4. Red (PLA)** | `lock_thumb_cap` | 1 | 5 | **6** | Press-fit `M4` SHCS thumb knobs |
+| **5. Green (PLA)** | `pan_tilt` | 1 | 1 | **2** | `±15°` 2-axis L-knuckle stage |
+| **5. Green (PLA)** | `camera_cradle` | 1 | 1 | **2** | Direct `1/4"-20` `90°`-roll cradle |
+| **6. Yellow (PLA)** | `gib` | 1 | 1 | **2** | `45°` preload strip (`3×` dimples) |
+| **7. TPU Black (TPU)** | `clamp_pad` | — | 2 | **2** | Non-slip top-jaw grip pad *(or rubber sheet)* |
+
+---
+
+### 2.2 Non-Printed Hardware BOM
+
+| Category | Qty (1× Slider) | Qty (Both Mounts) | Fastener / Component | Exact Usage & Clearance Notes |
+| --- | :-: | :-: | --- | --- |
+| **Shared Head** | 8 | **16** | **M3 brass heat-set inserts** (`Ø 4.0 × 5.5 mm`) | `4` in rail ends, `3` in `carriage` gib jaw, `1` in `carriage` pinion boss |
+| **Shared Head** | 8 | **16** | **`M3 × 10 mm`** socket or button-head screws | `4` end stops, `3` gib preload, `1` pinion retainer |
+| **Shared Head** | 1 | **2** | **`M3` wide / fender washer** (`Ø 9–12 mm`) | Captures `pinion_knob` rim inside carriage front bore |
+| **Shared Head** | 5 | **10** | **M4 brass heat-set inserts** (`Ø 5.6 × 7.0 mm`) | `1` in `carriage` top bridge, `2` in `carriage` pan shelf, `2` in `pan_tilt` cheek |
+| **Shared Head** | 1 | **2** | **`M4 × 25 mm` SHCS** *(socket-head cap screw)* | Captive locking screw inside `rack_lock` (`lock_thumb_cap` presses onto head) |
+| **Shared Head** | 4 | **8** | **`M4 × 12 mm`** socket or button-head screws | Pan pivot (`1`), pan arc lock (`1`), tilt pivot (`1`), tilt arc lock (`1`) |
+| **Shared Head** | 4 | **8** | **`M4` flat washers** | Under each `M4 × 12 mm` screw head across slotted arcs |
+| **Shared Head** | 1 | **2** | **`1/4"-20 UNC × 3/8"` bolt** *(or D-ring screw)* | Fastens `camera_cradle` straight into Uneekor's factory bracket |
+| **Side Wall** | 4 | **4** | **`#8 × 1"` (or `3/4"`) pan/washer-head wood screws** | Fastens `rail_wall` into 3/4" OSB (`Ø 4.8 mm` thru / `Ø 9.6 mm` flat cbore) |
+| **Rear Clamp** | — | **2** | **`M8 × 90 mm` hex-head bolts** | Main table-clamp drive screws |
+| **Rear Clamp** | — | **4** | **`M8` hex nuts** | `2` slide into lower jaw slots + `2` bottom jam/lock nuts |
+| **Rear Clamp** | — | **2** | **`M8` flat washers** | Seated on bolt tip neck before snapping `clamp_swivel_pad` |
+| **Rear Riser** | — | **10** | **M4 brass heat-set inserts** (`Ø 5.6 × 7.0 mm`) | `6` in `table_clamp` front spine grooves (`3 × 2`), `4` in `riser` rail heads (`2 × 2`) |
+| **Rear Riser** | — | **4** | **`M4 × 16 mm` SHCS** + **`4× M4` washers** | Clamps `riser` slot onto clamp spine (press `lock_thumb_cap` onto heads) |
+| **Rear Riser** | — | **4** | **`M4 × 10 mm` button-head screws** *(head ≤ 2.8 mm)* | Bolts `rail_table` onto stepped `riser` heads (`SHCS` will collide with carriage!) |
+
+---
+
+### 2.3 Tools & Consumables
+
+- Temperature-controlled **soldering iron** with M3 & M4 brass heat-set insert tips (set near ~220–240 °C for PLA)
+- **Metric hex keys / drivers:** `2.5 mm` (M3 / M4 button-head), `3.0 mm` (M4 SHCS)
+- **13 mm wrench or socket** (for `M8` hex jam nuts)
+- **Wood screw driver (`#2` Phillips / Robertson)** + level + tape measure (for OSB wall layout)
+- **Small nylon zip ties** (`2.5 mm` width) for Micro-USB 3.0 strain relief
+- *(Optional)* **2 mm adhesive rubber sheet** if not printing `clamp_pad` in TPU, plus stick-on circle pads for `clamp_swivel_pad` faces
+
+---
+
+## 3. Phase 1 — Brass Heat-Set Insert Installation
+
+Press all **36 brass inserts** square into their pockets **before** mechanical assembly so every plastic pocket stays cool and crisp before screws go in. Each sub-step below includes a **3D insertion view** paired with a **direct face-on view facing the viewer**.
+
+```mermaid
+flowchart TB
+    subgraph S["Shared Parts (x2 for Both Mounts)"]
+        R["rail_wall / rail_table<br/>4x M3 inserts (2 per end)"]
+        C["carriage<br/>4x M3 (3 bottom gib + 1 front boss)<br/>3x M4 (1 top pawl + 2 pan shelf)"]
+        PT["pan_tilt<br/>2x M4 into vertical cheek (5.6 mm deep)"]
+    end
+    subgraph T["Rear Table Parts Only"]
+        TC["2x table_clamp<br/>3x M4 per front 45 deg spine = 6x M4"]
+        RS["2x riser<br/>2x M4 per stepped rail head = 4x M4"]
+    end
+```
+
+1. **Rails (`4× M3` per rail — `8× M3` total):** Press `2× M3` inserts into the `-X` end face and `2× M3` inserts into the `+X` end face (`END_STOP_SCREW_Z = ±25.5 mm`, `Y = 10.5 mm`, `51.0 mm` vertical spacing) until flush.
+
+   ![Phase 1A Rail End Inserts](docs/images/05a_phase1_rail_inserts.png)
+
+2. **Carriages (`4× M3` + `3× M4` per carriage — `8× M3` + `6× M4` total):**
+   - `3× M3` into the **bottom jaw underside** (`X = -24, 0, +24 mm` along `Y = 8.0 mm`) for gib preload.
+   - `1× M3` into the **front pinion retainer boss** (`21.3 mm` centered above the `Ø 31.0 mm` pinion bore).
+   - `1× M4` into the **top bridge above the pawl slot** (`Z = +38.0 mm`).
+   - `2× M4` into the **horizontal pan shelf top** (`pan pivot` at `Y = 37.5 mm` + `±15° pan arc lock` at `Y = 55.5 mm`, `18.0 mm` pitch).
+
+   ![Phase 1B Carriage Inserts](docs/images/05b_phase1_carriage_inserts.png)
+
+3. **Pan/Tilt Knuckles (`2× M4` short per knuckle — `4× M4` total):** Press `2× M4` (`5 mm` standard short inserts) carefully into the **outer `+X` vertical cheek** (`6.2 mm` wall thickness, `5.6 mm` pocket depth, `Z = +31.5 mm` pivot and `+15.5 mm` lock arc above base). Stop right as the brass collar sits flush so you do not push through the inner face; leave the horizontal base slots completely open.
+
+   ![Phase 1C Pan/Tilt Knuckle Inserts](docs/images/05c_phase1_pan_tilt_inserts.png)
+
+4. **Rear Table Clamps *(rear mount only, `3× M4` per clamp = `6× M4` total)*:** Press `3× M4` into each `table_clamp` **front `45°` keyway spine floor** at exact heights `Z = +2.0 mm` (top), `-38.0 mm` (middle), and `-72.0 mm` (bottom). Leave the lower jaw M8 screw hole empty (it captures an M8 hex nut later).
+
+   ![Phase 1D Rear Table Clamp Inserts](docs/images/05d_phase1_table_clamp_inserts.png)
+
+5. **Rear Slotted Risers *(rear mount only, `2× M4` per riser = `4× M4` total)*:** Press `2× M4` into each `riser` **stepped rail-mounting head** (`L = 24.0 mm` and `10.0 mm` from the end, `±7.0 mm` around the `L = 17.0 mm` rail center). Leave the long vertical adjustment slot empty.
+
+   ![Phase 1E Rear Riser Inserts](docs/images/05e_phase1_riser_inserts.png)
+
+6. **Press-fit all `lock_thumb_cap` knobs (`6×` total):** Seat `1× M4 × 25 mm` SHCS head (per slider, `2×` total) and `4× M4 × 16 mm` SHCS heads (rear riser height locks, `4×` total) squarely into the `Ø 7.05 mm` press-fit pocket at the top of `lock_thumb_cap` (`20 mm` knurled caps) using pliers or a soft-jaw vise wrapped in cloth.
+
+   ![Phase 1F Thumb-Cap Press-Fit Assembly](docs/images/05f_phase1_thumb_caps.png)
+
+---
+
+## 4. Phase 2 — Slider Carriage, Gib, Pinion & Pawl Lock *(Build 2×)*
+
+Build both slider sub-assemblies identically (`rail_wall` for Side Wall, `rail_table` for Rear Table).
+
+![Exploded Shared Slider Carriage Assembly](docs/images/02_carriage_exploded.png)
+
+1. **Attach one `end_stop`:** Fasten one `end_stop` onto **one end only** of `rail_wall` / `rail_table` using `2× M3 × 10 mm` screws (tighten snug — do not strip inserts).
+2. **Thread the gib preload screws partially:** Screw `3× M3 × 10 mm` screws into the `3` bottom `carriage` jaw inserts until tips protrude ~`1 mm` inside the gib channel. Back them flush for easy sliding.
+3. **Load `gib` & slide `carriage` onto the rail:**
+   - Orient `gib` so its **tapered 45° bevel matches the rail's lower dovetail flank** and its **`3×` screw dimples face DOWN** toward the `3` M3 preload screws.
+   - Slide `carriage` + `gib` together onto the open end of the rail until centered near the `0` scale mark.
+   - Tighten the `3× M3` gib screws **in tiny alternate turns** until all side-to-side/rocking wobble disappears while the carriage still glides smoothly by hand.
+4. **Install `rack_lock` zero-backlash pawl:**
+   - Hold `rack_lock` (`3` teeth pointing **down** toward the rail teeth, open T-slot facing **forward** away from wall/table) inside the carriage's guided front pawl pocket.
+   - Thread the `M4 × 25 mm` SHCS (with `lock_thumb_cap` pressed on) down through the top M4 carriage bridge insert while sliding the screw's cylindrical socket head sideways into `rack_lock`'s upper T-slot.
+   - Verify turning the red cap counter-clockwise **positively lifts** `rack_lock` clear (`4.5 mm` lift) of the rail teeth, and turning clockwise **wedges** all `3` pawl teeth tightly into rack tooth spaces. Leave lifted/unlocked while installing the pinion.
+5. **Drop in `pinion_knob` & retain:**
+   - With `rack_lock` lifted, insert `pinion_knob` gear-first straight into the front `Ø 31.0 mm` bore so its `18T` involute teeth mesh smoothly with the lower rack teeth and its `30.6 mm` cylindrical journal seats in the bore.
+   - Install `1× M3 × 10 mm` screw + `1× M3` wide fender washer into the front retainer boss above the bore so the washer overlaps the knob's `35.0 mm` retaining rim (`< 0.5 mm` axial float, free rotation).
+6. **Close the rail:** Screw the second `end_stop` onto the open end of the rail with `2× M3 × 10 mm` screws. Test full rack travel (`±18T` wall / `±22T` table) and confirm smooth `84.8 mm/turn` gearing.
+
+---
+
+## 5. Phase 3 — 2-Axis Pan/Tilt Knuckle & Cradle Mechanics *(Build 2×)*
+
+Assemble the mechanical pan/tilt stage and empty cradle **before** bolting on the Swing Optix cameras so you have unobstructed hex-key access to all four `M4` pivot and arc-lock screws.
+
+![Phase 3 Pan Tilt Knuckle and Empty Cradle Assembly](docs/images/03a_phase3_pan_tilt_stage.png)
+
+1. **Bolt `pan_tilt` onto `carriage`:**
+   - Set `pan_tilt`'s horizontal base flat on the `carriage` pan shelf, aligning the rear round pivot hole over the inner M4 insert (`Y = 37.5 mm`) and the front curved `±15°` arc slot over the outer M4 insert (`Y = 55.5 mm`).
+   - Note the engraved **`0°` center index tick** at the front edge of the pan base.
+   - Install `2× M4 × 12 mm` screws with `M4` flat washers. Snug gently so `pan_tilt` can still sweep smoothly across `±15°` during final camera aiming.
+2. **Bolt empty `camera_cradle` onto `pan_tilt`:**
+   - Place `camera_cradle`'s flat outer plate against the **outer `+X` vertical cheek** of `pan_tilt` so the cradle's raised **anti-twist register lips (`29.6 mm` gap)** open **inward (`-X`)** over empty space and the small rectangular USB zip-tie slot sits at the bottom neck.
+   - Align the top round tilt pivot hole (`Z = +31.5 mm` above base) and bottom curved `±15°` tilt slot (`Z = +15.5 mm`) with the `2× M4` (`5.6 mm` short) cheek inserts.
+   - Install `2× M4 × 12 mm` screws with `M4` flat washers lightly snug so the cradle tilts smoothly `±15°`.
+3. **Quick clearance check before Phase 4:** Confirm the forward `Ø 6.8 mm` `1/4"-20` hole sits in clear air with `≥ 50 mm` of unobstructed space behind the cradle seat (`52 mm` back to `pinion_knob`).
+
+---
+
+## 6. Phase 4 — Camera Mounting (`90°` Roll), Lenses & Cabling *(Build 2×)*
+
+### 6.1 Mount the Uneekor Swing Optix Camera into `camera_cradle`
+
+![Phase 4A Direct 1/4-20 Camera Mounting and 90 Degree Left Portrait Roll](docs/images/03b_phase4_camera_cradle_mount.png)
+
+> [!IMPORTANT]
+> **Check thread depth with calipers first:** `camera_cradle`'s mounting cheek is **`5.5 mm`** thick (`CAM_CRADLE_MOUNT_WALL`). Using a **`1/4"-20 × 3/8"` (`9.5 mm`) bolt** (or D-ring camera thumbscrew) gives ~`4.0 mm` of thread engagement into Uneekor's factory `1/4"-20` brass bracket. If your screw shank is longer than `10 mm`, slip a `1/4"` flat washer under the bolt head on the outside (`+X`) so the screw tip cannot bottom against the camera cube housing.
+
+1. **Orient the camera in `90°` left portrait roll:**
+   - Stand **behind** the slider looking forward in the direction the lens aims (`+Y_wall`).
+   - Hold the camera with the lens pointing **forward** (`+Y_wall`) and roll the camera **90° counter-clockwise (top rotated to your LEFT, `-X`)** so Uneekor's bottom factory **`1/4"-20` brass bracket** points to your **RIGHT (`+X`)** against `camera_cradle`'s inner plate. *(Verify the bracket stays fitted square to the camera housing.)*
+2. **Slide the camera cube between the anti-twist register rails:**
+   - Slide the `29 × 29 mm` Swing Optix cube + `6.0 mm` factory bracket horizontally into the **`29.6 mm` gap** between `camera_cradle`'s upper and lower anti-twist walls (`21 mm` engagement along the camera body).
+   - Keep the front camera face projecting **`6.0 mm` forward** past the front tips of the register rails (cradle stops cleanly behind the front bezel).
+   - Center the factory bracket's threaded `1/4"-20` hole directly behind the cradle's `Ø 6.8 mm` clearance bore.
+3. **Bolt from the outer `+X` cheek & test rigidity:**
+   - Pass the **`1/4"-20 × 3/8"` bolt** through the `Ø 6.8 mm` hole from the open outer `+X` side and tighten firmly into Uneekor's brass bracket until the bracket clamps flush against the cradle plate.
+   - Try twisting the camera slightly by hand — the upper and lower register walls lock the `90°` left portrait roll mechanically with zero sag or rotational slip.
+
+### 6.2 Lens Clearance & Micro-USB 3.0 / PWR Strain-Relief Routing
+
+![Phase 4B Side vs Rear Lens Clearances and 3-Point USB Cable Routing](docs/images/03c_phase4_lenses_and_cabling.png)
+
+1. **Verify Side vs Rear lens clearance:**
+   - **Side / Face-On (`2.5 mm` fisheye):** Screw the lens onto the C/CS-mount. The cradle's `6.0 mm` setback leaves the entire **`~165°` FOV (`85°` half-angle)** unobstructed across every `±15°` pan and tilt position.
+   - **Rear / DTL (`3.1–8.6 mm` telephoto zoom):** Attach the zoom barrel; confirm `360°` finger clearance remains around the **focus, aperture, and zoom thumbscrews** for fine tuning later in Uneekor software.
+2. **Connect right-angle Micro-USB 3.0 + 6-pin PWR:**
+   - Inside the **`52 mm` clear rear corridor**, insert Uneekor's right-angle **Micro-USB 3.0** connector (snug its thumbscrew gently) and **6-pin PWR** lead into the rear camera panel. Confirm the camera's **blue/red status LED** stays clearly visible.
+3. **Zip-tie 3-point strain relief (`2.5 mm` nylon cable ties):**
+   - **Tie #1 (`camera_cradle` lower neck slot):** Secure the cable just below the neck so pulling downstream never loads the Micro-B socket.
+   - **Leave a soft service loop (~`50–60 mm` slack)** below `pan_tilt` so sweeping `±15°` pan and `±15°` tilt never stretches the cable.
+   - **Tie #2 (`carriage` lower skirt slot):** Pass a second zip tie through the bottom front skirt slot of `carriage`.
+   - **Tie #3 (`end_stop` outer ear slot):** Anchor the cable off whichever rail end faces your PC (both left and right `end_stop`s have identical cable slots), leaving enough sliding loop between `carriage` and `end_stop` for full rack travel (`±85 mm` wall / `±104 mm` table).
+
+> [!NOTE]
+> **Uneekor cable rule:** Uneekor's `15 ft` and `21 ft` active USB 3.0 repeater cables cannot be extended with passive extensions. Plan wall/table routing length before anchoring mounts.
+
+---
+
+## 7. Phase 5 — Side (Face-On) OSB Wall Mount Installation
+
+1. **Locate mounting position:**
+   - Place the rail centered roughly opposite the golfer's hitting spot (`~5 ft` out from the ball line) at **~3.6 ft (`1.10 m`)** floor-to-centerline height on your **3/4 in (19 mm) OSB wall** (stud framing is unnecessary for this lightweight assembly, just keep screws `≥ 10 mm` away from OSB sheet edges).
+2. **Pre-position & level:**
+   - Slide `carriage` fully to one side (or use a stub screwdriver/driver bit extension) to expose the `4×` flat-bottom counterbored holes along `rail_wall`'s upper backplate pocket (`Y = +7.0 mm`, clear above rack teeth).
+   - Hold `rail_wall` against the OSB with a bubble level across the top dovetail edge and mark the `4` screw centers.
+3. **Anchor to OSB:**
+   - Drive **`4× #8 × 1"` (or `3/4"`) pan- or washer-head wood screws** directly into the OSB until heads seat flat at the bottom of the `Ø 9.6 × 3.2 mm` counterbores. Do **not** over-torque into soft OSB.
+4. **Verify travel:** Roll `pinion_knob` end-to-end and verify smooth carriage movement between both `end_stop`s with the fisheye lens completely clear of the OSB wall.
+
+---
+
+## 8. Phase 6 — Rear (DTL) Table Clamp & Reversible Riser Installation
+
+![Rear Table Clamp and Reversible Height Riser Modes](docs/images/04_table_clamp_riser_modes.png)
+
+### 8.1 Assemble Both C-Clamps (`2×`)
+
+1. **Seat the top grip pad:** Press `clamp_pad` firmly into the `2.0 mm` recessed pocket on the underside of each `table_clamp` top jaw (glue with a drop of CA/superglue if using non-adhesive TPU, or apply 2 mm rubber sheet to both top pad pocket and bottom swivel foot face).
+2. **Build the `M8` clamping screw:**
+   - Press an **`M8 × 90 mm` hex bolt head** snugly into the `13.35 mm` hex pocket of `clamp_knob`.
+   - Thread one **`M8` jam/lock nut** all the way down the bolt shank near the knob.
+   - Slide the second **`M8` hex nut** sideways into the lower clamp jaw's open side nut slot.
+   - Thread the `M8 × 90 mm` bolt from underneath up through the lower jaw and captured `M8` nut.
+   - Drop one **`M8` flat washer** over the protruding bolt tip, then push `clamp_swivel_pad` firmly until its split snap collar clicks onto the bolt tip.
+
+### 8.2 Bolt `rail_table` onto Both `riser` Heads
+
+> [!WARNING]
+> **Use ONLY `M4 × 10 mm` button-head screws here (head height `≤ 2.8 mm`).** Standard socket-head cap screws (`4 mm` tall) stick out above the pocket floor (`Y_rail = 6.0 mm`) and will jam the pinion and pawl teeth.
+
+1. Place both `riser` stepped heads behind the left and right outer ends of `rail_table` (`X = ±114.08 mm`, aligned with the `2×` vertically stacked holes at `Z = +7.0 mm` and `-7.0 mm` — keep both risers oriented symmetrically!).
+   - **Tall table (`> 3.6 ft`):** Point the long slotted tails **UP** (head at bottom) so `rail_table` hangs **below** the tabletop (`-245 mm` to `-69 mm`; `-140 mm` default).
+   - **Shorter table:** Point the long slotted tails **DOWN** (head at top — flip each bar **180°**) so `rail_table` sits **above** the tabletop (`-8 mm` to `+185 mm`).
+2. Thread `4× M4 × 10 mm` **button-head** screws (`2` per side) through `rail_table`'s front pocket holes into the `riser` stepped head M4 inserts and tighten snugly.
+
+### 8.3 Clamp to Table & Lock Target Height
+
+1. Slip both `table_clamp` frames over the rear table edge (`10–64 mm` thickness, `52 mm` bite depth) spaced to match the `232.9 mm` center-to-center riser spacing (`±116.4 mm` outer centers), turn both orange `clamp_knob`s until firm against the tabletop underside, then snug the **`M8` bottom jam nuts** against the lower jaws with a 13 mm wrench so vibration cannot loosen the clamps.
+2. Engage both `riser` **`45°` alignment tongues** straight into the matching `45°` vertical keyways on the front spine of each `table_clamp`.
+3. Select the **two** spine M4 inserts (`Z = +2, -38, -72 mm`) that both sit behind the `riser` slot at your desired camera height:
+   - Pass `2× M4 × 16 mm` SHCS (with `M4` washers and pressed `lock_thumb_cap` knobs) through each `riser` slot into the clamp spine inserts (`4` knobs total — notice the stepped head gives `2.7 mm` clearance behind `rail_table` for easy access).
+4. Use the **embossed `10 mm` scale ticks** along both `riser` bars to match left and right heights identically, verify level with a bubble level across `rail_table`, and hand-tighten all `4` red height-lock knobs.
+
+---
+
+## 9. Final Alignment, Pawl Locking & Troubleshooting
+
+1. **Center at `0`:** Rotate `pinion_knob` (`84.8 mm/turn`) to position `carriage` at the **`0` center scale mark** (both rails use even tooth counts — `54T` and `62T` — so `0` lands dead-center on a rack tooth space) or slide to the exact ball/hand alignment point.
+2. **Engage the pawl lock:** Turn the red carriage `lock_thumb_cap` clockwise until `rack_lock`'s 3 tapered teeth wedge out all rack-and-pinion backlash (do not force with pliers — moderate finger torque holds zero vibration at 120–180 fps).
+3. **Lock Pan & Tilt (`±15°`):** Check the live **Uneekor VIEW / REFINE** camera feed (confirming portrait aspect ratio, level ball line, and uncluttered fisheye/telephoto framing), adjust `pan_tilt` and `camera_cradle`, and lock all `4× M4 × 12 mm` pan/tilt screws firmly.
+
+### Quick Troubleshooting
+
+| Symptom | Likely Cause | Fix |
+| --- | --- | --- |
+| **Carriage binds or feels rough** | Gib preload screws uneven/over-tight or rack teeth need slight break-in | Back off the `3× M3` bottom gib screws ½ turn, cycle carriage 10× end-to-end, then retighten evenly until wobble disappears. |
+| **Carriage shifts slightly when locked** | `rack_lock` sitting on a tooth peak instead of valley | Unscrew cap `1` turn, nudge `pinion_knob` `< 2 mm` until pawl drops into tooth space, then tighten firmly. |
+| **`pinion_knob` binds on `M4×10` rail bolts** | Socket-head cap screw used instead of button-head on `rail_table` | Replace the `4` riser-to-rail screws with low-profile **`M4 × 10 mm` button-head** screws (`head ≤ 2.8 mm`). |
+| **Rear camera still too high or low** | Riser needs larger shift or 180° flip | Loosen `4×` spine `lock_thumb_cap`s, switch between **Drop-Down** (`-245..-69 mm`) and **Flip-Up** (`-8..+185 mm`), and re-level using the `10 mm` ticks. |
+| **Clamp vibrates loose over sessions** | `M8` jam nut not locked or hard plastic jaw on slick table | Ensure `clamp_pad` (TPU/rubber) is installed on top jaw + rubber disk on `clamp_swivel_pad`, and lock the `M8` jam nut against the lower clamp jaw. |

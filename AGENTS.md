@@ -62,6 +62,8 @@ parts/                 # One module per printable part, exposing make_<part>(**o
 assembly.py            # `make_wall_assembly()`, `make_table_assembly()`, live `ocp_vscode` preview
 export.py              # Validates & exports STEP / STL / 3MF + packed H2D plates into `out/`
 pack_plates.py         # 2D MaxRects packer & multi-object / multi-plate 3MF generator (`out/plates/`, `out/plates_by_color/`)
+render_docs.py         # Generates labeled CAD assembly diagrams for `ASSEMBLY.md` (`docs/images/*.png`)
+ASSEMBLY.md            # Illustrated step-by-step assembly guide (`docs/images/` + Mermaid)
 tests/
   test_wall_mount.py   # Phase 1 B-rep, H2D fit, collision, USB & 165° FOV cone tests
   test_table_mount.py  # Phase 2 B-rep, H2D fit, 2" & 1/2" tabletop collisions (-220..+170 mm), telephoto ring & USB tests

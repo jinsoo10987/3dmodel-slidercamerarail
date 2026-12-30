@@ -267,8 +267,26 @@ def _tessellate_part(
     cz = bb.zmin
 
     raw_verts, raw_tris = solid.tessellate(tolerance, angular_tolerance)
-    verts = [(float(v.x - cx), float(v.y - cy), float(v.z - cz)) for v in raw_verts]
-    tris = [(int(t[0]), int(t[1]), int(t[2])) for t in raw_tris]
+    # Weld shared B-rep edge vertices so 3MF meshes are watertight manifolds (0 open edges)
+    vert_map: dict[tuple[int, int, int], int] = {}
+    verts: list[tuple[float, float, float]] = []
+    remap: list[int] = []
+    for v in raw_verts:
+        vx, vy, vz = float(v.x - cx), float(v.y - cy), float(v.z - cz)
+        key = (round(vx * 100000), round(vy * 100000), round(vz * 100000))
+        idx = vert_map.get(key)
+        if idx is None:
+            idx = len(verts)
+            vert_map[key] = idx
+            verts.append((vx, vy, vz))
+        remap.append(idx)
+
+    tris: list[tuple[int, int, int]] = []
+    for t in raw_tris:
+        a, b, c = remap[int(t[0])], remap[int(t[1])], remap[int(t[2])]
+        if a != b and b != c and a != c:
+            tris.append((a, b, c))
+
     return PartMesh(
         name=name,
         xlen=float(bb.xlen),

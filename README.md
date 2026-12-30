@@ -118,6 +118,9 @@ Every part is modelled flat on `Z = 0` in its **support-free** print orientation
 
 ## Assembly & Calibration Notes
 
+> [!TIP]
+> **Looking for the full illustrated step-by-step build manual?** See **[`ASSEMBLY.md`](ASSEMBLY.md)** for a complete Table of Contents, Parts & Hardware Checklists, Heat-Set Insert map, Mermaid workflows, and labeled CAD diagrams.
+
 1. **Verify `# UNVERIFIED` dimensions with calipers first:** Check your Uneekor `1/4"-20` bracket thickness and thread depth (`CAM_BRACKET_T`, `CAM_CRADLE_MOUNT_WALL` in [`params.py`](params.py)) so the `1/4"-20` bolt engages ~4–5 mm of thread without bottoming out against the aluminum camera housing.
 2. **Install heat-set inserts square** using a soldering iron before assembling the carriage, clamps, and risers.
 3. **Assemble each slider:**
@@ -139,7 +142,8 @@ Every part is modelled flat on `Z = 0` in its **support-free** print orientation
 ## Repository Layout
 
 ```
-README.md            # Project overview, BOM, printing & assembly guide (this file)
+README.md            # Project overview, BOM, printing & quick start (this file)
+ASSEMBLY.md          # Illustrated step-by-step assembly manual (`docs/images/*.png` + Mermaid)
 AGENTS.md            # AI agent instructions, CAD design rules, and conventions
 params.py            # All shared dimensions, tolerances, and hardware sizes (mm)
 parts/               # One CadQuery module per printable part (`make_<part>() -> cq.Workplane`)
@@ -158,6 +162,8 @@ parts/               # One CadQuery module per printable part (`make_<part>() ->
 assembly.py          # Mounted wall & table `cq.Assembly` previews (`wall`, `table`, `both`)
 export.py            # Validates and exports all STEP / STL / 3MF files + H2D plates into `out/`
 pack_plates.py       # 2D MaxRects packer & multi-object 3MF generator (`out/plates/` & `out/plates_by_color/`)
+render_docs.py       # Generates labeled CAD technical diagrams for `ASSEMBLY.md` (`docs/images/`)
+docs/images/         # Pre-rendered CAD assembly graphics embedded in `ASSEMBLY.md`
 tests/               # Automated B-rep, bed-fit, collision, USB, FOV & 3MF plate packing tests
 out/                 # Generated STEP / STL / 3MF binaries, `out/plates/` & `out/plates_by_color/` (git-ignored)
 ```
