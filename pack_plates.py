@@ -636,17 +636,32 @@ def write_bambu_multiplate_3mf(
     )
 
     n_fil = len(plate_entries)
+    tpu_flags = [spec.filament_type == "TPU" for spec, _ in plate_entries]
     project_settings = {
         "from": "project",
         "version": "02.09.02.62",
         "printer_model": "Bambu Lab H2D",
         "printer_settings_id": "Bambu Lab H2D 0.4 nozzle",
         "print_settings_id": "0.20mm Standard @BBL H2D",
+        "print_compatible_printers": ["Bambu Lab H2D 0.4 nozzle"],
         "printer_variant": "0.4",
+        "printer_technology": "FFF",
         "printable_area": ["0x0", "350x0", "350x320", "0x320"],
-        "printable_height": "100",
+        "printable_height": "320",
         "nozzle_diameter": ["0.4", "0.4"],
         "bed_exclude_area": ["0x0"],
+        "extruder_type": ["Direct Drive", "Direct Drive"],
+        "nozzle_volume_type": ["Standard", "Standard"],
+        "default_nozzle_volume_type": ["Standard", "Standard"],
+        "extruder_nozzle_volume_type": ["Standard", "Standard"],
+        "extruder_nozzle_diameter": ["0.4", "0.4"],
+        "extruder_nozzle_count": ["1", "1"],
+        "extruder_max_nozzle_count": ["1", "1"],
+        "extruder_colour": ["#018001", "#018001"],
+        "extruder_offset": ["0x0", "0x0"],
+        "extruder_printable_height": ["320", "325"],
+        "physical_extruder_map": ["1", "0"],
+        "master_extruder_id": "2",
         "extruder_printable_area": [
             "0x0,325x0,325x320,0x320",
             "25x0,350x0,350x320,25x320",
@@ -665,25 +680,49 @@ def write_bambu_multiplate_3mf(
             "Direct Drive TPU High Flow",
             "Direct Drive E3D High Flow",
         ],
-        "filament_diameter": ["1.75"],
-        "filament_diameter_map": ["0.4", "0.4"],
-        "filament_map": ["1"],
-        "filament_nozzle_map": ["1"],
-        "filament_volume_map": ["0"],
-        "extruder_colour": [""],
-        "inherits_group": ["", "", "", ""],
-        "different_settings_to_system": ["", "", "", ""],
+        "print_extruder_id": ["1", "1", "1", "2", "2", "2", "2"],
+        "print_extruder_variant": [
+            "Direct Drive Standard",
+            "Direct Drive High Flow",
+            "Direct Drive E3D High Flow",
+            "Direct Drive Standard",
+            "Direct Drive High Flow",
+            "Direct Drive TPU High Flow",
+            "Direct Drive E3D High Flow",
+        ],
+        "filament_diameter": ["1.75"] * n_fil,
+        "filament_diameter_map": ["0.4"] * n_fil,
+        "filament_map_mode": "Auto For Flush",
+        "filament_map": ["1"] * n_fil,
+        "filament_nozzle_map": ["1"] * n_fil,
+        "filament_volume_map": ["0"] * n_fil,
+        "inherits_group": [""] * (2 + n_fil),
+        "different_settings_to_system": ["wall_loops;sparse_infill_density;sparse_infill_pattern"] + [""] * (1 + n_fil),
         "upward_compatible_machine": ["Bambu Lab H2D Pro 0.4 nozzle"],
         "filament_colour": [spec.color_hex for spec, _ in plate_entries],
         "filament_type": [spec.filament_type for spec, _ in plate_entries],
         "filament_settings_id": [
-            "Bambu TPU 95A HF @BBL H2D" if spec.filament_type == "TPU" else "Bambu PLA Basic @BBL H2D"
-            for spec, _ in plate_entries
+            "Bambu TPU for AMS @BBL H2D" if is_tpu else "Bambu PLA Basic @BBL H2D"
+            for is_tpu in tpu_flags
         ],
         "filament_extruder_variant": ["Direct Drive Standard"] * n_fil,
         "filament_self_index": [str(i) for i in range(1, n_fil + 1)],
         "filament_ids": [""] * n_fil,
         "filament_is_support": ["0"] * n_fil,
+        "filament_flow_ratio": ["0.97" if is_tpu else "0.98" for is_tpu in tpu_flags],
+        "filament_max_volumetric_speed": ["12" if is_tpu else "25" for is_tpu in tpu_flags],
+        "filament_retraction_length": ["0.4"] * n_fil,
+        "filament_wipe": ["1"] * n_fil,
+        "filament_wipe_distance": ["1"] * n_fil,
+        "filament_z_hop_types": ["Spiral Lift"] * n_fil,
+        "filament_cooling_before_tower": ["10"] * n_fil,
+        "filament_pre_cooling_temperature": ["200" if is_tpu else "0" for is_tpu in tpu_flags],
+        "filament_ramming_travel_time": ["20" if is_tpu else "0" for is_tpu in tpu_flags],
+        "filament_ramming_volumetric_speed": ["4.5" if is_tpu else "-1" for is_tpu in tpu_flags],
+        "filament_start_gcode": ["; filament start gcode\n"] * n_fil,
+        "filament_end_gcode": ["; filament end gcode \n"] * n_fil,
+        "nozzle_temperature": ["230" if is_tpu else "220" for is_tpu in tpu_flags],
+        "nozzle_temperature_initial_layer": ["230" if is_tpu else "220" for is_tpu in tpu_flags],
         "wall_loops": "4",
         "sparse_infill_density": "25%",
         "sparse_infill_pattern": "gyroid",
@@ -696,6 +735,14 @@ def write_bambu_multiplate_3mf(
         '<header_item key="X-BBL-Client-Version" value="02.09.02.62"/>'
         '</header></config>'
     )
+    cut_info_root = ET.Element("objects")
+    for ms_obj in ms_root.findall("./object"):
+        obj_el = ET.SubElement(cut_info_root, "object", id=ms_obj.attrib["id"])
+        ET.SubElement(obj_el, "cut_id", id="0", check_sum="1", connectors_cnt="0")
+    filament_sequence = {
+        f"plate_{idx}": {"nozzle_sequence": [], "optimal_assignment": [], "sequence": []}
+        for idx in range(1, n_fil + 1)
+    }
 
     out_path.parent.mkdir(parents=True, exist_ok=True)
     with ZipFile(out_path, "w", ZIP_DEFLATED) as zf:
@@ -708,6 +755,8 @@ def write_bambu_multiplate_3mf(
         zf.writestr("Metadata/model_settings.config", ET.tostring(ms_root, xml_declaration=True, encoding="utf-8"))
         zf.writestr("Metadata/project_settings.config", json.dumps(project_settings, indent=4))
         zf.writestr("Metadata/slice_info.config", slice_info)
+        zf.writestr("Metadata/cut_information.xml", ET.tostring(cut_info_root, xml_declaration=True, encoding="utf-8"))
+        zf.writestr("Metadata/filament_sequence.json", json.dumps(filament_sequence))
 
 
 def pack_all_plates(

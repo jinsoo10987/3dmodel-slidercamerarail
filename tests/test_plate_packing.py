@@ -197,8 +197,15 @@ class TestPlatePacking(unittest.TestCase):
                 project_cfg = json.loads(zf.read("Metadata/project_settings.config"))
 
             self.assertEqual(project_cfg.get("printer_model"), "Bambu Lab H2D")
+            self.assertEqual(len(project_cfg.get("extruder_type", [])), len(project_cfg.get("nozzle_diameter", [])))
             self.assertEqual(len(project_cfg.get("filament_colour", [])), len(COLOR_PLATE_SPECS))
             self.assertEqual(len(project_cfg.get("filament_type", [])), len(COLOR_PLATE_SPECS))
+            self.assertEqual(len(project_cfg.get("filament_diameter_map", [])), len(COLOR_PLATE_SPECS))
+            self.assertEqual(len(project_cfg.get("filament_extruder_variant", [])), len(COLOR_PLATE_SPECS))
+            self.assertEqual(len(project_cfg.get("filament_self_index", [])), len(COLOR_PLATE_SPECS))
+            self.assertEqual(len(project_cfg.get("filament_retraction_length", [])), len(COLOR_PLATE_SPECS))
+            self.assertEqual(len(project_cfg.get("different_settings_to_system", [])), 2 + len(COLOR_PLATE_SPECS))
+            self.assertNotIn("Bambu TPU 95A HF @BBL H2D", project_cfg.get("filament_settings_id", []))
 
             plates = settings_root.findall("./plate")
             self.assertEqual(len(plates), len(COLOR_PLATE_SPECS))
