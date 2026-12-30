@@ -11,8 +11,10 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 from datetime import datetime
+import json
 from pathlib import Path
 from typing import Callable, Iterable
+import uuid
 import xml.etree.ElementTree as ET
 from zipfile import ZIP_DEFLATED, ZipFile
 import cadquery as cq
@@ -20,6 +22,11 @@ import cadquery as cq
 import params
 
 PLATES_DIR = Path(__file__).resolve().parent / "out" / "plates"
+COLOR_PLATES_DIR = Path(__file__).resolve().parent / "out" / "plates_by_color"
+MULTIPLATE_GRID_COLS = 3    # Bambu Studio arranges >4 plates in a 3-column grid
+MULTIPLATE_PITCH_X = 420.0  # Bambu Studio column spacing on 350 mm H2D bed
+MULTIPLATE_PITCH_Y = -384.0 # Bambu Studio row spacing on 320 mm H2D bed
+H2D_BED_CENTER_X = 175.0    # 350 mm H2D bed X midpoint (25 mm shift from 150 mm dual-nozzle center)
 
 SIDE_MOUNT_QUANTITIES: dict[str, int] = {
     "rail_wall": 1,
@@ -63,6 +70,92 @@ TEST_COUPON_QUANTITIES: dict[str, int] = {
 TPU_PAD_QUANTITIES: dict[str, int] = {
     "clamp_pad": 2,
 }
+
+
+@dataclass(frozen=True)
+class ColorPlateSpec:
+    """One color-grouped H2D build plate matching assembly.py's color scheme."""
+
+    key: str
+    title: str
+    color_hex: str
+    filament_type: str
+    quantities: dict[str, int]
+
+
+COLOR_PLATE_SPECS: tuple[ColorPlateSpec, ...] = (
+    ColorPlateSpec(
+        key="charcoal",
+        title="Charcoal (Rails & Clamps)",
+        color_hex="#3B424D",
+        filament_type="PLA",
+        quantities={
+            "rail_wall": 1,
+            "rail_table": 1,
+            "table_clamp": 2,
+            "clamp_swivel_pad": 2,
+        },
+    ),
+    ColorPlateSpec(
+        key="blue",
+        title="Blue (Carriages & Risers)",
+        color_hex="#2E7AC7",
+        filament_type="PLA",
+        quantities={
+            "carriage": 2,
+            "riser": 2,
+        },
+    ),
+    ColorPlateSpec(
+        key="orange",
+        title="Orange (Knobs & End Stops)",
+        color_hex="#E06124",
+        filament_type="PLA",
+        quantities={
+            "end_stop": 4,
+            "pinion_knob": 2,
+            "clamp_knob": 2,
+        },
+    ),
+    ColorPlateSpec(
+        key="red",
+        title="Red (Rack Locks & Thumb Caps)",
+        color_hex="#D13338",
+        filament_type="PLA",
+        quantities={
+            "rack_lock": 2,
+            "lock_thumb_cap": 6,
+        },
+    ),
+    ColorPlateSpec(
+        key="green",
+        title="Green (Pan-Tilt & Camera Cradles)",
+        color_hex="#409E73",
+        filament_type="PLA",
+        quantities={
+            "pan_tilt": 2,
+            "camera_cradle": 2,
+        },
+    ),
+    ColorPlateSpec(
+        key="yellow",
+        title="Yellow (Gibs)",
+        color_hex="#E6B826",
+        filament_type="PLA",
+        quantities={
+            "gib": 2,
+        },
+    ),
+    ColorPlateSpec(
+        key="tpu_black",
+        title="TPU Black (Jaw Pads)",
+        color_hex="#26262E",
+        filament_type="TPU",
+        quantities={
+            "clamp_pad": 2,
+        },
+    ),
+)
 
 
 @dataclass(frozen=True)
@@ -260,6 +353,8 @@ def write_plate_3mf(
     placed_items: Iterable[PlacedItem],
     meshes: dict[str, PartMesh],
     out_path: Path,
+    color_hex: str | None = None,
+    material_name: str | None = None,
 ) -> None:
     """Write a multi-object standard 3MF file where every placed part is a separate named item."""
     items = list(placed_items)
@@ -292,14 +387,29 @@ def write_plate_3mf(
     ET.SubElement(model, "metadata", name="CreationDate").text = datetime.now().isoformat()
 
     resources = ET.SubElement(model, "resources")
+    has_mat = color_hex is not None
+    if has_mat:
+        mat_id = "1"
+        base_mats = ET.SubElement(resources, "basematerials", id=mat_id)
+        disp_color = color_hex if len(color_hex) == 9 else f"{color_hex}FF"
+        ET.SubElement(base_mats, "base", name=material_name or "PLA", displaycolor=disp_color)
+        obj_start_id = 2
+    else:
+        mat_id = ""
+        obj_start_id = 1
+
     name_to_id: dict[str, str] = {}
 
-    for idx, name in enumerate(used_names, start=1):
+    for idx, name in enumerate(used_names, start=obj_start_id):
         obj_id = str(idx)
         name_to_id[name] = obj_id
         m = meshes[name]
 
-        obj_el = ET.SubElement(resources, "object", id=obj_id, name=name, type="model")
+        obj_attrs = {"id": obj_id, "name": name, "type": "model"}
+        if has_mat:
+            obj_attrs["pid"] = mat_id
+            obj_attrs["pindex"] = "0"
+        obj_el = ET.SubElement(resources, "object", obj_attrs)
         mesh_el = ET.SubElement(obj_el, "mesh")
         verts_el = ET.SubElement(mesh_el, "vertices")
         for vx, vy, vz in m.vertices:
@@ -327,13 +437,287 @@ def write_plate_3mf(
         zf.writestr("3D/3dmodel.model", model_xml)
 
 
+def _det_uuid(seed: str) -> str:
+    return str(uuid.uuid5(uuid.NAMESPACE_DNS, f"swingoptix.{seed}"))
+
+
+def write_bambu_multiplate_3mf(
+    plate_entries: list[tuple[ColorPlateSpec, list[PlacedItem]]],
+    meshes: dict[str, PartMesh],
+    out_path: Path,
+    bed_x: float = params.BED_DUAL_X,
+) -> None:
+    """Write a single Bambu Studio project `.3mf` containing multiple color-coded plates."""
+    ns_core = "http://schemas.microsoft.com/3dmanufacturing/core/2015/02"
+    ns_bbl = "http://schemas.bambulab.com/package/2021"
+    ns_prod = "http://schemas.microsoft.com/3dmanufacturing/production/2015/06"
+
+    root_model = ET.Element(
+        "model",
+        {
+            "unit": "millimeter",
+            "xml:lang": "en-US",
+            "xmlns": ns_core,
+            "xmlns:BambuStudio": ns_bbl,
+            "xmlns:p": ns_prod,
+            "requiredextensions": "p",
+        },
+    )
+    ET.SubElement(root_model, "metadata", name="Application").text = "BambuStudio-02.09.02.62"
+    ET.SubElement(root_model, "metadata", name="BambuStudio:3mfVersion").text = "1"
+    ET.SubElement(root_model, "metadata", name="Title").text = "Swing Optix H2D Color Plates"
+    ET.SubElement(root_model, "metadata", name="CreationDate").text = datetime.now().strftime("%Y-%m-%d")
+
+    resources = ET.SubElement(root_model, "resources")
+    build = ET.SubElement(root_model, "build", {"p:UUID": _det_uuid("build")})
+
+    ms_root = ET.Element("config")
+    plate_elements: list[ET.Element] = []
+
+    sub_object_files: dict[str, bytes] = {}
+    sub_rels: list[tuple[str, str]] = []
+    shift_dual_to_h2d = H2D_BED_CENTER_X - 0.5 * bed_x  # +25.0 mm so 300 mm pack sits at [25..325] on 350 mm H2D
+
+    next_id = 1
+    identify_counter = 100
+
+    for plate_idx, (spec, items) in enumerate(plate_entries):
+        extruder_id = str(plate_idx + 1)
+        col = plate_idx % MULTIPLATE_GRID_COLS
+        row = plate_idx // MULTIPLATE_GRID_COLS
+        plate_x_offset = shift_dual_to_h2d + col * MULTIPLATE_PITCH_X
+        plate_y_offset = row * MULTIPLATE_PITCH_Y
+
+        plate_el = ET.Element("plate")
+        plate_elements.append(plate_el)
+        ET.SubElement(plate_el, "metadata", key="plater_id", value=str(plate_idx + 1))
+        ET.SubElement(plate_el, "metadata", key="plater_name", value=spec.title)
+        ET.SubElement(plate_el, "metadata", key="locked", value="false")
+        ET.SubElement(plate_el, "metadata", key="filament_map_mode", value="Auto For Flush")
+        ET.SubElement(plate_el, "metadata", key="gcode_file", value="")
+
+        # Group identical parts on this plate under one component object so instances reuse geometry
+        part_order = sorted({it.part_name for it in items})
+        part_obj_id: dict[str, str] = {}
+        part_inst_count: dict[str, int] = {name: 0 for name in part_order}
+
+        for part_name in part_order:
+            m = meshes[part_name]
+            mesh_id = str(next_id)
+            comp_id = str(next_id + 1)
+            next_id += 2
+            part_obj_id[part_name] = comp_id
+
+            sub_path = f"/3D/Objects/object_{mesh_id}.model"
+            sub_rels.append((f"rel-{mesh_id}", sub_path))
+
+            # Build sub-object .model file
+            sub_model = ET.Element(
+                "model",
+                {
+                    "unit": "millimeter",
+                    "xml:lang": "en-US",
+                    "xmlns": ns_core,
+                    "xmlns:BambuStudio": ns_bbl,
+                    "xmlns:p": ns_prod,
+                    "requiredextensions": "p",
+                },
+            )
+            ET.SubElement(sub_model, "metadata", name="BambuStudio:3mfVersion").text = "1"
+            sub_res = ET.SubElement(sub_model, "resources")
+            sub_obj = ET.SubElement(
+                sub_res, "object", id=mesh_id, type="model", **{"p:UUID": _det_uuid(f"sub.{spec.key}.{part_name}")}
+            )
+            mesh_el = ET.SubElement(sub_obj, "mesh")
+            verts_el = ET.SubElement(mesh_el, "vertices")
+            for vx, vy, vz in m.vertices:
+                ET.SubElement(verts_el, "vertex", x=f"{vx:.5f}", y=f"{vy:.5f}", z=f"{vz:.5f}")
+            tris_el = ET.SubElement(mesh_el, "triangles")
+            for v1, v2, v3 in m.triangles:
+                ET.SubElement(tris_el, "triangle", v1=str(v1), v2=str(v2), v3=str(v3))
+            ET.SubElement(sub_model, "build")
+            sub_object_files[sub_path.lstrip("/")] = ET.tostring(sub_model, xml_declaration=True, encoding="utf-8")
+
+            # Component wrapper in 3D/3dmodel.model
+            comp_obj = ET.SubElement(
+                resources,
+                "object",
+                id=comp_id,
+                type="model",
+                **{"p:UUID": _det_uuid(f"comp.{spec.key}.{part_name}")},
+            )
+            comps = ET.SubElement(comp_obj, "components")
+            ET.SubElement(
+                comps,
+                "component",
+                {
+                    "p:path": sub_path,
+                    "objectid": mesh_id,
+                    "p:UUID": _det_uuid(f"cref.{spec.key}.{part_name}"),
+                    "transform": "1 0 0 0 1 0 0 0 1 0 0 0",
+                },
+            )
+
+            # Object metadata in Metadata/model_settings.config
+            ms_obj = ET.SubElement(ms_root, "object", id=comp_id)
+            ET.SubElement(ms_obj, "metadata", key="name", value=f"{part_name} ({spec.key})")
+            ET.SubElement(ms_obj, "metadata", key="extruder", value=extruder_id)
+            ET.SubElement(ms_obj, "metadata", face_count=str(len(m.triangles)))
+            ms_part = ET.SubElement(
+                ms_obj,
+                "part",
+                id=mesh_id,
+                subtype="normal_part",
+                uuid=_det_uuid(f"mp.{spec.key}.{part_name}"),
+            )
+            ET.SubElement(ms_part, "metadata", key="name", value=part_name)
+            ET.SubElement(ms_part, "metadata", key="matrix", value="1 0 0 0 0 1 0 0 0 0 1 0 0 0 0 1")
+            ET.SubElement(ms_part, "metadata", key="source_file", value=f"{part_name}.3mf")
+            ET.SubElement(ms_part, "metadata", key="source_object_id", value="0")
+            ET.SubElement(ms_part, "metadata", key="source_volume_id", value="0")
+
+        for it in items:
+            comp_id = part_obj_id[it.part_name]
+            inst_idx = part_inst_count[it.part_name]
+            part_inst_count[it.part_name] += 1
+            identify_counter += 11
+
+            tx = it.x0 + 0.5 * it.w + plate_x_offset
+            ty = it.y0 + 0.5 * it.h + plate_y_offset
+            if it.rotated_90:
+                t_str = f"0 1 0 -1 0 0 0 0 1 {tx:.4f} {ty:.4f} 0"
+            else:
+                t_str = f"1 0 0 0 1 0 0 0 1 {tx:.4f} {ty:.4f} 0"
+
+            ET.SubElement(
+                build,
+                "item",
+                {
+                    "objectid": comp_id,
+                    "p:UUID": _det_uuid(f"item.{spec.key}.{it.part_name}.{inst_idx}"),
+                    "transform": t_str,
+                    "printable": "1",
+                },
+            )
+            mi = ET.SubElement(plate_el, "model_instance")
+            ET.SubElement(mi, "metadata", key="object_id", value=comp_id)
+            ET.SubElement(mi, "metadata", key="instance_id", value=str(inst_idx))
+            ET.SubElement(mi, "metadata", key="identify_id", value=str(identify_counter))
+
+    for plate_el in plate_elements:
+        ms_root.append(plate_el)
+    ET.SubElement(ms_root, "assemble")
+
+    # Root rels, 3dmodel rels, Content_Types, and Bambu Studio project settings
+    rels_root = (
+        '<?xml version="1.0" encoding="UTF-8"?>'
+        '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">'
+        '<Relationship Target="/3D/3dmodel.model" Id="rel-1" '
+        'Type="http://schemas.microsoft.com/3dmanufacturing/2013/01/3dmodel"/>'
+        '</Relationships>'
+    )
+    model_rels = ET.Element("Relationships", xmlns="http://schemas.openxmlformats.org/package/2006/relationships")
+    for rid, target in sub_rels:
+        ET.SubElement(
+            model_rels,
+            "Relationship",
+            Target=target,
+            Id=rid,
+            Type="http://schemas.microsoft.com/3dmanufacturing/2013/01/3dmodel",
+        )
+
+    types_xml = (
+        '<?xml version="1.0" encoding="UTF-8"?>'
+        '<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types">'
+        '<Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/>'
+        '<Default Extension="model" ContentType="application/vnd.ms-package.3dmanufacturing-3dmodel+xml"/>'
+        '<Default Extension="config" ContentType="text/xml"/>'
+        '</Types>'
+    )
+
+    n_fil = len(plate_entries)
+    project_settings = {
+        "from": "project",
+        "version": "02.09.02.62",
+        "printer_model": "Bambu Lab H2D",
+        "printer_settings_id": "Bambu Lab H2D 0.4 nozzle",
+        "print_settings_id": "0.20mm Standard @BBL H2D",
+        "printer_variant": "0.4",
+        "printable_area": ["0x0", "350x0", "350x320", "0x320"],
+        "printable_height": "100",
+        "nozzle_diameter": ["0.4", "0.4"],
+        "bed_exclude_area": ["0x0"],
+        "extruder_printable_area": [
+            "0x0,325x0,325x320,0x320",
+            "25x0,350x0,350x320,25x320",
+        ],
+        "extruder_variant_list": [
+            "Direct Drive Standard,Direct Drive High Flow,Direct Drive E3D High Flow",
+            "Direct Drive Standard,Direct Drive High Flow,Direct Drive TPU High Flow,Direct Drive E3D High Flow",
+        ],
+        "printer_extruder_id": ["1", "1", "1", "2", "2", "2", "2"],
+        "printer_extruder_variant": [
+            "Direct Drive Standard",
+            "Direct Drive High Flow",
+            "Direct Drive E3D High Flow",
+            "Direct Drive Standard",
+            "Direct Drive High Flow",
+            "Direct Drive TPU High Flow",
+            "Direct Drive E3D High Flow",
+        ],
+        "filament_diameter": ["1.75"],
+        "filament_diameter_map": ["0.4", "0.4"],
+        "filament_map": ["1"],
+        "filament_nozzle_map": ["1"],
+        "filament_volume_map": ["0"],
+        "extruder_colour": [""],
+        "inherits_group": ["", "", "", ""],
+        "different_settings_to_system": ["", "", "", ""],
+        "upward_compatible_machine": ["Bambu Lab H2D Pro 0.4 nozzle"],
+        "filament_colour": [spec.color_hex for spec, _ in plate_entries],
+        "filament_type": [spec.filament_type for spec, _ in plate_entries],
+        "filament_settings_id": [
+            "Bambu TPU 95A HF @BBL H2D" if spec.filament_type == "TPU" else "Bambu PLA Basic @BBL H2D"
+            for spec, _ in plate_entries
+        ],
+        "filament_extruder_variant": ["Direct Drive Standard"] * n_fil,
+        "filament_self_index": [str(i) for i in range(1, n_fil + 1)],
+        "filament_ids": [""] * n_fil,
+        "filament_is_support": ["0"] * n_fil,
+        "wall_loops": "4",
+        "sparse_infill_density": "25%",
+        "sparse_infill_pattern": "gyroid",
+    }
+
+    slice_info = (
+        '<?xml version="1.0" encoding="UTF-8"?>'
+        '<config><header>'
+        '<header_item key="X-BBL-Client-Type" value="slicer"/>'
+        '<header_item key="X-BBL-Client-Version" value="02.09.02.62"/>'
+        '</header></config>'
+    )
+
+    out_path.parent.mkdir(parents=True, exist_ok=True)
+    with ZipFile(out_path, "w", ZIP_DEFLATED) as zf:
+        zf.writestr("[Content_Types].xml", types_xml)
+        zf.writestr("_rels/.rels", rels_root)
+        zf.writestr("3D/_rels/3dmodel.model.rels", ET.tostring(model_rels, xml_declaration=True, encoding="utf-8"))
+        zf.writestr("3D/3dmodel.model", ET.tostring(root_model, xml_declaration=True, encoding="utf-8"))
+        for path_in_zip, payload in sub_object_files.items():
+            zf.writestr(path_in_zip, payload)
+        zf.writestr("Metadata/model_settings.config", ET.tostring(ms_root, xml_declaration=True, encoding="utf-8"))
+        zf.writestr("Metadata/project_settings.config", json.dumps(project_settings, indent=4))
+        zf.writestr("Metadata/slice_info.config", slice_info)
+
+
 def pack_all_plates(
     builders: dict[str, Callable[[], cq.Workplane]] | None = None,
     plates_dir: Path = PLATES_DIR,
+    color_plates_dir: Path | None = COLOR_PLATES_DIR,
     bed_x: float = params.BED_DUAL_X,
     bed_y: float = params.BED_DUAL_Y,
 ) -> dict[str, list[PlacedItem]]:
-    """Build and export all packed H2D multi-object `.3mf` plates."""
+    """Build and export mount-packed H2D `.3mf` plates plus optional color-grouped plates."""
     if builders is None:
         from export import PART_BUILDERS
         builders = PART_BUILDERS
@@ -364,8 +748,8 @@ def pack_all_plates(
     bed_area = bed_x * bed_y
 
     print()
-    print(f"{'H2D Plate (.3mf)':<28} | {'Items':>5} | {'Span X x Y (mm)':>17} | {'Fill %':>6}")
-    print("-" * 68)
+    print(f"{'H2D Plate (.3mf)':<32} | {'Items':>5} | {'Span X x Y (mm)':>17} | {'Fill %':>6}")
+    print("-" * 72)
 
     for base_name, qty_map in jobs:
         packed_plates = pack_items_to_plates(qty_map, meshes, bed_x=bed_x, bed_y=bed_y)
@@ -379,8 +763,51 @@ def pack_all_plates(
             span_y = max(i.y0 + i.h for i in plate_items) - min(i.y0 for i in plate_items)
             used_area = sum(i.w * i.h for i in plate_items)
             print(
-                f"{fname:<28} | {len(plate_items):>5} | {span_x:7.1f} x {span_y:7.1f} | {100.0 * used_area / bed_area:5.1f}%"
+                f"{fname:<32} | {len(plate_items):>5} | {span_x:7.1f} x {span_y:7.1f} | {100.0 * used_area / bed_area:5.1f}%"
             )
+
+    if color_plates_dir is not None:
+        color_plates_dir.mkdir(parents=True, exist_ok=True)
+        for old_file in color_plates_dir.glob("*.3mf"):
+            old_file.unlink()
+
+        print()
+        print(f"{'H2D Color Plate (.3mf)':<32} | {'Items':>5} | {'Span X x Y (mm)':>17} | {'Fill %':>6}")
+        print("-" * 72)
+
+        multiplate_entries: list[tuple[ColorPlateSpec, list[PlacedItem]]] = []
+        for spec in COLOR_PLATE_SPECS:
+            packed_plates = pack_items_to_plates(spec.quantities, meshes, bed_x=bed_x, bed_y=bed_y)
+            for idx, plate_items in enumerate(packed_plates, start=1):
+                fname = f"h2d_color_{spec.key}.3mf" if len(packed_plates) == 1 else f"h2d_color_{spec.key}{idx}.3mf"
+                out_file = color_plates_dir / fname
+                write_plate_3mf(
+                    plate_items,
+                    meshes,
+                    out_file,
+                    color_hex=spec.color_hex,
+                    material_name=f"{spec.filament_type} {spec.key}",
+                )
+                exported[f"by_color/{fname}"] = plate_items
+                multiplate_entries.append((spec, plate_items))
+
+                span_x = max(i.x0 + i.w for i in plate_items) - min(i.x0 for i in plate_items)
+                span_y = max(i.y0 + i.h for i in plate_items) - min(i.y0 for i in plate_items)
+                used_area = sum(i.w * i.h for i in plate_items)
+                print(
+                    f"{fname:<32} | {len(plate_items):>5} | {span_x:7.1f} x {span_y:7.1f} | {100.0 * used_area / bed_area:5.1f}%"
+                )
+
+        multi_name = "h2d_all_colors_multiplate.3mf"
+        write_bambu_multiplate_3mf(
+            multiplate_entries,
+            meshes,
+            color_plates_dir / multi_name,
+            bed_x=bed_x,
+        )
+        all_multi_items = [it for _, plate_items in multiplate_entries for it in plate_items]
+        exported[f"by_color/{multi_name}"] = all_multi_items
+        print(f"{multi_name:<32} | {len(all_multi_items):>5} | {len(multiplate_entries)} plates in 1 file")
 
     return exported
 

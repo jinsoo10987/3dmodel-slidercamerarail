@@ -103,7 +103,11 @@ def export_all(
     if include_plates:
         from pack_plates import pack_all_plates
 
-        pack_all_plates(builders=PART_BUILDERS, plates_dir=out_dir / "plates")
+        pack_all_plates(
+            builders=PART_BUILDERS,
+            plates_dir=out_dir / "plates",
+            color_plates_dir=out_dir / "plates_by_color",
+        )
 
     return bboxes
 

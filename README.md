@@ -34,11 +34,11 @@ Verifies single-solid B-rep validity, `Z = 0` bed alignment, Bambu Lab H2D dual-
 ```
 
 ### 3. Export `.step`, `.stl`, `.3mf` & Packed Bambu Studio H2D Plates
-Generates all 16 single-part `.step` / `.stl` / `.3mf` files **plus** ready-to-slice multi-object Bambu Studio build plates (`300 × 320 mm` H2D dual-nozzle area) in `out/plates/`:
+Generates all 16 single-part `.step` / `.stl` / `.3mf` files **plus** ready-to-slice multi-object Bambu Studio build plates (`300 × 320 mm` H2D dual-nozzle area) in `out/plates/` (by mount) and `out/plates_by_color/` (7 color-grouped plates matching the assembly viewer colors, both as 7 individual `.3mf` files and 1 combined 7-plate project file `h2d_all_colors_multiplate.3mf`):
 
 ```bash
-.venv/bin/python export.py          # exports individual parts + out/plates/*.3mf
-.venv/bin/python pack_plates.py     # regenerates out/plates/*.3mf only
+.venv/bin/python export.py          # exports individual parts + out/plates/*.3mf + out/plates_by_color/*.3mf
+.venv/bin/python pack_plates.py     # regenerates out/plates/*.3mf + out/plates_by_color/*.3mf only
 ```
 
 Ready-to-load build plates (`out/plates/`):
@@ -157,7 +157,7 @@ parts/               # One CadQuery module per printable part (`make_<part>() ->
   test_fit_coupon.py # 8-tooth tolerance & heat-set insert test coupon
 assembly.py          # Mounted wall & table `cq.Assembly` previews (`wall`, `table`, `both`)
 export.py            # Validates and exports all STEP / STL / 3MF files + H2D plates into `out/`
-pack_plates.py       # 2D MaxRects packer & multi-object 3MF generator for Bambu Studio H2D plates
+pack_plates.py       # 2D MaxRects packer & multi-object 3MF generator (`out/plates/` & `out/plates_by_color/`)
 tests/               # Automated B-rep, bed-fit, collision, USB, FOV & 3MF plate packing tests
-out/                 # Generated STEP / STL / 3MF binaries & `out/plates/` (git-ignored)
+out/                 # Generated STEP / STL / 3MF binaries, `out/plates/` & `out/plates_by_color/` (git-ignored)
 ```

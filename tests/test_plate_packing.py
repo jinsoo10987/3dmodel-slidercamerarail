@@ -4,6 +4,7 @@ from __future__ import annotations
 
 from collections import Counter
 import itertools
+import json
 from pathlib import Path
 import tempfile
 import unittest
@@ -14,6 +15,11 @@ import params
 from export import PART_BUILDERS
 from pack_plates import (
     ALL_RIGID_QUANTITIES,
+    COLOR_PLATE_SPECS,
+    H2D_BED_CENTER_X,
+    MULTIPLATE_GRID_COLS,
+    MULTIPLATE_PITCH_X,
+    MULTIPLATE_PITCH_Y,
     REAR_MOUNT_QUANTITIES,
     SIDE_MOUNT_QUANTITIES,
     TEST_COUPON_QUANTITIES,
@@ -64,7 +70,11 @@ class TestPlatePacking(unittest.TestCase):
         """All packed .3mf plates must contain exact object counts, sit on Z=0, fit 300x320, and never overlap."""
         with tempfile.TemporaryDirectory() as tmpdir:
             plates_dir = Path(tmpdir)
-            exported = pack_all_plates(builders=PART_BUILDERS, plates_dir=plates_dir)
+            exported = pack_all_plates(
+                builders=PART_BUILDERS,
+                plates_dir=plates_dir,
+                color_plates_dir=None,
+            )
 
             # Check single-job side, rear, coupon, and TPU plates
             expected_single = {
@@ -110,6 +120,118 @@ class TestPlatePacking(unittest.TestCase):
                             params.PLATE_PART_GAP - 0.25,
                             f"{fname}: '{n1}' and '{n2}' too close/overlapping (gap={sep:.2f} mm)",
                         )
+
+    def test_color_grouped_h2d_plates_valid_complete_and_non_overlapping(self) -> None:
+        """Color-grouped H2D plates and combined 7-plate .3mf project must be valid, complete, and collision-free."""
+        with tempfile.TemporaryDirectory() as tmpdir:
+            tmp = Path(tmpdir)
+            plates_dir = tmp / "plates"
+            color_dir = tmp / "plates_by_color"
+            exported = pack_all_plates(
+                builders=PART_BUILDERS,
+                plates_dir=plates_dir,
+                color_plates_dir=color_dir,
+            )
+
+            rigid_total: Counter[str] = Counter()
+            tpu_total: Counter[str] = Counter()
+
+            for spec in COLOR_PLATE_SPECS:
+                fname = f"h2d_color_{spec.key}.3mf"
+                self.assertIn(f"by_color/{fname}", exported)
+                fpath = color_dir / fname
+                self.assertTrue(fpath.is_file())
+
+                with ZipFile(fpath) as zf:
+                    root = ET.fromstring(zf.read("3D/3dmodel.model"))
+                base_mat = root.find("./m:resources/m:basematerials/m:base", NS_3MF)
+                self.assertIsNotNone(base_mat, f"{fname} missing <basematerials>")
+                self.assertEqual(base_mat.attrib["displaycolor"].upper(), f"{spec.color_hex.upper()}FF")
+
+                boxes = _parse_plate_bboxes(fpath)
+                actual_qty = Counter(b[0] for b in boxes)
+                self.assertEqual(dict(actual_qty), spec.quantities)
+                if spec.filament_type == "TPU":
+                    tpu_total.update(actual_qty)
+                else:
+                    rigid_total.update(actual_qty)
+
+                for name, x0, x1, y0, y1, z0, z1 in boxes:
+                    self.assertGreaterEqual(x0, 0.0, f"{fname}:{name} xmin={x0:.2f} < 0")
+                    self.assertLessEqual(x1, params.BED_DUAL_X, f"{fname}:{name} xmax={x1:.2f} > 300")
+                    self.assertGreaterEqual(y0, 0.0, f"{fname}:{name} ymin={y0:.2f} < 0")
+                    self.assertLessEqual(y1, params.BED_DUAL_Y, f"{fname}:{name} ymax={y1:.2f} > 320")
+                    self.assertAlmostEqual(z0, 0.0, delta=1e-2, msg=f"{fname}:{name} zmin={z0:.3f}")
+                    self.assertLessEqual(z1, params.BED_DUAL_Z)
+
+                for (n1, ax0, ax1, ay0, ay1, _, _), (n2, bx0, bx1, by0, by1, _, _) in itertools.combinations(boxes, 2):
+                    gap_x = max(ax0 - bx1, bx0 - ax1)
+                    gap_y = max(ay0 - by1, by0 - ay1)
+                    self.assertGreaterEqual(
+                        max(gap_x, gap_y),
+                        params.PLATE_PART_GAP - 0.25,
+                        f"{fname}: '{n1}' and '{n2}' too close/overlapping",
+                    )
+
+            self.assertEqual(dict(rigid_total), ALL_RIGID_QUANTITIES)
+            self.assertEqual(dict(tpu_total), TPU_PAD_QUANTITIES)
+
+            # Validate the combined Bambu Studio 7-plate project .3mf
+            multi_path = color_dir / "h2d_all_colors_multiplate.3mf"
+            self.assertIn("by_color/h2d_all_colors_multiplate.3mf", exported)
+            self.assertTrue(multi_path.is_file())
+
+            with ZipFile(multi_path) as zf:
+                names = set(zf.namelist())
+                for req in (
+                    "3D/3dmodel.model",
+                    "3D/_rels/3dmodel.model.rels",
+                    "Metadata/model_settings.config",
+                    "Metadata/project_settings.config",
+                    "Metadata/slice_info.config",
+                ):
+                    self.assertIn(req, names)
+
+                model_root = ET.fromstring(zf.read("3D/3dmodel.model"))
+                settings_root = ET.fromstring(zf.read("Metadata/model_settings.config"))
+                project_cfg = json.loads(zf.read("Metadata/project_settings.config"))
+
+            self.assertEqual(project_cfg.get("printer_model"), "Bambu Lab H2D")
+            self.assertEqual(len(project_cfg.get("filament_colour", [])), len(COLOR_PLATE_SPECS))
+            self.assertEqual(len(project_cfg.get("filament_type", [])), len(COLOR_PLATE_SPECS))
+
+            plates = settings_root.findall("./plate")
+            self.assertEqual(len(plates), len(COLOR_PLATE_SPECS))
+
+            total_instances = 0
+            for idx, (plate_el, spec) in enumerate(zip(plates, COLOR_PLATE_SPECS), start=1):
+                meta = {m.attrib["key"]: m.attrib["value"] for m in plate_el.findall("./metadata")}
+                self.assertEqual(meta["plater_id"], str(idx))
+                self.assertEqual(meta["plater_name"], spec.title)
+                instances = plate_el.findall("./model_instance")
+                self.assertEqual(len(instances), sum(spec.quantities.values()))
+                total_instances += len(instances)
+
+            self.assertEqual(total_instances, sum(ALL_RIGID_QUANTITIES.values()) + sum(TPU_PAD_QUANTITIES.values()))
+
+            # Check build items in 3D/3dmodel.model sit inside their expected 3-column H2D plate grid slots
+            build_items = model_root.findall("./m:build/m:item", NS_3MF)
+            self.assertEqual(len(build_items), total_instances)
+            cursor = 0
+            for p_idx, spec in enumerate(COLOR_PLATE_SPECS):
+                count = sum(spec.quantities.values())
+                col = p_idx % MULTIPLATE_GRID_COLS
+                row = p_idx // MULTIPLATE_GRID_COLS
+                bed_center_x = H2D_BED_CENTER_X + col * MULTIPLATE_PITCH_X
+                bed_origin_y = row * MULTIPLATE_PITCH_Y
+                for item in build_items[cursor : cursor + count]:
+                    parts = item.attrib["transform"].split()
+                    tx, ty = float(parts[9]), float(parts[10])
+                    self.assertGreater(tx, bed_center_x - 0.5 * params.BED_DUAL_X)
+                    self.assertLess(tx, bed_center_x + 0.5 * params.BED_DUAL_X)
+                    self.assertGreater(ty, bed_origin_y)
+                    self.assertLess(ty, bed_origin_y + params.BED_DUAL_Y)
+                cursor += count
 
 
 if __name__ == "__main__":
