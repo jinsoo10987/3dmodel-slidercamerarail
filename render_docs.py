@@ -747,7 +747,7 @@ def render_04_table_clamp_riser_modes() -> Path:
     _callout(ax_d, proj_d, (-params.RISER_OUTER_X, -20.0, 10.0), (xlim_d[0] + 6, ylim_d[1] - 18), "clamp_pad recessed into top jaw\n(10-64 mm jaw opening)")
     _callout(ax_d, proj_d, (-params.RISER_OUTER_X, params.CLAMP_SCREW_Y, -90.0), (xlim_d[0] + 6, ylim_d[0] + 22), "M8x90 bolt + M8 jam nut\n+ captured nut + clamp_swivel_pad")
     _callout(ax_d, proj_d, (-params.RISER_OUTER_X, params.CLAMP_SPINE_OUT_Y, -55.0), (xlim_d[1] - 6, ylim_d[0] + 22), "45 deg spine keyway (3x M4 inserts)\n+ 2x M4x16 + lock_thumb_cap", ha="right")
-    _callout(ax_d, proj_d, (-params.RISER_OUTER_X, params.RISER_RAIL_BACK_Y + 2.0, -140.0), (xlim_d[0] + 8, ylim_d[0] + 68), "rail_table bolted to stepped riser head\n(M4x10 BUTTON-HEAD ONLY, 2x/side)")
+    _callout(ax_d, proj_d, (-params.RISER_OUTER_X, params.RISER_RAIL_BACK_Y + 2.0, -140.0), (xlim_d[0] + 6, ylim_d[0] + 68), "rail_table bolted to stepped riser head\n(M4x10 low-head SHCS <= 2.8 mm, 2x/side)")
     _callout(ax_d, proj_d, (-params.RISER_OUTER_X, 30.0, 75.0), (xlim_d[1] - 6, ylim_d[1] - 22), "Riser tail projects above clamp\n(10 mm scale marks for leveling)", ha="right")
 
     # Right: Flip-Up (+100 mm, range -8..+185 mm) on thinner 1/2" tabletop

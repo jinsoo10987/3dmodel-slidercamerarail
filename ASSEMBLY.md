@@ -44,7 +44,7 @@ flowchart LR
 3. **Check bay temperature (PLA vs PETG):** PLA softens near `55–60 °C`. For warm/unconditioned garages or direct projector exhaust, print the load-bearing parts (`table_clamp`, `rack_lock`, `riser`, `carriage`) in **PETG**.
 
 > [!CAUTION]
-> **Never substitute cone/countersunk screws on printed parts.** Flat-head countersinks act like wedges and split 3D-printed layer lines. Use **socket-head (SHCS)**, **button-head**, or **pan/washer-head** screws everywhere specified below.
+> **Never substitute cone/countersunk screws on printed parts.** Flat-head countersinks act like wedges and split 3D-printed layer lines. Use **socket-head cap screws (SHCS)** (and **pan/washer-head** wood screws for OSB) everywhere specified below.
 
 ---
 
@@ -80,9 +80,9 @@ All `32` rigid PLA/PETG parts + `2` TPU clamp pads are packed in [`out/plates_by
 | --- | :-: | :-: | :-: | --- |
 | **M3 brass heat-set inserts** (`Ø 4.0 × 5.5 mm`) | 8 | 8 | **16** | Per slider (`×2`): `4` in rail ends, `3` in `carriage` gib jaw, `1` in `carriage` pinion boss |
 | **M4 brass heat-set inserts** (`Ø 5.6 × 7.0 mm`*) | 5 | 15 | **20** | Both heads (`5×2`): `1` pawl bridge, `2` pan shelf, `2` `pan_tilt` cheek (*use `5 mm` short); Rear only (`+10`): `6` in `table_clamp` spines + `4` in `riser` rail heads |
-| **`M3 × 10 mm`** SHCS or button-head screws | 8 | 8 | **16** | Per slider (`×2`): `4` end stops, `3` gib preload, `1` pinion retainer |
-| **`M4 × 10 mm` button-head screws** *(head `≤ 2.8 mm`)* | — | 4 | **4** | Rear only: bolts `rail_table` onto stepped `riser` heads (`SHCS` will collide with carriage!) |
-| **`M4 × 12 mm`** SHCS or button-head screws | 4 | 4 | **8** | Per head (`×2`): pan pivot (`1`), pan arc lock (`1`), tilt pivot (`1`), tilt arc lock (`1`) |
+| **`M3 × 10 mm` SHCS** *(socket-head cap screws)* | 8 | 8 | **16** | Per slider (`×2`): `4` end stops, `3` gib preload, `1` pinion retainer |
+| **`M4 × 10 mm` low-head SHCS** *(DIN 7984, head `≤ 2.8 mm`)* | — | 4 | **4** | Rear only: bolts `rail_table` onto stepped `riser` heads (`standard 4.0 mm` M4 SHCS fits too, but sticks `0.3 mm` into gear sweep near outer `±28 mm` ends) |
+| **`M4 × 12 mm` SHCS** *(socket-head cap screws)* | 4 | 4 | **8** | Per head (`×2`): pan pivot (`1`), pan arc lock (`1`), tilt pivot (`1`), tilt arc lock (`1`) |
 | **`M4 × 16 mm` SHCS** *(socket-head cap screws)* | — | 4 | **4** | Rear only: clamps `2× riser` slots onto `table_clamp` spines (`lock_thumb_cap` presses onto heads) |
 | **`M4 × 25 mm` SHCS** *(socket-head cap screws)* | 1 | 1 | **2** | Per slider (`×2`): captive locking screw inside `rack_lock` (`lock_thumb_cap` presses onto heads) |
 | **`M8 × 90 mm` hex-head bolts** | — | 2 | **2** | Rear only: main `table_clamp` drive screws (hex heads press into `clamp_knob`) |
@@ -98,7 +98,7 @@ All `32` rigid PLA/PETG parts + `2` TPU clamp pads are packed in [`out/plates_by
 ### 2.3 Tools & Consumables
 
 - Temperature-controlled **soldering iron** with M3 & M4 brass heat-set insert tips (set near ~220–240 °C for PLA)
-- **Metric hex keys / drivers:** `2.5 mm` (M3 / M4 button-head), `3.0 mm` (M4 SHCS)
+- **Metric hex keys / drivers:** `2.5 mm` (`M3` SHCS & `DIN 7984` `M4` low-head SHCS), `3.0 mm` (`M4` SHCS)
 - **13 mm wrench or socket** (for `M8` hex jam nuts)
 - **Wood screw driver (`#2` Phillips / Robertson)** + level + tape measure (for OSB wall layout)
 - **Small nylon zip ties** (`2.5 mm` width) for Micro-USB 3.0 strain relief
@@ -263,13 +263,13 @@ Assemble the mechanical pan/tilt stage and empty cradle **before** bolting on th
 
 ### 8.2 Bolt `rail_table` onto Both `riser` Heads
 
-> [!WARNING]
-> **Use ONLY `M4 × 10 mm` button-head screws here (head height `≤ 2.8 mm`).** Standard socket-head cap screws (`4 mm` tall) stick out above the pocket floor (`Y_rail = 6.0 mm`) and will jam the pinion and pawl teeth.
+> [!NOTE]
+> **`rail_table` pocket clearance (`3.2 mm` counterbore, `0.5 mm` gear clearance):** **`M4 × 10 mm` low-head SHCS (`DIN 7984`, `2.8 mm` head height)** sits flush below the `Y = 6.0 mm` pocket floor for full `±108 mm` end-to-end travel. If you use **standard `4.0 mm` tall `M4 × 10 mm` SHCS**, the heads sit `0.8 mm` proud of the counterbore (`0.3 mm` into the pinion/pawl gear face at `X = ±114.1 mm`), which restricts the outermost ~`28 mm` of slide travel at each end unless you shave `~0.5 mm` off those 4 screw heads or keep travel within `±80 mm` (`±17` teeth).
 
 1. Place both `riser` stepped heads behind the left and right outer ends of `rail_table` (`X = ±114.08 mm`, aligned with the `2×` vertically stacked holes at `Z = +7.0 mm` and `-7.0 mm` — keep both risers oriented symmetrically!).
    - **Tall table (`> 3.6 ft`):** Point the long slotted tails **UP** (head at bottom) so `rail_table` hangs **below** the tabletop (`-245 mm` to `-69 mm`; `-140 mm` default).
    - **Shorter table:** Point the long slotted tails **DOWN** (head at top — flip each bar **180°**) so `rail_table` sits **above** the tabletop (`-8 mm` to `+185 mm`).
-2. Thread `4× M4 × 10 mm` **button-head** screws (`2` per side) through `rail_table`'s front pocket holes into the `riser` stepped head M4 inserts and tighten snugly.
+2. Thread `4× M4 × 10 mm` **low-head SHCS** *(or trimmed standard SHCS)* (`2` per side) through `rail_table`'s front pocket holes into the `riser` stepped head M4 inserts and tighten snugly.
 
 ### 8.3 Clamp to Table & Lock Target Height
 
@@ -293,6 +293,6 @@ Assemble the mechanical pan/tilt stage and empty cradle **before** bolting on th
 | --- | --- | --- |
 | **Carriage binds or feels rough** | Gib preload screws uneven/over-tight or rack teeth need slight break-in | Back off the `3× M3` bottom gib screws ½ turn, cycle carriage 10× end-to-end, then retighten evenly until wobble disappears. |
 | **Carriage shifts slightly when locked** | `rack_lock` sitting on a tooth peak instead of valley | Unscrew cap `1` turn, nudge `pinion_knob` `< 2 mm` until pawl drops into tooth space, then tighten firmly. |
-| **`pinion_knob` binds on `M4×10` rail bolts** | Socket-head cap screw used instead of button-head on `rail_table` | Replace the `4` riser-to-rail screws with low-profile **`M4 × 10 mm` button-head** screws (`head ≤ 2.8 mm`). |
+| **`pinion_knob` binds near `rail_table` ends** | Standard `4.0 mm` `M4×10` SHCS head protrudes `0.3 mm` into gear path at `X = ±114.1 mm` | Swap in **`M4 × 10 mm` low-head SHCS (`DIN 7984`, `≤ 2.8 mm`)**, file `~0.5 mm` off the 4 screw heads, or stay within `±80 mm` (`±17T`) of center. |
 | **Rear camera still too high or low** | Riser needs larger shift or 180° flip | Loosen `4×` spine `lock_thumb_cap`s, switch between **Drop-Down** (`-245..-69 mm`) and **Flip-Up** (`-8..+185 mm`), and re-level using the `10 mm` ticks. |
 | **Clamp vibrates loose over sessions** | `M8` jam nut not locked or hard plastic jaw on slick table | Ensure `clamp_pad` (TPU/rubber) is installed on top jaw + rubber disk on `clamp_swivel_pad`, and lock the `M8` jam nut against the lower clamp jaw. |
