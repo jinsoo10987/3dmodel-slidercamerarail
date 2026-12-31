@@ -180,7 +180,7 @@ def make_carriage(**overrides) -> cq.Workplane:
     )
     part = part.cut(pinion_cut)
 
-    # Cut M3 heat-set insert pocket into the pinion retaining boss (along -X from retain_x_max)
+    # Cut M3 heat-set insert pocket + coaxial screw-tip relief bore into pinion retaining boss (along -X)
     retain_insert = (
         cq.Workplane("YZ")
         .workplane(offset=retain_x_max + 0.2)
@@ -188,7 +188,14 @@ def make_carriage(**overrides) -> cq.Workplane:
         .circle(0.5 * params.M3_INSERT_D)
         .extrude(-(params.M3_INSERT_DEPTH + 0.2))
     )
-    part = part.cut(retain_insert)
+    retain_screw_relief = (
+        cq.Workplane("YZ")
+        .workplane(offset=retain_x_max + 0.2)
+        .center(retain_y, pinion_z_center)
+        .circle(0.5 * params.M3_CLEAR_D)
+        .extrude(-(9.5 + 0.2))
+    )
+    part = part.cut(retain_insert).cut(retain_screw_relief)
 
     # 6. Cut guided vertical pocket for `rack_lock.py` at Z_print = pawl_z_center
     # Pawl occupies X_print (Y_wall) in [6.3, 26.8], Y_print (Z_wall) in [-20.0, +13.0] (includes 4.5 mm lift!),

@@ -5,9 +5,11 @@ Print orientation (sitting flat on XY plane, Z = 0):
   origin (0, 0, 0) = pan pivot on top of carriage pan shelf!).
 - Pan axis: vertical M4 pivot hole at (0, 0) + curved +/-15 deg arc slot at R = 18.0 mm
   centered on (0, +18.0).
-- Tilt axis: gusseted vertical cheek at Y in [+24.0, +41.0], X in [-4.0, +4.5], carrying
-  two M4 brass heat-set insert pockets opening toward +X (so `camera_cradle.py` bolts
-  from the wide-open +X outer side with full hex-key access!).
+- Tilt axis: gusseted 10.0 mm vertical cheek on the outer +X side of `camera_cradle`
+  (`Y in [+24.5, +39.5]`, `X in [+16.5, +26.5]`), carrying two Kadrick `M4 x 8 mm`
+  heat-set insert pockets (`Ø 5.1 x 8.5 mm`) opening toward `-X` (`X = +16.5`).
+  `camera_cradle` stays unchanged (`X in [+11.0, +16.5]`), bolting from `-X` into the
+  cheek while staying clear of the 50 mm rear Micro-USB 3.0 corridor (`X <= +4.5`).
 """
 
 from __future__ import annotations
@@ -72,9 +74,9 @@ def make_pan_tilt(**overrides) -> cq.Workplane:
         "base_thick": params.PT_BASE_THICK,
         "pan_arc_r": params.PAN_ARC_R,
         "cheek_thick": params.PT_CHEEK_THICK,
-        "cheek_x_max": params.PT_CHEEK_OUTER_DX,
+        "cheek_x_min": params.PT_CHEEK_INNER_DX,
         "tilt_dy": params.TILT_PIVOT_DY,
-        "tilt_z": params.TILT_PIVOT_Z - params.PAN_SHELF_TOP_Z,  # 11.5 - (-18.0) = 29.5 mm
+        "tilt_z": params.TILT_PIVOT_Z - params.PAN_SHELF_TOP_Z,  # 13.5 - (-18.0) = 31.5 mm
         "tilt_arc_r": params.TILT_ARC_R,
         "m4_pivot_d": params.M4_PIVOT_D,
         "m4_clear_d": params.M4_CLEAR_D,
@@ -83,12 +85,12 @@ def make_pan_tilt(**overrides) -> cq.Workplane:
     }
     cfg.update(overrides)
 
-    base_t = cfg["base_thick"]          # 6.0 mm
-    cheek_x_max = cfg["cheek_x_max"]    # +11.0 mm
-    cheek_x_min = cheek_x_max - cfg["cheek_thick"]  # +4.8 mm (clears camera/USB box at X <= +4.5!)
-    tilt_y = cfg["tilt_dy"]             # 32.5 mm
-    tilt_z = cfg["tilt_z"]              # 29.5 mm
-    tilt_lock_z = tilt_z - cfg["tilt_arc_r"]  # 13.5 mm
+    base_t = cfg["base_thick"]                       # 6.0 mm
+    cheek_x_min = cfg["cheek_x_min"]                 # +16.5 mm (-X face mates flush to camera_cradle +X face)
+    cheek_x_max = cheek_x_min + cfg["cheek_thick"]   # +26.5 mm (10.0 mm thick for 8.5 mm Kadrick M4x8 pockets)
+    tilt_y = cfg["tilt_dy"]                          # 32.5 mm
+    tilt_z = cfg["tilt_z"]                           # 31.5 mm
+    tilt_lock_z = tilt_z - cfg["tilt_arc_r"]         # 15.5 mm
 
     # 1. Horizontal pan base plate (Z = 0 .. base_t):
     # Rounded rear R = 7.5 mm around (0, 0) clears carriage pawl boss (Y = -8.5 mm) at all pan angles!
@@ -100,14 +102,14 @@ def make_pan_tilt(**overrides) -> cq.Workplane:
         (cheek_x_min, 24.5),
         (cheek_x_min, 39.5),
         (cheek_x_max, 39.5),
-        (cheek_x_max, 14.0),
+        (cheek_x_max, 16.0),
         (7.5, 0.0),
     ]
     front_plate = cq.Workplane("XY").polyline(front_plate_pts).close().extrude(base_t)
     part = rear_disk.union(front_plate)
 
-    # 2. Vertical tilt cheek at X in [cheek_x_min, cheek_x_max] ([+4.8, +11.0]), Y in [24.5, 39.5]
-    # Keeps X < +4.8 completely open above Z = base_t so the 50 mm rear Micro-USB 3.0 space is 100% clear!
+    # 2. Vertical tilt cheek at X in [cheek_x_min, cheek_x_max] ([+16.5, +26.5]), Y in [24.5, 39.5]
+    # Sits on outer +X side of camera_cradle so the 50 mm rear Micro-USB 3.0 space (X <= +4.5) stays 100% clear!
     cheek_y_min = 24.5
     cheek_y_max = 39.5
     cheek_top_z = tilt_z + 7.0
@@ -119,19 +121,20 @@ def make_pan_tilt(**overrides) -> cq.Workplane:
     )
     part = part.union(cheek)
 
-    # 3. Low-profile stiffening gusset rib along outer +X edge (X in [9.8, 13.0], outside pan-lock washer X <= 9.36,
-    # and stopping at Y = 24.5 so it never crosses +X = 11.0 where camera_cradle's tilt ear sits at Y >= 25.0!)
+    # 3. Stiffening gusset rib on outer +X portion of cheek (X in [cheek_x_min + 1.5, cheek_x_max]),
+    # staying strictly outside camera_cradle (X <= cheek_x_min = 16.5) at all tilt angles!
+    gusset_x_min = cheek_x_min + 1.5
     gusset_yz = [
-        (13.0, base_t),
+        (16.0, base_t),
         (cheek_y_min, base_t),
         (cheek_y_min, tilt_z - 5.0),
     ]
     gusset = (
         cq.Workplane("YZ")
-        .workplane(offset=9.8)
+        .workplane(offset=gusset_x_min)
         .polyline(gusset_yz)
         .close()
-        .extrude(cheek_x_max - 9.8)
+        .extrude(cheek_x_max - gusset_x_min)
     )
     part = part.union(gusset)
 
@@ -146,7 +149,7 @@ def make_pan_tilt(**overrides) -> cq.Workplane:
     )
     part = part.cut(pan_pivot_cut).cut(pan_slot_cut)
 
-    # 5. Cut 2 x M4 heat-set insert pockets (with 45-deg teardrop roofs) into +X cheek face (X = cheek_x_max)
+    # 5. Cut 2 x M4 heat-set insert pockets (with 45-deg teardrop roofs) into -X cheek face (X = cheek_x_min)
     r_ins = 0.5 * cfg["m4_insert_d"]
     steps = 24
     td_pts: list[tuple[float, float]] = []
@@ -159,10 +162,10 @@ def make_pan_tilt(**overrides) -> cq.Workplane:
         poly = [(tilt_y + py, cz + pz) for py, pz in td_pts]
         ins_cut = (
             cq.Workplane("YZ")
-            .workplane(offset=cheek_x_max + 0.2)
+            .workplane(offset=cheek_x_min - 0.2)
             .polyline(poly)
             .close()
-            .extrude(-(cfg["m4_insert_depth"] + 0.2))
+            .extrude(cfg["m4_insert_depth"] + 0.2)
         )
         part = part.cut(ins_cut)
 

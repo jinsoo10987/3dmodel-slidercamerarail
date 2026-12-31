@@ -127,7 +127,7 @@ def _get_slider_and_head_parts(
         make_camera_cradle()
         .rotate((0.0, 0.0, 0.0), (0.0, 1.0, 0.0), -90.0)
         .rotate((0.0, 0.0, 0.0), (1.0, 0.0, 0.0), 90.0)
-        .translate((params.PT_CHEEK_OUTER_DX + params.CRADLE_WALL_THICK, 0.0, 0.0))
+        .translate((params.CRADLE_INNER_DX + params.CRADLE_WALL_THICK, 0.0, 0.0))
     )
     camera_cradle = _place_on_camera_head(cradle_tilt_local, slide_x, pan_deg, tilt_deg)
 
@@ -259,9 +259,9 @@ def get_camera_reference_solids(
 ) -> dict[str, cq.Workplane]:
     """Build reference envelopes for the Swing Optix camera, fisheye lens, USB clearance, and 165-deg FOV cone."""
     # In tilt-pivot-local coords:
-    # Cradle inner face is at X_local = PT_CHEEK_OUTER_DX (+4.5 mm).
-    # Uneekor 6 mm bracket occupies X_local in [-1.5, +4.5], centered at (Y_tilt = CAM_BOLT_DY_FROM_TILT, Z_tilt = CAM_BOLT_DZ_FROM_TILT).
-    x_cradle_inner = params.PT_CHEEK_OUTER_DX
+    # Cradle inner face is at X_local = CRADLE_INNER_DX (+11.0 mm).
+    # Uneekor 6 mm bracket occupies X_local in [+5.0, +11.0], centered at (Y_tilt = CAM_BOLT_DY_FROM_TILT, Z_tilt = CAM_BOLT_DZ_FROM_TILT).
+    x_cradle_inner = params.CRADLE_INNER_DX
     x_bracket_cx = x_cradle_inner - 0.5 * params.CAM_BRACKET_T
     x_cam_cx = x_cradle_inner - params.CAM_BRACKET_T - 0.5 * params.CAM_BODY_W
     y_cam_cy = params.CAM_BOLT_DY_FROM_TILT

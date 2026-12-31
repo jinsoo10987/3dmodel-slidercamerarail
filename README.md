@@ -67,7 +67,7 @@ Every part is modelled flat on `Z = 0` in its **support-free** print orientation
 | `rack_lock` | 1 | 1 | `13.80 × 27.48 × 20.00` | PLA or PETG | 3-tooth zero-backlash wedge pawl |
 | `lock_thumb_cap` | 1 | 5 | `19.81 × 20.00 × 12.00` | PLA | Press-fit M4 SHCS cap (`1` pawl + `4` rear height locks) |
 | `end_stop` | 2 | 2 | `16.00 × 62.00 × 9.00` | PLA | Symmetric cap (fits both rail ends) + cable tie slot |
-| `pan_tilt` | 1 | 1 | `22.50 × 47.00 × 38.50` | PLA | Gusseted `±15°` 2-axis L-knuckle |
+| `pan_tilt` | 1 | 1 | `38.00 × 47.00 × 38.50` | PLA | Gusseted `±15°` 2-axis L-knuckle (`10 mm` cheek for `M4 × 8 mm` inserts) |
 | `camera_cradle` | 1 | 1 | `55.20 × 37.00 × 14.70` | PLA | Direct `1/4"-20` 90°-roll portrait cradle |
 | `table_clamp` | — | 2 | `75.50 × 103.00 × 34.00` | PLA or PETG | `10–64 mm` jaw range (`52 mm` bite); PETG resists creep |
 | `clamp_knob` | — | 2 | `42.56 × 44.00 × 16.00` | PLA or PETG | Captive M8 hex-head clamping knob |
@@ -89,12 +89,12 @@ Every part is modelled flat on `Z = 0` in its **support-free** print orientation
 
 | Qty | Hardware | Used For |
 | :-: | --- | --- |
-| 8 | **M3** brass heat-set inserts (`Ø 4.0 × 5.5 mm` pocket) | `4` in rail ends (`end_stop`), `3` in `carriage` gib jaw, `1` in `carriage` pinion retainer |
-| 8 | `M3 × 10 mm` socket or button-head screws | `4` for `end_stop` (2/side), `3` for `gib` preload, `1` for pinion retainer |
+| 8 | **M3** brass heat-set inserts (`Kadrick M3 × 5 mm`, `Ø 4.5 mm` OD; `Ø 4.0 × 5.5 mm` pocket) | `4` in rail ends (`end_stop`), `3` in `carriage` gib jaw, `1` in `carriage` pinion retainer |
+| 8 | `M3 × 10 mm` SHCS | `4` for `end_stop` (2/side; use washer or `M3 × 8` on blind rail ends), `3` for `gib` preload, `1` for pinion retainer |
 | 1 | `M3` wide/fender washer (`Ø 9–12 mm`) | Retains `pinion_knob` in front carriage bore |
-| 5 | **M4** brass heat-set inserts (`Ø 5.6 × 7.0 mm` pocket) | `1` in `carriage` pawl bridge, `2` in `carriage` pan shelf, `2` in `pan_tilt` cheek |
+| 5 | **M4** brass heat-set inserts (`Kadrick M4 × 8 mm`, `Ø 5.5 mm` OD; `Ø 5.1 × 8.5 mm` pocket) | `1` in `carriage` pawl bridge, `2` in `carriage` pan shelf, `2` in `pan_tilt` `-X` cheek |
 | 1 | `M4 × 25 mm` socket-head cap screw (SHCS) | `rack_lock` captive locking screw (presses into `lock_thumb_cap`) |
-| 4 | `M4 × 12 mm` socket or button-head screws + `4 × M4` washers | `pan_tilt` & `camera_cradle` pivots and `±15°` arc locks |
+| 4 | `M4 × 12 mm` SHCS + `4 × M4` washers | `pan_tilt` & `camera_cradle` pivots and `±15°` arc locks |
 | 1 | `1/4"-20 UNC × 3/8"` bolt *(or camera D-ring thumbscrew)* | Bolts `camera_cradle` directly into Uneekor's factory camera bracket |
 
 ### Side Wall Mount Additions (`rail_wall` → 3/4" OSB)
@@ -110,9 +110,9 @@ Every part is modelled flat on `Z = 0` in its **support-free** print orientation
 | 2 | `M8 × 90 mm` hex-head bolts | `table_clamp` clamping screws |
 | 4 | `M8` hex nuts | `2` captured in lower clamp jaws + `2` top jam/lock nuts against bumps |
 | 2 | `M8` flat washers | Under `clamp_swivel_pad` snap collars |
-| 10 | **M4** brass heat-set inserts (`Ø 5.6 × 7.0 mm` pocket) | `6` in `table_clamp` front spine grooves (`3 × 2`), `4` in `riser` rail heads (`2 × 2`) |
+| 10 | **M4** brass heat-set inserts (`Kadrick M4 × 8 mm`, `Ø 5.5 mm` OD; `Ø 5.1 × 8.5 mm` pocket) | `6` in `table_clamp` front spine grooves (`3 × 2`), `4` in `riser` rail heads (`2 × 2`) |
 | 4 | `M4 × 16 mm` SHCS + `4 × M4` washers | Clamps both `riser` slots onto `table_clamp` front spine faces (`4 × lock_thumb_cap`) |
-| 4 | `M4 × 10 mm` **button-head** screws *(head height `≤ 2.8 mm`)* | Fastens `rail_table` onto `riser` heads (sits recessed below pinion/pawl sweep) |
+| 4 | `M4 × 10 mm` **low-head SHCS** *(DIN 7984, head height `≤ 2.8 mm`)* | Fastens `rail_table` onto `riser` heads (sits recessed below pinion/pawl sweep) |
 
 ---
 

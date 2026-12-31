@@ -37,7 +37,7 @@ CLEAR_LOOSE = 0.40    # added to nominal bolt diameter for free clearance holes
 CLEAR_PRESS = -0.05   # press-fit interference
 
 # ---------------------------------------------------------------------------
-# Fasteners & brass heat-set inserts (CNC Kitchen / Ruthex / Voron standard)
+# Fasteners & brass heat-set inserts (Kadrick 520-pc M2/M3/M4/M5 kit)
 # ---------------------------------------------------------------------------
 # #8 (approx M4.2) pan/washer-head wood screw into 3/4" (19 mm) OSB
 OSB_THICKNESS = 0.75 * IN  # 19.05 mm
@@ -46,7 +46,7 @@ WALL_SCREW_CBORE_D = 9.6
 WALL_SCREW_CBORE_DEPTH = 3.2
 WALL_SCREW_COUNT = 4
 
-# M3 hardware & heat-set inserts
+# M3 hardware & heat-set inserts (Kadrick M3 x 5mm(H): knurl OD 4.5 mm, pilot OD 3.9 mm)
 M3_INSERT_D = 4.0
 M3_INSERT_DEPTH = 5.5
 M3_CLEAR_D = 3.4
@@ -54,9 +54,9 @@ M3_HEAD_D = 6.2
 M3_HEAD_H = 3.2
 M3_WASHER_D = 9.0  # wide/fender washer for pinion retention
 
-# M4 hardware & heat-set inserts
-M4_INSERT_D = 5.6
-M4_INSERT_DEPTH = 7.0
+# M4 hardware & heat-set inserts (Kadrick M4 x 8mm(H): knurl OD 5.5 mm, pilot OD 5.0 mm)
+M4_INSERT_D = 5.1
+M4_INSERT_DEPTH = 8.5
 M4_CLEAR_D = 4.4
 M4_PIVOT_D = 4.25
 M4_HEAD_D = 7.6
@@ -210,19 +210,21 @@ PAN_PIVOT_X = 21.0
 PAN_PIVOT_Y = 37.5           # clears pawl boss (Y<=29) by 1.0 mm and gives >53 mm rear USB space
 PAN_ARC_R = 18.0             # pan lock screw at Y = 37.5 + 18.0 = 55.5 mm
 PAN_SHELF_TOP_Z = -18.0
-PAN_SHELF_THICK = 9.0
+PAN_SHELF_THICK = 10.5       # keeps 2.0 mm solid floor beneath 8.5 mm Kadrick M4x8 pockets
 
-# Pan/tilt L-knuckle
+# Pan/tilt L-knuckle (outer +X cheek mates flush to already-printed camera_cradle +X face)
 PT_BASE_THICK = 6.0          # Z_wall in [-18.0, -12.0], clears cradle tilt ear at all angles
-PT_CHEEK_THICK = 6.2         # X_local in [+4.8, +11.0], stays outside camera/USB envelope (X <= +4.5)
-PT_CHEEK_INSERT_DEPTH = 5.6  # fits standard 5 mm M4 brass heat-set inserts cleanly inside 6.2 mm cheek
-PT_CHEEK_OUTER_DX = 11.0     # +X face of pan_tilt cheek where camera_cradle bolts on
+CRADLE_INNER_DX = 11.0       # -X inner bracket face of camera_cradle (unchanged: X_local in [11.0, 16.5])
+PT_CHEEK_INNER_DX = CRADLE_INNER_DX + CAM_CRADLE_MOUNT_WALL  # 16.5 mm (-X mating face of pan_tilt cheek)
+PT_CHEEK_THICK = 10.0        # X_local in [+16.5, +26.5] (100% clear of 50 mm rear USB box at X <= +4.5)
+PT_CHEEK_OUTER_DX = PT_CHEEK_INNER_DX + PT_CHEEK_THICK       # 26.5 mm (+X outer face of pan_tilt cheek)
+PT_CHEEK_INSERT_DEPTH = M4_INSERT_DEPTH  # 8.5 mm for Kadrick M4 x 8mm(H) (leaves 1.5 mm solid outer wall)
 TILT_PIVOT_DY = 32.5         # Y = 37.5 + 32.5 = 70.0 mm
 TILT_PIVOT_Z = 13.5          # Z = 13.5 mm (31.5 mm above pan shelf top, clears pan base at +/-15 deg tilt)
 TILT_ARC_R = 16.0            # tilt lock arc below tilt pivot (Z = -2.5 mm)
 
-# Camera cradle (mates to +X face of pan_tilt cheek; holds Uneekor bracket on -X side -> 90 deg left roll)
-CRADLE_WALL_THICK = CAM_CRADLE_MOUNT_WALL  # 5.5 mm (X_local in [+4.5, +10.0])
+# Camera cradle (flat +X face mates to -X face of pan_tilt cheek; holds Uneekor bracket on -X side -> 90 deg left roll)
+CRADLE_WALL_THICK = CAM_CRADLE_MOUNT_WALL  # 5.5 mm (X_local in [+11.0, +16.5])
 CAM_BOLT_DY_FROM_TILT = 39.0               # Y = 64.0 + 39.0 = 103.0 mm
 CAM_BOLT_DZ_FROM_TILT = -3.5               # Z = 8.0 mm
 # With camera centered on bolt at Y=103.0, rear face is at Y = 103.0 - 15.0 = 88.0 mm

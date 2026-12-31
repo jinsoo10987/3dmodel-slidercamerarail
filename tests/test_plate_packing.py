@@ -17,6 +17,7 @@ from pack_plates import (
     ALL_RIGID_QUANTITIES,
     COLOR_PLATE_SPECS,
     H2D_BED_CENTER_X,
+    KADRICK_REPRINT_QUANTITIES,
     MULTIPLATE_GRID_COLS,
     MULTIPLATE_PITCH_X,
     MULTIPLATE_PITCH_Y,
@@ -82,6 +83,7 @@ class TestPlatePacking(unittest.TestCase):
                 "h2d_rear_mount_plate.3mf": REAR_MOUNT_QUANTITIES,
                 "h2d_test_coupon_plate.3mf": TEST_COUPON_QUANTITIES,
                 "h2d_tpu_pads_plate.3mf": TPU_PAD_QUANTITIES,
+                "h2d_kadrick_reprint_plate.3mf": KADRICK_REPRINT_QUANTITIES,
             }
             for fname, expected_qty in expected_single.items():
                 self.assertIn(fname, exported)

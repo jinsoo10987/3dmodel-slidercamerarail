@@ -392,9 +392,9 @@ def render_03a_phase3_pan_tilt_stage() -> Path:
     parts = assembly.get_wall_mounted_parts(slide_x=0.0, pan_deg=0.0, tilt_deg=0.0, locked=True)
     line_style = {"color": "#b45309", "linestyle": "--", "linewidth": 1.3, "alpha": 0.85}
 
-    # --- Panel 1: Exploded mechanical stack (carriage shelf -> pan_tilt -> camera_cradle) ---
+    # --- Panel 1: Exploded mechanical stack (carriage shelf -> pan_tilt -> camera_cradle on -X side of cheek) ---
     dz_pt = 28.0
-    dx_cr = 26.0
+    dx_cr = -22.0
     items_exp = [
         (parts["carriage"], COLORS["blue"], 1.0),
         (parts["pinion_knob"], COLORS["orange"], 1.0),
@@ -407,34 +407,34 @@ def render_03a_phase3_pan_tilt_stage() -> Path:
     # Visual M4x12 screws & washers along dashed insertion lines
     m4_v = cq.Workplane("XY").circle(2.2).extrude(-12.0)
     w_v = cq.Workplane("XY").circle(4.7).extrude(1.0)
-    m4_h = cq.Workplane("YZ").circle(2.2).extrude(-12.0)
-    w_h = cq.Workplane("YZ").circle(4.7).extrude(-1.0)
+    m4_h = cq.Workplane("YZ").circle(2.2).extrude(12.0)
+    w_h = cq.Workplane("YZ").circle(4.7).extrude(1.0)
 
     z_pan_screw = params.PAN_SHELF_TOP_Z + dz_pt + 22.0
     for py in (params.PAN_PIVOT_Y, params.PAN_PIVOT_Y + params.PAN_ARC_R):
         items_exp.append((m4_v.translate((params.PAN_PIVOT_X, py, z_pan_screw)), COLORS["silver"], 1.0))
         items_exp.append((w_v.translate((params.PAN_PIVOT_X, py, z_pan_screw - 1.0)), COLORS["silver"], 1.0))
 
-    x_tilt_screw = params.PAN_PIVOT_X + params.PT_CHEEK_OUTER_DX + params.CRADLE_WALL_THICK + dx_cr + 18.0
+    x_tilt_screw = params.PAN_PIVOT_X + params.CRADLE_INNER_DX + dx_cr - 22.0
     y_tilt = params.PAN_PIVOT_Y + params.TILT_PIVOT_DY
     for tz in (params.TILT_PIVOT_Z + dz_pt, params.TILT_PIVOT_Z - params.TILT_ARC_R + dz_pt):
         items_exp.append((m4_h.translate((x_tilt_screw, y_tilt, tz)), COLORS["silver"], 1.0))
-        items_exp.append((w_h.translate((x_tilt_screw - 1.0, y_tilt, tz)), COLORS["silver"], 1.0))
+        items_exp.append((w_h.translate((x_tilt_screw + 1.0, y_tilt, tz)), COLORS["silver"], 1.0))
 
     lines_exp = [
         ((params.PAN_PIVOT_X, params.PAN_PIVOT_Y, params.PAN_SHELF_TOP_Z), (params.PAN_PIVOT_X, params.PAN_PIVOT_Y, z_pan_screw), line_style),
         ((params.PAN_PIVOT_X, params.PAN_PIVOT_Y + params.PAN_ARC_R, params.PAN_SHELF_TOP_Z), (params.PAN_PIVOT_X, params.PAN_PIVOT_Y + params.PAN_ARC_R, z_pan_screw), line_style),
-        ((params.PAN_PIVOT_X + params.PT_CHEEK_OUTER_DX - 4.0, y_tilt, params.TILT_PIVOT_Z + dz_pt), (x_tilt_screw, y_tilt, params.TILT_PIVOT_Z + dz_pt), line_style),
-        ((params.PAN_PIVOT_X + params.PT_CHEEK_OUTER_DX - 4.0, y_tilt, params.TILT_PIVOT_Z - params.TILT_ARC_R + dz_pt), (x_tilt_screw, y_tilt, params.TILT_PIVOT_Z - params.TILT_ARC_R + dz_pt), line_style),
+        ((x_tilt_screw, y_tilt, params.TILT_PIVOT_Z + dz_pt), (params.PAN_PIVOT_X + params.PT_CHEEK_INNER_DX + 6.0, y_tilt, params.TILT_PIVOT_Z + dz_pt), line_style),
+        ((x_tilt_screw, y_tilt, params.TILT_PIVOT_Z - params.TILT_ARC_R + dz_pt), (params.PAN_PIVOT_X + params.PT_CHEEK_INNER_DX + 6.0, y_tilt, params.TILT_PIVOT_Z - params.TILT_ARC_R + dz_pt), line_style),
     ]
 
     proj_e, xlim_e, ylim_e = _render_scene(
-        ax_exp, items_exp, azim_deg=-52.0, elev_deg=22.0, xlim_pad=(48.0, 48.0), ylim_pad=(24.0, 28.0), extra_lines=lines_exp
+        ax_exp, items_exp, azim_deg=136.0, elev_deg=22.0, xlim_pad=(48.0, 48.0), ylim_pad=(24.0, 28.0), extra_lines=lines_exp
     )
     ax_exp.set_title("Step 1–2: Exploded Pan/Tilt + Cradle Stack (Before Camera)", fontsize=11.0, fontweight="bold", pad=8)
-    _callout(ax_exp, proj_e, (params.PAN_PIVOT_X, params.PAN_PIVOT_Y + 9.0, z_pan_screw), (xlim_e[0] + 4, ylim_e[1] - 12), "1. Bolt pan_tilt onto pan shelf\n2x M4x12 + washers (keep snug to pan +/-15°)")
-    _callout(ax_exp, proj_e, (x_tilt_screw, y_tilt, params.TILT_PIVOT_Z + dz_pt), (xlim_e[1] - 4, ylim_e[1] - 16), "2. Bolt camera_cradle to +X cheek\n2x M4x12 + washers into 5.6 mm inserts", ha="right")
-    _callout(ax_exp, proj_e, (params.PAN_PIVOT_X + params.PT_CHEEK_OUTER_DX + dx_cr, y_tilt + 39.0, params.TILT_PIVOT_Z + dz_pt - 3.5), (xlim_e[1] - 4, ylim_e[0] + 18), "Register lips face INWARD (-X)\nZip-tie neck slot sits at bottom", ha="right")
+    _callout(ax_exp, proj_e, (params.PAN_PIVOT_X, params.PAN_PIVOT_Y + 9.0, z_pan_screw), (xlim_e[1] - 4, ylim_e[1] - 12), "1. Bolt pan_tilt onto pan shelf\n2x M4x12 SHCS + washers (pan +/-15°)", ha="right")
+    _callout(ax_exp, proj_e, (x_tilt_screw, y_tilt, params.TILT_PIVOT_Z + dz_pt), (xlim_e[0] + 4, ylim_e[1] - 14), "2. Bolt camera_cradle to -X cheek face\n2x M4x12 SHCS + washers enter along +X\ninto Kadrick M4x8 inserts")
+    _callout(ax_exp, proj_e, (params.PAN_PIVOT_X + params.CRADLE_INNER_DX + dx_cr, y_tilt + 39.0, params.TILT_PIVOT_Z + dz_pt - 3.5), (xlim_e[0] + 4, ylim_e[0] + 18), "Register lips face INWARD (-X)\nZip-tie neck slot sits at bottom")
 
     # --- Panel 2: Assembled Empty Cradle Viewed from Front-Left (-X, +Y looking inward) ---
     items_asm = [
@@ -451,11 +451,11 @@ def render_03a_phase3_pan_tilt_stage() -> Path:
     _target_ring(
         ax_asm,
         proj_a,
-        (params.PAN_PIVOT_X + params.PT_CHEEK_OUTER_DX, params.PAN_PIVOT_Y + params.TILT_PIVOT_DY + params.CAM_BOLT_DY_FROM_TILT, params.TILT_PIVOT_Z + params.CAM_BOLT_DZ_FROM_TILT),
+        (params.PAN_PIVOT_X + params.CRADLE_INNER_DX, params.PAN_PIVOT_Y + params.TILT_PIVOT_DY + params.CAM_BOLT_DY_FROM_TILT, params.TILT_PIVOT_Z + params.CAM_BOLT_DZ_FROM_TILT),
         radius_mm=5.2,
     )
     ax_asm.set_title("Assembled Empty Cradle: Check Clearances Before Mounting Camera", fontsize=11.0, fontweight="bold", pad=8)
-    _callout(ax_asm, proj_a, (params.PAN_PIVOT_X + params.PT_CHEEK_OUTER_DX, params.PAN_PIVOT_Y + params.TILT_PIVOT_DY + params.CAM_BOLT_DY_FROM_TILT, params.TILT_PIVOT_Z + params.CAM_BOLT_DZ_FROM_TILT), (xlim_a[0] + 4, ylim_a[1] - 12), "Empty camera seat (+X side)\n29.6 mm gap between top & bottom walls\nØ 6.8 mm hole ready for 1/4\"-20 bolt")
+    _callout(ax_asm, proj_a, (params.PAN_PIVOT_X + params.CRADLE_INNER_DX, params.PAN_PIVOT_Y + params.TILT_PIVOT_DY + params.CAM_BOLT_DY_FROM_TILT, params.TILT_PIVOT_Z + params.CAM_BOLT_DZ_FROM_TILT), (xlim_a[0] + 4, ylim_a[1] - 12), "Empty camera seat (+X side)\n29.6 mm gap between top & bottom walls\nØ 6.8 mm hole ready for 1/4\"-20 bolt")
     _callout(ax_asm, proj_a, (params.PAN_PIVOT_X, params.PAN_PIVOT_Y + 24.0, params.PAN_SHELF_TOP_Z + 5.0), (xlim_a[1] - 4, ylim_a[0] + 18), "0 deg index tick on pan flange\nLeave M4 screws lightly snug for aiming", ha="right")
     _callout(ax_asm, proj_a, (params.PAN_PIVOT_X, 62.0, 4.0), (xlim_a[1] - 4, ylim_a[1] - 14), ">= 50 mm open space behind cradle\n(clears pinion_knob & rack_lock)", ha="right")
 
@@ -482,7 +482,7 @@ def render_03b_phase4_camera_cradle_mount() -> Path:
     cam_body = cam_refs["camera_body"]
     lens = cam_refs["fisheye_lens"]
 
-    bolt_x_seated = params.PAN_PIVOT_X + params.PT_CHEEK_OUTER_DX + params.CRADLE_WALL_THICK + 1.5
+    bolt_x_seated = params.PAN_PIVOT_X + params.CRADLE_INNER_DX + params.CRADLE_WALL_THICK + 1.5
     bolt_y = params.PAN_PIVOT_Y + params.TILT_PIVOT_DY + params.CAM_BOLT_DY_FROM_TILT
     bolt_z = params.TILT_PIVOT_Z + params.CAM_BOLT_DZ_FROM_TILT
     bolt_head = cq.Workplane("YZ").circle(4.5).extrude(3.0).translate((bolt_x_seated - 1.5, bolt_y, bolt_z))
@@ -525,7 +525,7 @@ def render_03b_phase4_camera_cradle_mount() -> Path:
     proj_2, xlim_2, ylim_2 = _render_scene(
         ax_front, items_2, azim_deg=180.0, elev_deg=0.0, xlim_pad=(24.0, 26.0), ylim_pad=(22.0, 24.0)
     )
-    cam_cx = params.PAN_PIVOT_X + params.PT_CHEEK_OUTER_DX - params.CAM_BRACKET_T - 0.5 * params.CAM_BODY_W
+    cam_cx = params.PAN_PIVOT_X + params.CRADLE_INNER_DX - params.CAM_BRACKET_T - 0.5 * params.CAM_BODY_W
     # Standing in front facing the lens: -X_wall (camera's top after 90 deg LEFT roll) is screen-RIGHT!
     uc, vc = proj_2((cam_cx, bolt_y + 15.0, bolt_z))
     ax_front.annotate(
@@ -536,7 +536,7 @@ def render_03b_phase4_camera_cradle_mount() -> Path:
         zorder=18,
     )
     ax_front.set_title("2. Front Lens View: Verify 90 deg Left Roll", fontsize=10.5, fontweight="bold", pad=8)
-    _callout(ax_front, proj_2, (params.PAN_PIVOT_X + params.PT_CHEEK_OUTER_DX - 2.0, bolt_y - 4.0, bolt_z + 16.4), (xlim_2[1] - 2, ylim_2[1] - 10), "Upper & lower anti-twist walls\nlock 29x29 cube square (+/-0.3 mm)", ha="right")
+    _callout(ax_front, proj_2, (params.PAN_PIVOT_X + params.CRADLE_INNER_DX - 2.0, bolt_y - 4.0, bolt_z + 16.4), (xlim_2[1] - 2, ylim_2[1] - 10), "Upper & lower anti-twist walls\nlock 29x29 cube square (+/-0.3 mm)", ha="right")
     _callout(ax_front, proj_2, (bolt_x_seated, bolt_y, bolt_z), (xlim_2[0] + 2, ylim_2[0] + 10), "1/4\"-20 bolt through 5.5 mm plate\n(~4.0 mm bite into bracket, safe margin)")
     _callout(ax_front, proj_2, (cam_cx - 14.0, bolt_y + 10.0, bolt_z), (xlim_2[1] - 2, ylim_2[0] + 10), "Camera top points -X (90 deg LEFT\nfrom behind; bracket sits on +X wall)", ha="right")
 
@@ -551,17 +551,14 @@ def render_03b_phase4_camera_cradle_mount() -> Path:
     proj_3, xlim_3, ylim_3 = _render_scene(
         ax_outer, items_3, azim_deg=270.0, elev_deg=0.0, xlim_pad=(24.0, 24.0), ylim_pad=(20.0, 24.0)
     )
-    outer_x = params.PAN_PIVOT_X + params.PT_CHEEK_OUTER_DX + params.CRADLE_WALL_THICK
+    outer_x = params.PAN_PIVOT_X + params.CRADLE_INNER_DX + params.CRADLE_WALL_THICK
     tilt_y_piv = params.PAN_PIVOT_Y + params.TILT_PIVOT_DY
-    _target_ring(ax_outer, proj_3, (outer_x, tilt_y_piv, params.TILT_PIVOT_Z), radius_mm=4.2, color="#0284c7")
-    _target_ring(ax_outer, proj_3, (outer_x, tilt_y_piv, params.TILT_PIVOT_Z - params.TILT_ARC_R), radius_mm=4.2, color="#0284c7")
     _target_ring(ax_outer, proj_3, (outer_x, bolt_y, bolt_z), radius_mm=5.4, color="#f59e0b")
     _target_ring(ax_outer, proj_3, (outer_x, tilt_y_piv + 16.0, params.TILT_PIVOT_Z - 17.5), radius_mm=4.2, color="#10b981")
 
-    ax_outer.set_title("3. Direct Outer +X Cheek (Screw & Tie Map)", fontsize=10.5, fontweight="bold", pad=8)
-    _callout(ax_outer, proj_3, (outer_x, tilt_y_piv, params.TILT_PIVOT_Z), (xlim_3[0] + 2, ylim_3[1] - 10), "Tilt Pivot\n(M4x12 + washer)")
-    _callout(ax_outer, proj_3, (outer_x, tilt_y_piv, params.TILT_PIVOT_Z - params.TILT_ARC_R), (xlim_3[0] + 2, ylim_3[0] + 24), "Tilt Arc Lock\n(+/-15 deg M4x12)")
-    _callout(ax_outer, proj_3, (outer_x, bolt_y, bolt_z), (xlim_3[1] - 2, ylim_3[1] - 12), "1/4\"-20 x 3/8\" Bolt\n(Ø 6.8 mm hole)", ha="right")
+    ax_outer.set_title("3. Direct Outer +X View (Bolt & Tie Access)", fontsize=10.5, fontweight="bold", pad=8)
+    _callout(ax_outer, proj_3, (params.PAN_PIVOT_X + params.PT_CHEEK_OUTER_DX, tilt_y_piv, params.TILT_PIVOT_Z - 4.0), (xlim_3[0] + 2, ylim_3[1] - 10), "pan_tilt 10 mm outer cheek\n(holds 2x Kadrick M4x8;\ntilt screws enter from -X)")
+    _callout(ax_outer, proj_3, (outer_x, bolt_y, bolt_z), (xlim_3[1] - 2, ylim_3[1] - 12), "1/4\"-20 x 3/8\" Bolt\n(Ø 6.8 mm open hole)", ha="right")
     _callout(ax_outer, proj_3, (outer_x, tilt_y_piv + 16.0, params.TILT_PIVOT_Z - 17.5), (xlim_3[1] - 2, ylim_3[0] + 10), "USB Zip-Tie Slot\n(5.5 x 2.6 mm)", ha="right")
 
     fig.suptitle("Phase 4A — Direct 1/4\"-20 Camera Mounting & 90° Left Portrait Roll", fontsize=13.5, fontweight="bold")
@@ -586,7 +583,7 @@ def render_03c_phase4_lenses_and_cabling() -> Path:
 
     head_keys = ["carriage", "pinion_knob", "rack_lock", "lock_thumb_cap", "pan_tilt", "camera_cradle"]
     base_head = [(parts[k], _wall_color(k), 1.0) for k in head_keys]
-    cam_cx = params.PAN_PIVOT_X + params.PT_CHEEK_OUTER_DX - params.CAM_BRACKET_T - 0.5 * params.CAM_BODY_W
+    cam_cx = params.PAN_PIVOT_X + params.CRADLE_INNER_DX - params.CAM_BRACKET_T - 0.5 * params.CAM_BODY_W
     y_cam_cy = params.PAN_PIVOT_Y + params.TILT_PIVOT_DY + params.CAM_BOLT_DY_FROM_TILT
     y_cam_front = y_cam_cy + 0.5 * params.CAM_BODY_L
     z_cam_cz = params.TILT_PIVOT_Z + params.CAM_BOLT_DZ_FROM_TILT
@@ -610,7 +607,7 @@ def render_03c_phase4_lenses_and_cabling() -> Path:
     )
     ax_fish.set_title("Side Mount: 2.5 mm Fisheye (~165° FOV) Clear of 6 mm Setback", fontsize=10.2, fontweight="bold", pad=10)
     _callout(ax_fish, proj_f, (cam_cx + 35.0, y_fish_face + 4.5, z_cam_cz), (xlim_f[1] - 2, ylim_f[1] - 14), "85° half-angle FOV rays\nZero cradle inside cone", ha="right")
-    _callout(ax_fish, proj_f, (params.PAN_PIVOT_X + params.PT_CHEEK_OUTER_DX, y_cam_front - 6.0, z_cam_cz), (xlim_f[1] - 2, ylim_f[0] + 20), "6 mm cradle setback\nstays well behind lens", ha="right")
+    _callout(ax_fish, proj_f, (params.PAN_PIVOT_X + params.CRADLE_INNER_DX, y_cam_front - 6.0, z_cam_cz), (xlim_f[1] - 2, ylim_f[0] + 20), "6 mm cradle setback\nstays well behind lens", ha="right")
 
     # --- Bottom-Left: Top-Down Rear 3.1–8.6 mm Telephoto Zoom Ring Check ---
     items_tele = base_head + [
@@ -997,7 +994,7 @@ def render_05b_phase1_carriage_inserts() -> Path:
 
 
 def render_05c_phase1_pan_tilt_inserts() -> Path:
-    """Phase 1C: pan_tilt 2x M4 short inserts (3D context + direct +X outer cheek face view)."""
+    """Phase 1C: pan_tilt 2x Kadrick M4x8 inserts (3D context + direct -X cheek face view)."""
     fig, (ax_3d, ax_face) = plt.subplots(1, 2, figsize=(15.0, 6.2), dpi=180)
     fig.patch.set_facecolor("#f8fafc")
 
@@ -1005,43 +1002,42 @@ def render_05c_phase1_pan_tilt_inserts() -> Path:
     pt_world = parts["pan_tilt"].translate((-params.PAN_PIVOT_X, -params.PAN_PIVOT_Y, -params.PAN_SHELF_TOP_Z))
     arrow_style = {"color": "#b45309", "linestyle": "-", "linewidth": 1.6, "alpha": 0.9}
 
-    cheek_x = params.PT_CHEEK_OUTER_DX
+    cheek_x = params.PT_CHEEK_INNER_DX  # +16.5 mm (-X inner face of 10 mm cheek)
     pt_z_local = params.TILT_PIVOT_Z - params.PAN_SHELF_TOP_Z
     tilt_zs = (pt_z_local, pt_z_local - params.TILT_ARC_R)
 
-    # Panel 1: 3D Context
+    # Panel 1: 3D Context (front-left looking into -X cheek face)
     items_3d = [(pt_world, COLORS["green"], 1.0)]
     lines_3d = []
     for tz in tilt_zs:
-        ins = _brass_insert(params.M4_INSERT_D, params.PT_CHEEK_INSERT_DEPTH, "-X").translate((cheek_x + 11.0, params.TILT_PIVOT_DY, tz))
+        ins = _brass_insert(params.M4_INSERT_D, params.PT_CHEEK_INSERT_DEPTH, "+X").translate((cheek_x - 15.0, params.TILT_PIVOT_DY, tz))
         items_3d.append((ins, COLORS["brass"], 1.0))
-        lines_3d.append(((cheek_x + 12.0, params.TILT_PIVOT_DY, tz), (cheek_x, params.TILT_PIVOT_DY, tz), arrow_style))
+        lines_3d.append(((cheek_x - 16.0, params.TILT_PIVOT_DY, tz), (cheek_x, params.TILT_PIVOT_DY, tz), arrow_style))
 
     proj_3d, xlim_3d, ylim_3d = _render_scene(
-        ax_3d, items_3d, azim_deg=128.0, elev_deg=22.0, xlim_pad=(24.0, 24.0), ylim_pad=(16.0, 18.0), extra_lines=lines_3d
+        ax_3d, items_3d, azim_deg=135.0, elev_deg=22.0, xlim_pad=(28.0, 26.0), ylim_pad=(16.0, 18.0), extra_lines=lines_3d
     )
-    ax_3d.set_title("3D Insertion Direction (+X Outer Cheek)", fontsize=11.0, fontweight="bold", pad=8)
-    _callout(ax_3d, proj_3d, (cheek_x + 11.0, params.TILT_PIVOT_DY, pt_z_local), (xlim_3d[0] + 4, ylim_3d[1] - 10), "2x M4 SHORT (5.6 mm pocket!)\nPress straight along -X")
+    ax_3d.set_title("3D Insertion Direction (-X Inner Face of 10 mm Cheek)", fontsize=11.0, fontweight="bold", pad=8)
+    _callout(ax_3d, proj_3d, (cheek_x - 15.0, params.TILT_PIVOT_DY, pt_z_local), (xlim_3d[1] - 4, ylim_3d[1] - 10), f"2x Kadrick M4x8 mm inserts\n(Ø {params.M4_INSERT_D:.1f} x {params.PT_CHEEK_INSERT_DEPTH:.1f} mm pocket)\nPress straight along +X", ha="right")
     _callout(ax_3d, proj_3d, (0.0, 10.0, 3.0), (xlim_3d[1] - 4, ylim_3d[0] + 8), "Base pan slots stay CLEAR\n(no inserts in horizontal base)", ha="right")
 
-    # Panel 2: Direct +X Outer Cheek Face View (azim=270, elev=0)
+    # Panel 2: Direct -X Cheek Face View (azim=90, elev=0)
     items_f = [(pt_world, COLORS["green"], 1.0)]
     for tz in tilt_zs:
-        x_plug = cheek_x - (params.PT_CHEEK_INSERT_DEPTH - 0.4)
-        ins_f = _brass_insert(params.M4_INSERT_D, params.PT_CHEEK_INSERT_DEPTH, "-X").translate((x_plug, params.TILT_PIVOT_DY, tz))
+        ins_f = _brass_insert(params.M4_INSERT_D, params.PT_CHEEK_INSERT_DEPTH, "+X").translate((cheek_x - 0.4, params.TILT_PIVOT_DY, tz))
         items_f.append((ins_f, COLORS["brass"], 1.0))
 
     proj_f, xlim_f, ylim_f = _render_scene(
-        ax_face, items_f, azim_deg=270.0, elev_deg=0.0, xlim_pad=(26.0, 26.0), ylim_pad=(16.0, 18.0)
+        ax_face, items_f, azim_deg=90.0, elev_deg=0.0, xlim_pad=(26.0, 26.0), ylim_pad=(16.0, 18.0)
     )
     for tz in tilt_zs:
         _target_ring(ax_face, proj_f, (cheek_x, params.TILT_PIVOT_DY, tz), radius_mm=4.6)
 
-    ax_face.set_title("Direct +X Cheek Face (Facing Viewer): 2x M4 Short Inserts", fontsize=11.0, fontweight="bold", pad=8)
-    _callout(ax_face, proj_f, (cheek_x, params.TILT_PIVOT_DY, tilt_zs[0]), (xlim_f[0] + 4, ylim_f[1] - 10), f"Upper Tilt Pivot M4\n(Z = +{tilt_zs[0]:.1f} mm above base)\nSTOP flush — {params.PT_CHEEK_INSERT_DEPTH:.1f} mm depth!")
-    _callout(ax_face, proj_f, (cheek_x, params.TILT_PIVOT_DY, tilt_zs[1]), (xlim_f[1] - 4, ylim_f[0] + 12), f"Lower Tilt Arc Lock M4\n(Z = +{tilt_zs[1]:.1f} mm; {params.TILT_ARC_R:.1f} mm below pivot)", ha="right")
+    ax_face.set_title("Direct -X Cheek Face (Facing Viewer): 2x Kadrick M4x8 Inserts", fontsize=11.0, fontweight="bold", pad=8)
+    _callout(ax_face, proj_f, (cheek_x, params.TILT_PIVOT_DY, tilt_zs[0]), (xlim_f[1] - 4, ylim_f[1] - 10), f"Upper Tilt Pivot M4x8\n(Z = +{tilt_zs[0]:.1f} mm above base)\n{params.PT_CHEEK_INSERT_DEPTH:.1f} mm deep in 10 mm cheek", ha="right")
+    _callout(ax_face, proj_f, (cheek_x, params.TILT_PIVOT_DY, tilt_zs[1]), (xlim_f[0] + 4, ylim_f[0] + 12), f"Lower Tilt Arc Lock M4x8\n(Z = +{tilt_zs[1]:.1f} mm; {params.TILT_ARC_R:.1f} mm below pivot)")
 
-    fig.suptitle("Phase 1C — Pan/Tilt Knuckle Inserts: 2x M4 Short per Part (4x M4 Short Total)", fontsize=13.0, fontweight="bold")
+    fig.suptitle("Phase 1C — Pan/Tilt Knuckle Inserts: 2x Kadrick M4x8 per Part (4x M4x8 Total)", fontsize=13.0, fontweight="bold")
     fig.tight_layout(rect=[0.0, 0.0, 1.0, 0.91])
     out = DOCS_IMG_DIR / "05c_phase1_pan_tilt_inserts.png"
     fig.savefig(out, dpi=180)

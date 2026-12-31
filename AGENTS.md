@@ -86,7 +86,7 @@ Run both checks after any edit to `params.py`, `parts/*.py`, `assembly.py`, `exp
 # 1. Automated B-rep, H2D bed-fit, multi-pose collision, USB-clearance, FOV & plate-packing tests
 .venv/bin/python -m unittest discover -s tests -v
 
-# 2. Validate and regenerate all 48 single-part deliverables + 6 packed & 8 color-grouped H2D .3mf files
+# 2. Validate and regenerate all 48 single-part deliverables + 7 packed & 8 color-grouped H2D .3mf files
 .venv/bin/python export.py
 ```
 

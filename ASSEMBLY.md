@@ -39,7 +39,7 @@ flowchart LR
     G --> H
 ```
 
-1. **Test-fit first (~20 min print):** Print [`out/plates/h2d_test_coupon_plate.3mf`](out/plates/h2d_test_coupon_plate.3mf) (`test_fit_coupon`, `gib`, `rack_lock`) before full rails/clamps. Confirm M3 (`Ø 4.0 mm` pocket) and M4 (`Ø 5.6 mm` pocket) heat-set inserts melt in cleanly and that the dovetail/pawl slide smoothly without binding. If adjustments are needed, update `CLEAR_SLIDE`, `M3_INSERT_D`, or `M4_INSERT_D` in [`params.py`](params.py) and re-run `.venv/bin/python export.py`.
+1. **Test-fit first (~20 min print):** Print [`out/plates/h2d_test_coupon_plate.3mf`](out/plates/h2d_test_coupon_plate.3mf) (`test_fit_coupon`, `gib`, `rack_lock`) before full rails/clamps. Confirm Kadrick **`M3 × 5 mm`** (`Ø 4.5 mm` OD in `Ø 4.0 × 5.5 mm` pocket) and **`M4 × 8 mm`** (`Ø 5.5 mm` OD in `Ø 5.1 × 8.5 mm` pocket) heat-set inserts melt in cleanly and that the dovetail/pawl slide smoothly without binding. If adjustments are needed, update `CLEAR_SLIDE`, `M3_INSERT_D`, or `M4_INSERT_D` in [`params.py`](params.py) and re-run `.venv/bin/python export.py`.
 2. **Verify `# UNVERIFIED` camera bracket depth with calipers:** `camera_cradle` has a `5.5 mm` mounting wall (`CAM_CRADLE_MOUNT_WALL`). Measure Uneekor's factory `1/4"-20` brass bracket depth before tightening the `1/4"-20 × 3/8"` (`9.5 mm`) bolt so ~`4 mm` of thread engages cleanly without bottoming against the aluminum camera housing.
 3. **Check bay temperature (PLA vs PETG):** PLA softens near `55–60 °C`. For warm/unconditioned garages or direct projector exhaust, print the load-bearing parts (`table_clamp`, `rack_lock`, `riser`, `carriage`) in **PETG**.
 
@@ -78,8 +78,8 @@ All `32` rigid PLA/PETG parts + `2` TPU clamp pads are packed in [`out/plates_by
 
 | Fastener / Component | Side Qty | Rear Qty | Total | Exact Usage & Clearance Notes |
 | --- | :-: | :-: | :-: | --- |
-| **M3 brass heat-set inserts** (`Ø 4.0 × 5.5 mm`) | 8 | 8 | **16** | Per slider (`×2`): `4` in rail ends, `3` in `carriage` gib jaw, `1` in `carriage` pinion boss |
-| **M4 brass heat-set inserts** (`Ø 5.6 × 7.0 mm`*) | 5 | 15 | **20** | Both heads (`5×2`): `1` pawl bridge, `2` pan shelf, `2` `pan_tilt` cheek (*use `5 mm` short); Rear only (`+10`): `6` in `table_clamp` spines + `4` in `riser` rail heads |
+| **M3 brass heat-set inserts** (`Kadrick M3 × 5 mm`, `Ø 4.5 mm` OD; `Ø 4.0 × 5.5 mm` pocket) | 8 | 8 | **16** | Per slider (`×2`): `4` in rail ends, `3` in `carriage` gib jaw, `1` in `carriage` pinion boss |
+| **M4 brass heat-set inserts** (`Kadrick M4 × 8 mm`, `Ø 5.5 mm` OD; `Ø 5.1 × 8.5 mm` pocket) | 5 | 15 | **20** | Both heads (`5×2`): `1` pawl bridge, `2` pan shelf, `2` `pan_tilt` cheek (`-X` face); Rear only (`+10`): `6` in `table_clamp` spines + `4` in `riser` rail heads |
 | **`M3 × 10 mm` SHCS** *(socket-head cap screws)* | 8 | 8 | **16** | Per slider (`×2`): `4` end stops, `3` gib preload, `1` pinion retainer |
 | **`M4 × 10 mm` low-head SHCS** *(DIN 7984, head `≤ 2.8 mm`)* | — | 4 | **4** | Rear only: bolts `rail_table` onto stepped `riser` heads (`standard 4.0 mm` M4 SHCS fits too, but sticks `0.3 mm` into gear sweep near outer `±28 mm` ends) |
 | **`M4 × 12 mm` SHCS** *(socket-head cap screws)* | 4 | 4 | **8** | Per head (`×2`): pan pivot (`1`), pan arc lock (`1`), tilt pivot (`1`), tilt arc lock (`1`) |
@@ -115,7 +115,7 @@ flowchart TB
     subgraph S["Shared Parts (x2 for Both Mounts)"]
         R["rail_wall / rail_table<br/>4x M3 inserts (2 per end)"]
         C["carriage<br/>4x M3 (3 bottom gib + 1 front boss)<br/>3x M4 (1 top pawl + 2 pan shelf)"]
-        PT["pan_tilt<br/>2x M4 into vertical cheek (5.6 mm deep)"]
+        PT["pan_tilt<br/>2x M4x8 into -X cheek (8.5 mm deep)"]
     end
     subgraph T["Rear Table Parts Only"]
         TC["2x table_clamp<br/>3x M4 per front 45 deg spine = 6x M4"]
@@ -135,7 +135,7 @@ flowchart TB
 
    ![Phase 1B Carriage Inserts](docs/images/05b_phase1_carriage_inserts.png)
 
-3. **Pan/Tilt Knuckles (`2× M4` short per knuckle — `4× M4` total):** Press `2× M4` (`5 mm` standard short inserts) carefully into the **outer `+X` vertical cheek** (`6.2 mm` wall thickness, `5.6 mm` pocket depth, `Z = +31.5 mm` pivot and `+15.5 mm` lock arc above base). Stop right as the brass collar sits flush so you do not push through the inner face; leave the horizontal base slots completely open.
+3. **Pan/Tilt Knuckles (`2× M4 × 8 mm` per knuckle — `4× M4` total):** Press `2×` Kadrick **`M4 × 8 mm`** inserts flush into the **`-X` inner face** of the `10.0 mm` vertical cheek (`Ø 5.1 × 8.5 mm` pockets at `Z = +31.5 mm` pivot and `+15.5 mm` lock arc above base, leaving a `1.5 mm` solid outer wall). Leave the horizontal base slots completely open.
 
    ![Phase 1C Pan/Tilt Knuckle Inserts](docs/images/05c_phase1_pan_tilt_inserts.png)
 
@@ -159,7 +159,7 @@ Build both slider sub-assemblies identically (`rail_wall` for Side Wall, `rail_t
 
 ![Exploded Shared Slider Carriage Assembly](docs/images/02_carriage_exploded.png)
 
-1. **Attach one `end_stop`:** Fasten one `end_stop` onto **one end only** of `rail_wall` / `rail_table` using `2× M3 × 10 mm` screws (tighten snug — do not strip inserts).
+1. **Attach one `end_stop`:** Fasten one `end_stop` onto **one end only** of `rail_wall` / `rail_table` using `2× M3 × 10 mm` SHCS *(tip: on already-printed rails with `5.5 mm` blind end pockets, place `1–2× M3` flat washers under the head — or use `M3 × 8 mm` SHCS — so the tip does not bottom out on the pocket floor; tighten snug)*.
 2. **Thread the gib preload screws partially:** Screw `3× M3 × 10 mm` screws into the `3` bottom `carriage` jaw inserts until tips protrude ~`1 mm` inside the gib channel. Back them flush for easy sliding.
 3. **Load `gib` & slide `carriage` onto the rail:**
    - Orient `gib` so its **tapered 45° bevel matches the rail's lower dovetail flank** and its **`3×` screw dimples face DOWN** toward the `3` M3 preload screws.
@@ -187,9 +187,9 @@ Assemble the mechanical pan/tilt stage and empty cradle **before** bolting on th
    - Note the engraved **`0°` center index tick** at the front edge of the pan base.
    - Install `2× M4 × 12 mm` screws with `M4` flat washers. Snug gently so `pan_tilt` can still sweep smoothly across `±15°` during final camera aiming.
 2. **Bolt empty `camera_cradle` onto `pan_tilt`:**
-   - Place `camera_cradle`'s flat outer plate against the **outer `+X` vertical cheek** of `pan_tilt` so the cradle's raised **anti-twist register lips (`29.6 mm` gap)** open **inward (`-X`)** over empty space and the small rectangular USB zip-tie slot sits at the bottom neck.
-   - Align the top round tilt pivot hole (`Z = +31.5 mm` above base) and bottom curved `±15°` tilt slot (`Z = +15.5 mm`) with the `2× M4` (`5.6 mm` short) cheek inserts.
-   - Install `2× M4 × 12 mm` screws with `M4` flat washers lightly snug so the cradle tilts smoothly `±15°`.
+   - Place `camera_cradle`'s flat outer `+X` plate flush against the **`-X` inner cheek face** of `pan_tilt` (so `pan_tilt`'s `10.0 mm` cheek sits on the outside `+X` of the tilt ear, `camera_cradle`'s raised **anti-twist register lips (`29.6 mm` gap)** open **inward (`-X`)**, and the small rectangular USB zip-tie slot sits at the bottom neck).
+   - Align the top round tilt pivot hole (`Z = +31.5 mm` above base) and bottom curved `±15°` tilt slot (`Z = +15.5 mm`) with the `2×` Kadrick `M4 × 8 mm` cheek inserts.
+   - Pass `2× M4 × 12 mm` SHCS with `M4` flat washers from the open **`-X` side** through `camera_cradle` into `pan_tilt`'s cheek (`+X`) and snug lightly so the cradle tilts smoothly `±15°`.
 3. **Quick clearance check before Phase 4:** Confirm the forward `Ø 6.8 mm` `1/4"-20` hole sits in clear air with `≥ 50 mm` of unobstructed space behind the cradle seat (`52 mm` back to `pinion_knob`).
 
 ---
