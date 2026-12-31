@@ -68,7 +68,7 @@ tests/
   test_wall_mount.py   # Phase 1 B-rep, H2D fit, collision, USB & 165° FOV cone tests
   test_table_mount.py  # Phase 2 B-rep, H2D fit, 2" & 1/2" tabletop collisions (-220..+170 mm), telephoto ring & USB tests
   test_plate_packing.py # Validates H2D multi-object & color-grouped multi-plate .3mf files (counts, Z=0, 300x320 bed fit, gaps)
-out/                   # Generated `.step`, `.stl`, `.3mf`, `plates/*.3mf` & `plates_by_color/*.3mf` files (git-ignored)
+out/                   # Generated `.step`, `.stl`, `.3mf`, `plates/*.3mf` & `plates_by_color/*.3mf` files (exported by `export.py`)
 ```
 
 ## 4. Coding & CAD conventions

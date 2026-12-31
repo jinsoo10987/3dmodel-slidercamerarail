@@ -17,7 +17,6 @@ eggs/
 lib/
 lib64/
 sdist/
-out/
 var/
 wheels/
 share/python-wheels/
@@ -221,3 +220,6 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# macOS Finder metadata
+.DS_Store

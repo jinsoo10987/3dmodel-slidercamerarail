@@ -165,5 +165,5 @@ pack_plates.py       # 2D MaxRects packer & multi-object 3MF generator (`out/pla
 render_docs.py       # Generates labeled CAD technical diagrams for `ASSEMBLY.md` (`docs/images/`)
 docs/images/         # Pre-rendered CAD assembly graphics embedded in `ASSEMBLY.md`
 tests/               # Automated B-rep, bed-fit, collision, USB, FOV & 3MF plate packing tests
-out/                 # Generated STEP / STL / 3MF binaries, `out/plates/` & `out/plates_by_color/` (git-ignored)
+out/                 # Generated STEP / STL / 3MF binaries, `out/plates/` & `out/plates_by_color/` (exported by `export.py`)
 ```
