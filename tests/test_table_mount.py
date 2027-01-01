@@ -161,6 +161,47 @@ class TestTableSliderMount(unittest.TestCase):
             cap_front_y = params.CLAMP_SPINE_OUT_Y + params.RISER_BAR_T + washer_t + params.LOCK_THUMB_CAP_H
             self.assertLessEqual(cap_front_y, params.RISER_RAIL_BACK_Y - 1.5)
 
+    def test_swivel_pad_regular_m8_nut_clearance_retention_and_stackup(self) -> None:
+        """Verify regular M8 hex nut (DIN 934 / ISO 4032) spins freely inside clamp_swivel_pad and is retained."""
+        pad = PART_BUILDERS["clamp_swivel_pad"]()
+        z_floor = params.CLAMP_SWIVEL_FLOOR_H
+        bolt = cq.Workplane("XY").workplane(offset=z_floor + 0.05).circle(4.0).extrude(params.CLAMP_SWIVEL_PAD_H + 5.0)
+        keeper_pin = (
+            cq.Workplane("YZ")
+            .workplane(offset=-12.0)
+            .center(params.CLAMP_SWIVEL_KEEPER_Y, params.CLAMP_SWIVEL_KEEPER_Z)
+            .circle(1.5)
+            .extrude(24.0)
+        )
+
+        # Worst-case ISO 4032 regular M8 hex nut height = 6.8 mm (also covers 6.5 mm DIN 934)
+        for ang in (0.0, 10.0, 20.0, 30.0):
+            with self.subTest(nut_angle_deg=ang):
+                nut = (
+                    cq.Workplane("XY")
+                    .workplane(offset=z_floor + 0.05)
+                    .polygon(6, params.M8_NUT_AC)
+                    .extrude(6.8)
+                    .rotate((0.0, 0.0, 0.0), (0.0, 0.0, 1.0), ang)
+                )
+                self.assertEqual(_intersection_volume(pad, nut), 0.0)
+                self.assertEqual(_intersection_volume(pad, bolt), 0.0)
+                self.assertEqual(_intersection_volume(keeper_pin, nut), 0.0)
+                # Positive axial (45-deg roof) and lateral (keeper pin) retention
+                self.assertGreater(_intersection_volume(pad, nut.translate((0.0, 0.0, 2.0))), 5.0)
+                self.assertGreater(_intersection_volume(keeper_pin, nut.translate((0.0, 3.0, 0.0))), 5.0)
+
+        # Full M8 x 90 mm clamp screw stackup with regular 6.5 mm M8 bottom lock nut
+        exposed_shank = 90.0 - (params.CLAMP_KNOB_H - (params.M8_HEAD_H + 0.5))  # 80.0 mm
+        min_table_with_lock_nut = (
+            (params.CLAMP_JAW_OPENING + params.CLAMP_BOT_JAW_T + params.M8_NUT_H)
+            - exposed_shank
+            - params.CLAMP_SWIVEL_FLOOR_H
+        )
+        max_table = params.CLAMP_JAW_OPENING - params.CLAMP_SWIVEL_PAD_H
+        self.assertLessEqual(min_table_with_lock_nut, 0.5 * params.IN)  # <= 12.7 mm (1/2" table)
+        self.assertGreaterEqual(max_table, 2.0 * params.IN)             # >= 50.8 mm (2" table)
+
 
 if __name__ == "__main__":
     unittest.main()

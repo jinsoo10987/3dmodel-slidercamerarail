@@ -243,7 +243,7 @@ CRADLE_FRONT_SETBACK = 6.0   # anti-twist walls stop 6 mm behind front camera fa
 TABLE_RAIL_SCREW_Z2 = -7.0   # secondary anti-twist M4 rail hole (14 mm below +7.0 primary hole)
 
 # Wide-range screw C-clamp (tabletop surface at Z = 0, edge at Y = 0, table extends -Y)
-CLAMP_JAW_OPENING = 68.0     # raw throat opening -> 10..64 mm range with 2 mm grip pads
+CLAMP_JAW_OPENING = 68.0     # raw throat opening -> 10..55 mm range with 13 mm captive-M8-nut swivel foot
 CLAMP_THROAT_BITE = 52.0     # inward bite onto tabletop (-Y)
 CLAMP_WIDTH = 34.0           # X_local width ([-17, +17])
 CLAMP_SPINE_T = 18.0         # Y in [+5.5, +23.5] outside front table edge
@@ -260,7 +260,16 @@ CLAMP_SCREW_Y = -28.0        # M8 screw centerline (centered in jaw bite)
 CLAMP_KNOB_D = 44.0
 CLAMP_KNOB_H = 16.0
 CLAMP_SWIVEL_PAD_D = 32.0
-CLAMP_SWIVEL_PAD_H = 9.5
+CLAMP_SWIVEL_PAD_H = 13.0
+CLAMP_SWIVEL_BOSS_D = 25.0
+CLAMP_SWIVEL_BASE_H = 3.6
+CLAMP_SWIVEL_FLOOR_H = 2.2
+CLAMP_SWIVEL_NUT_POCKET_D = 15.8  # 0.4 mm radial clearance around 15.01 mm AC regular M8 nut
+CLAMP_SWIVEL_NUT_POCKET_H = 7.0   # clears both 6.5 mm DIN 934 and 6.8 mm ISO 4032 regular M8 nuts
+CLAMP_SWIVEL_NECK_D = 9.0         # free-running clearance around M8 bolt shank
+CLAMP_SWIVEL_KEEPER_D = M3_CLEAR_D
+CLAMP_SWIVEL_KEEPER_Y = 9.8       # sits outside R=7.51 mm spinning nut corners across +Y slot mouth
+CLAMP_SWIVEL_KEEPER_Z = 5.7       # mid-height of Z=2.2..9.2 mm nut chamber
 
 # Reversible edge-printed adjustable slotted riser (attaches to 3230 mm^2 front spine face)
 RISER_BAR_LEN = 270.0        # < 300 mm H2D dual-nozzle bed; reversible up/down (-245..+185 mm)

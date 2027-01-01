@@ -1,4 +1,4 @@
-"""Wide-range (10-64 mm) screw C-clamp, knob, swivel pressure foot, and TPU grip pads.
+"""Wide-range (10-55 mm) screw C-clamp, knob, captive regular-M8-nut swivel foot, and TPU grip pads.
 
 `make_table_clamp()` print orientation (sitting flat on XY plane, Z = 0):
 - Lies flat on its side (`Z_print = 0 .. 34.0 mm`) so continuous PLA/PETG perimeters
@@ -226,54 +226,94 @@ def make_clamp_knob(**overrides) -> cq.Workplane:
 
 
 def make_clamp_swivel_pad(**overrides) -> cq.Workplane:
-    """Build a Ø 32 mm swivelling pressure foot for the M8 bolt tip (pad face flat on Z = 0)."""
+    """Build a Ø 32 mm 360-deg swivelling pressure foot capturing a regular M8 hex nut (flat on Z = 0).
+
+    Uses a +Y side-entry circular T-slot with a 45-deg support-free retention roof and a
+    45-deg teardrop cross-hole for a 2.5 mm zip tie (or 1.75 mm filament / M3 pin) keeper.
+    """
     cfg = {
         "pad_d": params.CLAMP_SWIVEL_PAD_D,
         "height": params.CLAMP_SWIVEL_PAD_H,
-        "boss_d": 17.5,
-        "bolt_tip_d": 8.5,
-        "neck_d": 7.6,
-        "socket_depth": 5.5,
+        "boss_d": params.CLAMP_SWIVEL_BOSS_D,
+        "base_h": params.CLAMP_SWIVEL_BASE_H,
+        "floor_h": params.CLAMP_SWIVEL_FLOOR_H,
+        "nut_pocket_d": params.CLAMP_SWIVEL_NUT_POCKET_D,
+        "nut_pocket_h": params.CLAMP_SWIVEL_NUT_POCKET_H,
+        "neck_d": params.CLAMP_SWIVEL_NECK_D,
+        "keeper_d": params.CLAMP_SWIVEL_KEEPER_D,
+        "keeper_y": params.CLAMP_SWIVEL_KEEPER_Y,
+        "keeper_z": params.CLAMP_SWIVEL_KEEPER_Z,
     }
     cfg.update(overrides)
 
     r_pad = 0.5 * cfg["pad_d"]
     r_boss = 0.5 * cfg["boss_d"]
-    base_h = 3.6
+    base_h = cfg["base_h"]
     h = cfg["height"]
 
-    # Flat contact face on Z = 0 (with shallow 0.4 mm alignment ring groove to center stick-on rubber pad)
+    r_nut = 0.5 * cfg["nut_pocket_d"]
+    r_neck = 0.5 * cfg["neck_d"]
+    z_floor = cfg["floor_h"]
+    z_nut_top = z_floor + cfg["nut_pocket_h"]
+    z_bevel_top = z_nut_top + (r_nut - r_neck)
+
+    # 1. Revolved outer body sitting flat on Z = 0
     revolve_pts = [
         (0.0, 0.0),
         (r_pad, 0.0),
         (r_pad, base_h),
-        (r_boss + 2.0, base_h),
         (r_boss, h),
         (0.0, h),
     ]
     pad = cq.Workplane("XZ").polyline(revolve_pts).close().revolve(360.0, (0, 0, 0), (0, 1, 0))
 
-    # Cut stepped snap-on M8 tip pocket from top (Z = h down to h - socket_depth)
-    pocket = (
-        cq.Workplane("XY")
-        .workplane(offset=h - cfg["socket_depth"])
-        .circle(0.5 * cfg["bolt_tip_d"])
-        .extrude(cfg["socket_depth"] + 0.5)
+    # 2. Cut axisymmetric center regular-M8-nut chamber + 45-deg conical retention roof + shaft neck
+    center_cut_pts = [
+        (0.0, z_floor),
+        (r_nut, z_floor),
+        (r_nut, z_nut_top),
+        (r_neck, z_bevel_top),
+        (r_neck, h + 0.5),
+        (0.0, h + 0.5),
+    ]
+    center_cut = (
+        cq.Workplane("XZ").polyline(center_cut_pts).close().revolve(360.0, (0, 0, 0), (0, 1, 0))
     )
-    pad = pad.cut(pocket)
 
-    # 4 relief slots in the upper collar so tabs flex cleanly onto an M8 bolt tip / washer
-    for ang_deg in (0.0, 90.0):
-        slot = (
-            cq.Workplane("XY")
-            .workplane(offset=h - 4.2)
-            .rect(cfg["boss_d"] + 1.0, 1.6)
-            .extrude(4.5)
-            .rotate((0.0, 0.0, 0.0), (0.0, 0.0, 1.0), ang_deg)
-        )
-        pad = pad.cut(slot)
+    # 3. Cut matching +Y side-entry T-channel with 45-deg bevel roof
+    slot_plane = cq.Plane(origin=(0.0, 0.0, 0.0), xDir=(1.0, 0.0, 0.0), normal=(0.0, 1.0, 0.0))
+    slot_xz_pts = [
+        (-r_nut, z_floor),
+        (r_nut, z_floor),
+        (r_nut, z_nut_top),
+        (r_neck, z_bevel_top),
+        (r_neck, h + 0.5),
+        (-r_neck, h + 0.5),
+        (-r_neck, z_bevel_top),
+        (-r_nut, z_nut_top),
+    ]
+    slot_cut = cq.Workplane(slot_plane).polyline(slot_xz_pts).close().extrude(r_pad + 2.0)
+    pad = pad.cut(center_cut).cut(slot_cut)
 
-    # Shallow 0.4 mm centering groove on Z = 0 face for a Ø 28 mm grip pad
+    # 4. Cut 45-deg teardrop cross-hole along X across +Y slot mouth for zip-tie / filament / M3 keeper
+    rk = 0.5 * cfg["keeper_d"]
+    yk = cfg["keeper_y"]
+    zk = cfg["keeper_z"]
+    td_yz: list[tuple[float, float]] = []
+    for i in range(25):
+        ang = math.radians(135.0) + math.radians(270.0) * (i / 24)
+        td_yz.append((yk + rk * math.cos(ang), zk + rk * math.sin(ang)))
+    td_yz.append((yk, zk + rk * math.sqrt(2.0)))
+    keeper_cut = (
+        cq.Workplane("YZ")
+        .workplane(offset=-r_pad)
+        .polyline(td_yz)
+        .close()
+        .extrude(2.0 * r_pad)
+    )
+    pad = pad.cut(keeper_cut)
+
+    # 5. Shallow 0.4 mm centering groove on Z = 0 face for a Ø 28 mm stick-on grip pad
     ring_groove = (
         cq.Workplane("XY")
         .circle(r_pad - 1.2)

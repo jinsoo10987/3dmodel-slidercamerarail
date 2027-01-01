@@ -5,7 +5,7 @@ Parametric **CadQuery** 3D-printable mounts for a pair of **Uneekor Swing Optix*
 | Camera | Mount | Travel & Range | Reference |
 | --- | --- | --- | --- |
 | **Side / face-on** (2.5 mm fisheye, ~165° FOV), 5 ft from ball | **Wall-mounted slider rail** on 3/4" OSB at ~3.6 ft (1.10 m) hip height | **254.5 mm** (`54` teeth, ~10 in) single-piece rail; ~170 mm locked travel (`±18` teeth) | [Setup Guide (PDF)](https://download.uneekor.com/docs/Swing_Optix_Setup_Guide.pdf) |
-| **Rear / down-the-line (DTL)** (3.1–8.6 mm telephoto zoom), 6 ft behind ball | **Dual-clamp table slider** with reversible `270 mm` adjustable slotted risers | **292.2 mm** (`62` teeth, ~11.5 in) single-piece rail; ~207 mm locked travel (`±22` teeth); **10–64 mm** table thickness; **-245 to +185 mm** height range | [Setup Guide (PDF)](https://download.uneekor.com/docs/Swing_Optix_Setup_Guide.pdf) |
+| **Rear / down-the-line (DTL)** (3.1–8.6 mm telephoto zoom), 6 ft behind ball | **Dual-clamp table slider** with reversible `270 mm` adjustable slotted risers | **292.2 mm** (`62` teeth, ~11.5 in) single-piece rail; ~207 mm locked travel (`±22` teeth); **10–55 mm** table thickness (`1/2"`–`2"`+); **-245 to +185 mm** height range | [Setup Guide (PDF)](https://download.uneekor.com/docs/Swing_Optix_Setup_Guide.pdf) |
 
 Each camera bolts directly via Uneekor's factory `1/4"-20` bracket into a rigid, zero-play **printed camera cradle** (with Uneekor's required **90° left portrait roll** baked in) on a separate-axis **±15° pan/tilt stage**. Both mounts share the same manual **module-1.5 / 20° rack-and-pinion slider** with an adjustable 45° gib and a **3-tooth zero-backlash pawl lock**.
 
@@ -69,9 +69,9 @@ Every part is modelled flat on `Z = 0` in its **support-free** print orientation
 | `end_stop` | 2 | 2 | `16.00 × 62.00 × 9.00` | PLA | Symmetric cap (fits both rail ends) + cable tie slot |
 | `pan_tilt` | 1 | 1 | `38.00 × 47.00 × 38.50` | PLA | Gusseted `±15°` 2-axis L-knuckle (`10 mm` cheek for `M4 × 8 mm` inserts) |
 | `camera_cradle` | 1 | 1 | `55.20 × 37.00 × 14.70` | PLA | Direct `1/4"-20` 90°-roll portrait cradle |
-| `table_clamp` | — | 2 | `75.50 × 103.00 × 34.00` | PLA or PETG | `10–64 mm` jaw range (`52 mm` bite); PETG resists creep |
+| `table_clamp` | — | 2 | `75.50 × 103.00 × 34.00` | PLA or PETG | `10–55 mm` jaw range (`52 mm` bite); PETG resists creep |
 | `clamp_knob` | — | 2 | `42.56 × 44.00 × 16.00` | PLA or PETG | Captive M8 hex-head clamping knob |
-| `clamp_swivel_pad` | — | 2 | `32.00 × 32.00 × 9.50` | PLA or PETG | Snap-on swivel foot for M8 bolt tip |
+| `clamp_swivel_pad` | — | 2 | `32.00 × 32.00 × 13.00` | PLA or PETG | Captive regular-M8-nut 360° T-slot swivel foot (45° support-free) |
 | `clamp_pad` | — | 2 | `41.40 × 25.40 × 2.20` | TPU *(or rubber sheet)* | Non-slip top-jaw pad (plus stick-on pad for swivel foot) |
 | `riser` | — | 2 | `270.00 × 30.80 × 28.00` | PLA | Reversible slotted bar (`-245..-69 mm` drop-down / `-8..+185 mm` flip-up) |
 | `test_fit_coupon` | *(test)* | *(test)* | `37.70 × 62.00 × 16.00` | PLA | **Print first** (~20 min) to verify M3/M4 inserts & sliding fit |
@@ -108,8 +108,7 @@ Every part is modelled flat on `Z = 0` in its **support-free** print orientation
 | Qty | Hardware | Used For |
 | :-: | --- | --- |
 | 2 | `M8 × 90 mm` hex-head bolts | `table_clamp` clamping screws |
-| 4 | `M8` hex nuts | `2` captured in lower clamp jaws + `2` top jam/lock nuts against bumps |
-| 2 | `M8` flat washers | Under `clamp_swivel_pad` snap collars |
+| 6 | `M8` regular hex nuts *(DIN 934 / ISO 4032, 13 mm AF)* | `2` captured in lower clamp jaws + `2` glued flush onto bolt tips inside `clamp_swivel_pad` + `2` optional bottom lock nuts *(`4` total if omitting bottom lock nuts — no thin jam nut needed)* |
 | 10 | **M4** brass heat-set inserts (`Kadrick M4 × 8 mm`, `Ø 5.5 mm` OD; `Ø 5.1 × 8.5 mm` pocket) | `6` in `table_clamp` front spine grooves (`3 × 2`), `4` in `riser` rail heads (`2 × 2`) |
 | 4 | `M4 × 30 mm` SHCS + `4 × M4` washers | Clamps both `riser` slots onto `table_clamp` front spine faces (passed **shank-first** through `4 × lock_thumb_cap` -> `~22 mm` exposed shank for `~5.5 mm` insert engagement) |
 | 4 | `M4 × 10 mm` **low-head SHCS** *(DIN 7984, head height `≤ 2.8 mm`)* | Fastens `rail_table` onto `riser` heads (sits recessed below pinion/pawl sweep) |
@@ -131,11 +130,11 @@ Every part is modelled flat on `Z = 0` in its **support-free** print orientation
    - Bolt each camera into `camera_cradle` so it sits **rolled 90° to the left** (portrait orientation per the Uneekor guide). Keep the cradle's anti-twist rails behind the front lens plane so the `165°` fisheye FOV stays clear.
    - Leave the right-angle Micro-USB 3.0 plug and blue/red status LED unobstructed (`≥ 50 mm` rear clearance is built in), and zip-tie the USB cable to the strain-relief slots on `camera_cradle`, `carriage`, and `end_stop` so cable weight never pulls on the Micro-B port. *(Note: Uneekor's 15 ft and 21 ft repeater cables cannot be extended.)*
 5. **Assemble & adjust the rear table clamps (`2×`):**
-   - Press each `M8 × 90 mm` hex bolt head into `clamp_knob`, thread an `M8` jam/lock nut onto the bolt, pass the bolt through the bottom jaw into the captured `M8` hex nut in the lower-jaw side slot, place an `M8` flat washer on the bolt tip, snap `clamp_swivel_pad` onto the tip, and seat `clamp_pad` into the top-jaw recess.
+   - Press each `M8 × 90 mm` hex bolt head into `clamp_knob`, optionally thread a regular `M8` hex nut down near the knob as a bottom vibration lock nut *(no thin jam nut needed)*, slide a regular `M8` hex nut into the lower-jaw side slot, thread the bolt up into the throat, thread a regular `M8` hex nut **flush** onto the top bolt tip with a tiny drop of superglue/threadlocker on the tip threads *(keep glue off the outer hex flats)*, slide `clamp_swivel_pad`'s side T-slot over the nut, loop a `2.5 mm` nylon zip tie *(or `1.75 mm` filament pin)* through the cross-hole keeper and snip flush, and seat `clamp_pad` into the top-jaw recess.
    - Bolt `rail_table` onto the stepped heads of both `riser` bars using the `4 × M4 × 10 mm` button-head screws (`X = ±114.08 mm`, `Z = ±7.0 mm`).
    - Attach both `riser` bars into the `45°` front spine keyways on `table_clamp` using `4 × M4 × 30 mm` SHCS passed shank-first through `lock_thumb_cap` knobs + `M4` washers:
      - **Tall table (`> 3.6 ft`):** Mount `riser` pointing **down** (`-245 mm` to `-69 mm` below tabletop; default `-140 mm`) using spine inserts `(-72, -38 mm)` or `(-38, +2 mm)`.
-     - **Shorter table:** Flip the exact same `riser` **180° pointing up** (`-8 mm` to `+185 mm` above tabletop) using spine inserts `(-72, -38 mm)` or `(-38, +2 mm)`. Use the embossed `10 mm` scale marks to set both sides level, and tighten the bottom `M8` jam nuts against the clamps once positioned.
+     - **Shorter table:** Flip the exact same `riser` **180° pointing up** (`-8 mm` to `+185 mm` above tabletop) using spine inserts `(-72, -38 mm)` or `(-38, +2 mm)`. Use the embossed `10 mm` scale marks to set both sides level, and tighten the optional bottom regular `M8` lock nuts against the clamps once positioned.
 
 ---
 
@@ -156,7 +155,7 @@ parts/               # One CadQuery module per printable part (`make_<part>() ->
   end_stop.py        # Symmetric dual-M3 rail end stop
   pan_tilt.py        # ±15° 2-axis pan/tilt L-knuckle
   camera_cradle.py   # Direct 1/4"-20 90°-roll portrait camera cradle
-  table_clamp.py     # 10–64 mm C-clamp, M8 knob, swivel pad, grip pad
+  table_clamp.py     # 10–55 mm C-clamp, M8 knob, captive-M8-nut swivel pad, grip pad
   riser.py           # Reversible 270 mm front-mounted slotted height riser (`-245..+185 mm`)
   test_fit_coupon.py # 8-tooth tolerance & heat-set insert test coupon
 assembly.py          # Mounted wall & table `cq.Assembly` previews (`wall`, `table`, `both`)

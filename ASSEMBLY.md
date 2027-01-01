@@ -2,7 +2,7 @@
 
 Step-by-step build, mounting, cabling, and calibration guide for both **Uneekor Swing Optix** high-speed camera mounts:
 - **Side / Face-On Mount (`rail_wall`):** One-piece `254.5 mm` (`54`-tooth) rack-and-pinion slider screwed directly to a **3/4 in (19 mm) OSB wall** at ~3.6 ft (`1.10 m`) height.
-- **Rear / Down-the-Line Mount (`rail_table`):** One-piece `292.2 mm` (`62`-tooth) rack-and-pinion slider bolted to dual **270 mm reversible slotted risers** on **10–64 mm** wide-range table C-clamps (`-245 mm` to `+185 mm` height adjustment).
+- **Rear / Down-the-Line Mount (`rail_table`):** One-piece `292.2 mm` (`62`-tooth) rack-and-pinion slider bolted to dual **270 mm reversible slotted risers** on **10–55 mm** (`1/2"`–`2"`+) wide-range table C-clamps (`-245 mm` to `+185 mm` height adjustment).
 
 ![Complete System Overview of Both Swing Optix Mounts](docs/images/01_overview_both_mounts.png)
 
@@ -58,8 +58,8 @@ All `32` rigid PLA/PETG parts + `2` TPU clamp pads are packed in [`out/plates_by
 | --- | --- | :-: | :-: | :-: | --- |
 | **1. Charcoal (PLA)** | `rail_wall` | 1 | — | **1** | `54T / 254.5 mm` OSB slider rail |
 | **1. Charcoal (PLA)** | `rail_table` | — | 1 | **1** | `62T / 292.2 mm` table slider rail |
-| **1. Charcoal (PLA)** | `table_clamp` | — | 2 | **2** | Wide-range `10–64 mm` C-clamp frame |
-| **1. Charcoal (PLA)** | `clamp_swivel_pad` | — | 2 | **2** | Snap-on `Ø 32 mm` pressure foot |
+| **1. Charcoal (PLA)** | `table_clamp` | — | 2 | **2** | Wide-range `10–55 mm` C-clamp frame |
+| **1. Charcoal (PLA)** | `clamp_swivel_pad` | — | 2 | **2** | Captive M8-nut `360°` T-slot swivel foot |
 | **2. Blue (PLA/PETG)** | `carriage` | 1 | 1 | **2** | Captive dovetail saddle + pan shelf |
 | **2. Blue (PLA/PETG)** | `riser` | — | 2 | **2** | Reversible `270 mm` height bar |
 | **3. Orange (PLA)** | `pinion_knob` | 1 | 1 | **2** | 1-piece `18T` pinion + hand knob |
@@ -90,8 +90,7 @@ All `32` rigid PLA/PETG parts + `2` TPU clamp pads are packed in [`out/plates_by
 | **`#8 × 1"` (or `3/4"`) pan/washer-head wood screws** | 4 | — | **4** | Side only: fastens `rail_wall` into 3/4" OSB (`Ø 4.8 mm` thru / `Ø 9.6 mm` flat cbore) |
 | **`M3` wide / fender washers** (`Ø 9–12 mm`) | 1 | 1 | **2** | Per slider (`×2`): captures `pinion_knob` retaining rim inside carriage front bore |
 | **`M4` flat washers** | 4 | 8 | **12** | Under `M4 × 12 mm` pan/tilt screws (`4` Side + `4` Rear) and `M4 × 30 mm` riser lock caps (`4` Rear) |
-| **`M8` flat washers** | — | 2 | **2** | Rear only: seated on bolt tip neck before snapping `clamp_swivel_pad` |
-| **`M8` hex nuts** | — | 4 | **4** | Rear only: `2` captured in lower clamp jaw slots + `2` bottom jam/lock nuts |
+| **`M8` regular hex nuts** *(DIN 934 / ISO 4032, `13 mm` AF)* | — | 6 | **6** | Rear only: `2` captured in lower clamp jaw slots + `2` glued flush on bolt tips inside `clamp_swivel_pad` + `2` optional bottom lock nuts *(`4` total if omitting bottom lock nuts — no thin jam nut needed)* |
 
 ---
 
@@ -99,7 +98,7 @@ All `32` rigid PLA/PETG parts + `2` TPU clamp pads are packed in [`out/plates_by
 
 - Temperature-controlled **soldering iron** with M3 & M4 brass heat-set insert tips (set near ~220–240 °C for PLA)
 - **Metric hex keys / drivers:** `2.5 mm` (`M3` SHCS & `DIN 7984` `M4` low-head SHCS), `3.0 mm` (`M4` SHCS)
-- **13 mm wrench or socket** (for `M8` hex jam nuts)
+- **13 mm wrench or socket** (for regular `M8` bottom lock nuts)
 - **Wood screw driver (`#2` Phillips / Robertson)** + level + tape measure (for OSB wall layout)
 - **Small nylon zip ties** (`2.5 mm` width) for Micro-USB 3.0 strain relief
 - *(Optional)* **2 mm adhesive rubber sheet** if not printing `clamp_pad` in TPU, plus stick-on circle pads for `clamp_swivel_pad` faces
@@ -258,12 +257,12 @@ Assemble the mechanical pan/tilt stage and empty cradle **before** bolting on th
 ### 8.1 Assemble Both C-Clamps (`2×`)
 
 1. **Seat the top grip pad:** Press `clamp_pad` firmly into the `2.0 mm` recessed pocket on the underside of each `table_clamp` top jaw (glue with a drop of CA/superglue if using non-adhesive TPU, or apply 2 mm rubber sheet to both top pad pocket and bottom swivel foot face).
-2. **Build the `M8` clamping screw:**
+2. **Build the `M8` clamping screw & captive swivel foot:**
    - Press an **`M8 × 90 mm` hex bolt head** snugly into the `13.35 mm` hex pocket of `clamp_knob`.
-   - Thread one **`M8` jam/lock nut** all the way down the bolt shank near the knob.
-   - Slide the second **`M8` hex nut** sideways into the lower clamp jaw's open side nut slot.
-   - Thread the `M8 × 90 mm` bolt from underneath up through the lower jaw and captured `M8` nut.
-   - Drop one **`M8` flat washer** over the protruding bolt tip, then push `clamp_swivel_pad` firmly until its split snap collar clicks onto the bolt tip.
+   - *(Optional)* Thread `1×` **regular `M8` hex nut** all the way down the bolt shank near `clamp_knob` as a bottom vibration lock nut *(no thin jam nut needed)*.
+   - Slide `1×` **regular `M8` hex nut** sideways into the lower clamp jaw's open side nut slot, then thread the `M8 × 90 mm` bolt from underneath up through the lower jaw and captured `M8` nut into the open throat.
+   - Thread `1×` **regular `M8` hex nut** onto the protruding top bolt tip until **flush with the flat bolt end**, apply a tiny drop of superglue or blue threadlocker to the top tip threads only *(keep glue off the outer hex flats)*, and let cure (~2 min).
+   - Slide `clamp_swivel_pad` sideways over the glued `M8` tip nut via its open T-slot, then pass a `2.5 mm` nylon zip tie *(or `1.75 mm` filament pin)* through the `Ø 3.4 mm` cross-hole across the slot mouth and snip flush so the foot is permanently captured while swiveling `360°` freely.
 
 ### 8.2 Bolt `rail_table` onto Both `riser` Heads
 
@@ -277,7 +276,7 @@ Assemble the mechanical pan/tilt stage and empty cradle **before** bolting on th
 
 ### 8.3 Clamp to Table & Lock Target Height
 
-1. Slip both `table_clamp` frames over the rear table edge (`10–64 mm` thickness, `52 mm` bite depth) spaced to match the `232.9 mm` center-to-center riser spacing (`±116.4 mm` outer centers), turn both orange `clamp_knob`s until firm against the tabletop underside, then snug the **`M8` bottom jam nuts** against the lower jaws with a 13 mm wrench so vibration cannot loosen the clamps.
+1. Slip both `table_clamp` frames over the rear table edge (`10–55 mm` thickness / `1/2"`–`2"`+, `52 mm` bite depth) spaced to match the `232.9 mm` center-to-center riser spacing (`±116.4 mm` outer centers), turn both orange `clamp_knob`s until firm against the tabletop underside, then snug the optional **regular `M8` bottom lock nuts** against the lower jaws with a 13 mm wrench so vibration cannot loosen the clamps.
 2. Engage both `riser` **`45°` alignment tongues** straight into the matching `45°` vertical keyways on the front spine of each `table_clamp`.
 3. Select the **two** spine M4 inserts (`Z = +2, -38, -72 mm`) that both sit behind the `riser` slot at your desired camera height:
    - Pass `2× M4 × 30 mm` SHCS (inserted shank-first through `lock_thumb_cap` + `M4` flat washer) through each `riser` slot into the clamp spine inserts (`4` knobs total — engages `~5–6 mm` of the `8.5 mm` insert cleanly while the stepped head keeps `2.2–3.0 mm` clearance behind `rail_table`).
@@ -299,4 +298,4 @@ Assemble the mechanical pan/tilt stage and empty cradle **before** bolting on th
 | **Carriage shifts slightly when locked** | `rack_lock` sitting on a tooth peak instead of valley | Unscrew cap `1` turn, nudge `pinion_knob` `< 2 mm` until pawl drops into tooth space, then tighten firmly. |
 | **`pinion_knob` binds near `rail_table` ends** | Standard `4.0 mm` `M4×10` SHCS head protrudes `0.3 mm` into gear path at `X = ±114.1 mm` | Swap in **`M4 × 10 mm` low-head SHCS (`DIN 7984`, `≤ 2.8 mm`)**, file `~0.5 mm` off the 4 screw heads, or stay within `±80 mm` (`±17T`) of center. |
 | **Rear camera still too high or low** | Riser needs larger shift or 180° flip | Loosen `4×` spine `lock_thumb_cap`s, switch between **Drop-Down** (`-245..-69 mm`) and **Flip-Up** (`-8..+185 mm`), and re-level using the `10 mm` ticks. |
-| **Clamp vibrates loose over sessions** | `M8` jam nut not locked or hard plastic jaw on slick table | Ensure `clamp_pad` (TPU/rubber) is installed on top jaw + rubber disk on `clamp_swivel_pad`, and lock the `M8` jam nut against the lower clamp jaw. |
+| **Clamp vibrates loose over sessions** | Bottom regular `M8` lock nut not tightened or hard plastic jaw on slick table | Ensure `clamp_pad` (TPU/rubber) is installed on top jaw + rubber disk on `clamp_swivel_pad`, and lock the regular `M8` bottom lock nut against the lower clamp jaw. |
