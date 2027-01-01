@@ -111,7 +111,7 @@ Every part is modelled flat on `Z = 0` in its **support-free** print orientation
 | 4 | `M8` hex nuts | `2` captured in lower clamp jaws + `2` top jam/lock nuts against bumps |
 | 2 | `M8` flat washers | Under `clamp_swivel_pad` snap collars |
 | 10 | **M4** brass heat-set inserts (`Kadrick M4 × 8 mm`, `Ø 5.5 mm` OD; `Ø 5.1 × 8.5 mm` pocket) | `6` in `table_clamp` front spine grooves (`3 × 2`), `4` in `riser` rail heads (`2 × 2`) |
-| 4 | `M4 × 16 mm` SHCS + `4 × M4` washers | Clamps both `riser` slots onto `table_clamp` front spine faces (`4 × lock_thumb_cap`) |
+| 4 | `M4 × 30 mm` SHCS + `4 × M4` washers | Clamps both `riser` slots onto `table_clamp` front spine faces (passed **shank-first** through `4 × lock_thumb_cap` -> `~22 mm` exposed shank for `~5.5 mm` insert engagement) |
 | 4 | `M4 × 10 mm` **low-head SHCS** *(DIN 7984, head height `≤ 2.8 mm`)* | Fastens `rail_table` onto `riser` heads (sits recessed below pinion/pawl sweep) |
 
 ---
@@ -133,7 +133,7 @@ Every part is modelled flat on `Z = 0` in its **support-free** print orientation
 5. **Assemble & adjust the rear table clamps (`2×`):**
    - Press each `M8 × 90 mm` hex bolt head into `clamp_knob`, thread an `M8` jam/lock nut onto the bolt, pass the bolt through the bottom jaw into the captured `M8` hex nut in the lower-jaw side slot, place an `M8` flat washer on the bolt tip, snap `clamp_swivel_pad` onto the tip, and seat `clamp_pad` into the top-jaw recess.
    - Bolt `rail_table` onto the stepped heads of both `riser` bars using the `4 × M4 × 10 mm` button-head screws (`X = ±114.08 mm`, `Z = ±7.0 mm`).
-   - Attach both `riser` bars into the `45°` front spine keyways on `table_clamp` using `4 × M4 × 16 mm` SHCS + washers + `lock_thumb_cap` knobs:
+   - Attach both `riser` bars into the `45°` front spine keyways on `table_clamp` using `4 × M4 × 30 mm` SHCS passed shank-first through `lock_thumb_cap` knobs + `M4` washers:
      - **Tall table (`> 3.6 ft`):** Mount `riser` pointing **down** (`-245 mm` to `-69 mm` below tabletop; default `-140 mm`) using spine inserts `(-72, -38 mm)` or `(-38, +2 mm)`.
      - **Shorter table:** Flip the exact same `riser` **180° pointing up** (`-8 mm` to `+185 mm` above tabletop) using spine inserts `(-72, -38 mm)` or `(-38, +2 mm)`. Use the embossed `10 mm` scale marks to set both sides level, and tighten the bottom `M8` jam nuts against the clamps once positioned.
 

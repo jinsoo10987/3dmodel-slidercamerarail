@@ -141,6 +141,26 @@ class TestTableSliderMount(unittest.TestCase):
                             f"slide_x={slide_x:.1f}, pan={pan_deg}, tilt={tilt_deg}, t={t_thick:.1f}, h={rail_h}",
                         )
 
+    def test_riser_height_lock_m4x30_stackup(self) -> None:
+        """Verify M4x30 SHCS passed shank-first through lock_thumb_cap engages clamp M4 insert without bottoming out."""
+        screw_len = 30.0
+        washer_t = 0.8
+        # Riser outer face (+36.5 mm) to clamp spine keyway floor / insert face (+20.5 mm) = 16.0 mm
+        riser_to_insert_face = params.RISER_BAR_T + params.CLAMP_KEY_DEPTH  # 16.0 mm
+        for pocket_depth in (4.2, 3.5):  # both already-printed 4.2 mm and updated 3.5 mm caps
+            cap_collar = params.LOCK_THUMB_CAP_H - pocket_depth  # 7.8 mm or 8.5 mm
+            exposed = screw_len - cap_collar - washer_t          # 21.4 mm or 20.7 mm
+            engage = exposed - riser_to_insert_face              # 5.4 mm or 4.7 mm
+            self.assertGreaterEqual(engage, 4.0, f"Insufficient M4 insert engagement ({engage:.1f} mm)")
+            self.assertLessEqual(
+                engage,
+                params.M4_INSERT_DEPTH - 1.5,
+                f"M4x30 bottoms out in {params.M4_INSERT_DEPTH} mm blind clamp insert ({engage:.1f} mm)",
+            )
+            # Cap outer face must also stay clear behind rail_table back face (+51.5 mm)
+            cap_front_y = params.CLAMP_SPINE_OUT_Y + params.RISER_BAR_T + washer_t + params.LOCK_THUMB_CAP_H
+            self.assertLessEqual(cap_front_y, params.RISER_RAIL_BACK_Y - 1.5)
+
 
 if __name__ == "__main__":
     unittest.main()

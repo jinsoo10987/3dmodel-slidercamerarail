@@ -83,14 +83,13 @@ All `32` rigid PLA/PETG parts + `2` TPU clamp pads are packed in [`out/plates_by
 | **`M3 × 10 mm` SHCS** *(socket-head cap screws)* | 8 | 8 | **16** | Per slider (`×2`): `4` end stops, `3` gib preload, `1` pinion retainer |
 | **`M4 × 10 mm` low-head SHCS** *(DIN 7984, head `≤ 2.8 mm`)* | — | 4 | **4** | Rear only: bolts `rail_table` onto stepped `riser` heads (`standard 4.0 mm` M4 SHCS fits too, but sticks `0.3 mm` into gear sweep near outer `±28 mm` ends) |
 | **`M4 × 12 mm` SHCS** *(socket-head cap screws)* | 4 | 4 | **8** | Per head (`×2`): pan pivot (`1`), pan arc lock (`1`), tilt pivot (`1`), tilt arc lock (`1`) |
-| **`M4 × 16 mm` SHCS** *(socket-head cap screws)* | — | 4 | **4** | Rear only: clamps `2× riser` slots onto `table_clamp` spines (`lock_thumb_cap` presses onto heads) |
-| **`M4 × 30 mm` fully-threaded SHCS** *(socket-head cap screws)* | 1 | 1 | **2** | Per slider (`×2`): `rack_lock` drive screw (head pressed flush into `lock_thumb_cap`, tip carries captured `M4` hex nut) |
+| **`M4 × 30 mm` fully-threaded SHCS** *(socket-head cap screws)* | 1 | 5 | **6** | `2×` pawl locks (head pressed into wide pocket, tip carries glued `M4` hex nut); `4×` Rear riser height locks (passed **shank-first** through `lock_thumb_cap` so `~22 mm` extends through the `16 mm` riser/keyway into the `8.5 mm` clamp M4 insert) |
 | **`M4` hex nuts** *(DIN 934, `3.2 mm` tall)* | 1 | 1 | **2** | Per slider (`×2`): threaded `~1.5` turns (`~1 mm`, 1/3 of nut) onto tip of `M4 × 30 mm` SHCS and fixed with superglue (`~32.2 mm` overall from head underside to nut bottom) inside `rack_lock`'s `9.0 mm` T-slot |
 | **`M8 × 90 mm` hex-head bolts** | — | 2 | **2** | Rear only: main `table_clamp` drive screws (hex heads press into `clamp_knob`) |
 | **`1/4"-20 UNC × 3/8"` bolt** *(or D-ring screw)* | 1 | 1 | **2** | Per camera (`×2`): fastens `camera_cradle` straight into Uneekor's factory bracket |
 | **`#8 × 1"` (or `3/4"`) pan/washer-head wood screws** | 4 | — | **4** | Side only: fastens `rail_wall` into 3/4" OSB (`Ø 4.8 mm` thru / `Ø 9.6 mm` flat cbore) |
 | **`M3` wide / fender washers** (`Ø 9–12 mm`) | 1 | 1 | **2** | Per slider (`×2`): captures `pinion_knob` retaining rim inside carriage front bore |
-| **`M4` flat washers** | 4 | 8 | **12** | Under `M4 × 12 mm` pan/tilt screws (`4` Side + `4` Rear) and `M4 × 16 mm` riser locks (`4` Rear) |
+| **`M4` flat washers** | 4 | 8 | **12** | Under `M4 × 12 mm` pan/tilt screws (`4` Side + `4` Rear) and `M4 × 30 mm` riser lock caps (`4` Rear) |
 | **`M8` flat washers** | — | 2 | **2** | Rear only: seated on bolt tip neck before snapping `clamp_swivel_pad` |
 | **`M8` hex nuts** | — | 4 | **4** | Rear only: `2` captured in lower clamp jaw slots + `2` bottom jam/lock nuts |
 
@@ -148,7 +147,9 @@ flowchart TB
 
    ![Phase 1E Rear Riser Inserts](docs/images/05e_phase1_riser_inserts.png)
 
-6. **Press-fit all `lock_thumb_cap` knobs (`6×` total):** Press `1× M4 × 30 mm` fully-threaded SHCS head (per slider, `2×` total) and `4× M4 × 16 mm` SHCS heads (rear riser height locks, `4×` total) **head-first into the wide `Ø 7.05 × 3.5 mm` pocket** of `lock_thumb_cap` (`20 mm` knurled caps) so `0.5 mm` of the `4.0 mm` steel screw head sits proud on the open face (zero lost reach, cap never rubs the carriage top) using pliers or a soft-jaw vise wrapped in cloth. The `Ø 4.4 mm` opposite hole gives `3 mm` hex-key access.
+6. **Press-fit all `lock_thumb_cap` knobs (`6×` total — note the two orientations!):**
+   - **Pawl locks (`2×`, `M4 × 30 mm` fully-threaded):** Press the SHCS **head-first into the wide `Ø 7.05 × 3.5 mm` pocket** of the reprinted `lock_thumb_cap` so `0.5 mm` of the `4.0 mm` steel head stays proud on the open face (full `30 mm` reach down through the carriage bridge).
+   - **Rear riser height locks (`4×`, `M4 × 30 mm`):** Drop the SHCS **shank-first through the `Ø 4.4 mm` bore** so the head presses into the outer `Ø 7.05 mm` pocket (`~7.8–8.5 mm` of cap collar sits under the head, leaving `~21.5–22.2 mm` of exposed shank -> `5.5–6.2 mm` thread engagement into the clamp M4 insert with `2.3–3.8 mm` bottom-out margin). *(Already-printed `4.2 mm`-pocket caps work great here without reprinting.)*
 
    ![Phase 1F Thumb-Cap Press-Fit Assembly](docs/images/05f_phase1_thumb_caps.png)
 
@@ -279,7 +280,7 @@ Assemble the mechanical pan/tilt stage and empty cradle **before** bolting on th
 1. Slip both `table_clamp` frames over the rear table edge (`10–64 mm` thickness, `52 mm` bite depth) spaced to match the `232.9 mm` center-to-center riser spacing (`±116.4 mm` outer centers), turn both orange `clamp_knob`s until firm against the tabletop underside, then snug the **`M8` bottom jam nuts** against the lower jaws with a 13 mm wrench so vibration cannot loosen the clamps.
 2. Engage both `riser` **`45°` alignment tongues** straight into the matching `45°` vertical keyways on the front spine of each `table_clamp`.
 3. Select the **two** spine M4 inserts (`Z = +2, -38, -72 mm`) that both sit behind the `riser` slot at your desired camera height:
-   - Pass `2× M4 × 16 mm` SHCS (with `M4` washers and pressed `lock_thumb_cap` knobs) through each `riser` slot into the clamp spine inserts (`4` knobs total — notice the stepped head gives `2.7 mm` clearance behind `rail_table` for easy access).
+   - Pass `2× M4 × 30 mm` SHCS (inserted shank-first through `lock_thumb_cap` + `M4` flat washer) through each `riser` slot into the clamp spine inserts (`4` knobs total — engages `~5–6 mm` of the `8.5 mm` insert cleanly while the stepped head keeps `2.2–3.0 mm` clearance behind `rail_table`).
 4. Use the **embossed `10 mm` scale ticks** along both `riser` bars to match left and right heights identically, verify level with a bubble level across `rail_table`, and hand-tighten all `4` red height-lock knobs.
 
 ---

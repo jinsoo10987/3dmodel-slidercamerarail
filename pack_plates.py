@@ -78,6 +78,11 @@ KADRICK_REPRINT_QUANTITIES: dict[str, int] = {
     "pan_tilt": 2,
 }
 
+PAWL_REPRINT_QUANTITIES: dict[str, int] = {
+    "rack_lock": 2,
+    "lock_thumb_cap": 2,
+}
+
 
 @dataclass(frozen=True)
 class ColorPlateSpec:
@@ -803,6 +808,7 @@ def pack_all_plates(
         | set(TEST_COUPON_QUANTITIES)
         | set(TPU_PAD_QUANTITIES)
         | set(KADRICK_REPRINT_QUANTITIES)
+        | set(PAWL_REPRINT_QUANTITIES)
     )
     meshes = {name: _tessellate_part(name, builders[name]) for name in sorted(all_needed)}
 
@@ -813,6 +819,7 @@ def pack_all_plates(
         ("h2d_test_coupon_plate", TEST_COUPON_QUANTITIES),
         ("h2d_tpu_pads_plate", TPU_PAD_QUANTITIES),
         ("h2d_kadrick_reprint_plate", KADRICK_REPRINT_QUANTITIES),
+        ("h2d_pawl_reprint_plate", PAWL_REPRINT_QUANTITIES),
     ]
 
     # Remove stale numbered plates before writing fresh ones

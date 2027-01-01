@@ -1177,33 +1177,34 @@ def render_05f_phase1_thumb_caps() -> Path:
     arrow_style = {"color": "#b45309", "linestyle": "-", "linewidth": 1.6, "alpha": 0.9}
 
     # Panel 1: 3D press-fit context (at azim=210, +X is screen-left, -X is screen-right!)
-    # Insert SHCS head-first into the open Ø 7.05 mm top pocket so the shank exits straight out the open face.
+    # Left (2x Pawl Locks): head-first into wide Ø 7.05 mm pocket (full 30 mm reach).
+    # Right (4x Riser Locks): shank-first through Ø 4.4 mm bore (~22 mm exposed shank for 16 mm riser + 8.5 mm clamp insert).
     cap_left = make_lock_thumb_cap().translate((24.0, 0.0, 0.0))
     cap_right = make_lock_thumb_cap().translate((-24.0, 0.0, 0.0))
 
-    shcs30_head = cq.Workplane("XY").circle(3.5).extrude(4.0).translate((24.0, 0.0, 18.0))
-    shcs30_shaft = cq.Workplane("XY").circle(2.0).extrude(30.0).translate((24.0, 0.0, 22.0))
-    shcs16_head = cq.Workplane("XY").circle(3.5).extrude(4.0).translate((-24.0, 0.0, 18.0))
-    shcs16_shaft = cq.Workplane("XY").circle(2.0).extrude(16.0).translate((-24.0, 0.0, 22.0))
+    shcs_pawl_head = cq.Workplane("XY").circle(3.5).extrude(4.0).translate((24.0, 0.0, 18.0))
+    shcs_pawl_shaft = cq.Workplane("XY").circle(2.0).extrude(30.0).translate((24.0, 0.0, 22.0))
+    shcs_riser_head = cq.Workplane("XY").circle(3.5).extrude(4.0).translate((-24.0, 0.0, 44.0))
+    shcs_riser_shaft = cq.Workplane("XY").circle(2.0).extrude(30.0).translate((-24.0, 0.0, 14.0))
 
     items_3d = [
         (cap_left, COLORS["red"], 1.0),
         (cap_right, COLORS["red"], 1.0),
-        (shcs30_head, COLORS["silver"], 1.0),
-        (shcs30_shaft, COLORS["silver"], 1.0),
-        (shcs16_head, COLORS["silver"], 1.0),
-        (shcs16_shaft, COLORS["silver"], 1.0),
+        (shcs_pawl_head, COLORS["silver"], 1.0),
+        (shcs_pawl_shaft, COLORS["silver"], 1.0),
+        (shcs_riser_head, COLORS["silver"], 1.0),
+        (shcs_riser_shaft, COLORS["silver"], 1.0),
     ]
     lines_3d = [
         ((24.0, 0.0, 22.0), (24.0, 0.0, 12.0), arrow_style),
-        ((-24.0, 0.0, 22.0), (-24.0, 0.0, 12.0), arrow_style),
+        ((-24.0, 0.0, 44.0), (-24.0, 0.0, 12.0), arrow_style),
     ]
     proj_3d, xlim_3d, ylim_3d = _render_scene(
         ax_3d, items_3d, azim_deg=210.0, elev_deg=24.0, xlim_pad=(28.0, 28.0), ylim_pad=(14.0, 18.0), extra_lines=lines_3d
     )
-    ax_3d.set_title("3D Press-Fit Direction (Head-First Into Wide Pocket)", fontsize=11.0, fontweight="bold", pad=8)
-    _callout(ax_3d, proj_3d, (24.0, 0.0, 34.0), (xlim_3d[0] + 4, ylim_3d[1] - 10), "Pawl Locks (2x total):\nM4 x 30 mm fully-threaded SHCS\n(head pressed flush into pocket)")
-    _callout(ax_3d, proj_3d, (-24.0, 0.0, 30.0), (xlim_3d[1] - 4, ylim_3d[1] - 10), "Riser Locks (4x total):\nM4 x 16 mm SHCS\n(head pressed flush into pocket)", ha="right")
+    ax_3d.set_title("3D Press-Fit Directions (2 Orientations)", fontsize=11.0, fontweight="bold", pad=8)
+    _callout(ax_3d, proj_3d, (24.0, 0.0, 34.0), (xlim_3d[0] + 4, ylim_3d[1] - 10), "Pawl Locks (2x total):\nM4 x 30 mm SHCS head-first\ninto wide pocket (full 30 mm reach)")
+    _callout(ax_3d, proj_3d, (-24.0, 0.0, 44.0), (xlim_3d[1] - 4, ylim_3d[1] - 10), "Riser Locks (4x total):\nM4 x 30 mm SHCS shank-first\nthrough cap (~22 mm exposed shank)", ha="right")
 
     # Panel 2: Direct Top-Down Pocket Face (azim=0, elev=-89.9)
     cap_top = make_lock_thumb_cap()
