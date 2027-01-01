@@ -84,7 +84,8 @@ All `32` rigid PLA/PETG parts + `2` TPU clamp pads are packed in [`out/plates_by
 | **`M4 × 10 mm` low-head SHCS** *(DIN 7984, head `≤ 2.8 mm`)* | — | 4 | **4** | Rear only: bolts `rail_table` onto stepped `riser` heads (`standard 4.0 mm` M4 SHCS fits too, but sticks `0.3 mm` into gear sweep near outer `±28 mm` ends) |
 | **`M4 × 12 mm` SHCS** *(socket-head cap screws)* | 4 | 4 | **8** | Per head (`×2`): pan pivot (`1`), pan arc lock (`1`), tilt pivot (`1`), tilt arc lock (`1`) |
 | **`M4 × 16 mm` SHCS** *(socket-head cap screws)* | — | 4 | **4** | Rear only: clamps `2× riser` slots onto `table_clamp` spines (`lock_thumb_cap` presses onto heads) |
-| **`M4 × 25 mm` SHCS** *(socket-head cap screws)* | 1 | 1 | **2** | Per slider (`×2`): captive locking screw inside `rack_lock` (`lock_thumb_cap` presses onto heads) |
+| **`M4 × 30 mm` fully-threaded SHCS** *(socket-head cap screws)* | 1 | 1 | **2** | Per slider (`×2`): `rack_lock` drive screw (head pressed flush into `lock_thumb_cap`, tip carries captured `M4` hex nut) |
+| **`M4` hex nuts** *(DIN 934, `3.2 mm` tall)* | 1 | 1 | **2** | Per slider (`×2`): fixed flush to the tip of `M4 × 30 mm` SHCS (tiny drop of superglue/threadlocker, or 2× thin jam nuts) inside `rack_lock`'s `9.0 mm` T-slot for positive lift |
 | **`M8 × 90 mm` hex-head bolts** | — | 2 | **2** | Rear only: main `table_clamp` drive screws (hex heads press into `clamp_knob`) |
 | **`1/4"-20 UNC × 3/8"` bolt** *(or D-ring screw)* | 1 | 1 | **2** | Per camera (`×2`): fastens `camera_cradle` straight into Uneekor's factory bracket |
 | **`#8 × 1"` (or `3/4"`) pan/washer-head wood screws** | 4 | — | **4** | Side only: fastens `rail_wall` into 3/4" OSB (`Ø 4.8 mm` thru / `Ø 9.6 mm` flat cbore) |
@@ -147,7 +148,7 @@ flowchart TB
 
    ![Phase 1E Rear Riser Inserts](docs/images/05e_phase1_riser_inserts.png)
 
-6. **Press-fit all `lock_thumb_cap` knobs (`6×` total):** Seat `1× M4 × 25 mm` SHCS head (per slider, `2×` total) and `4× M4 × 16 mm` SHCS heads (rear riser height locks, `4×` total) squarely into the `Ø 7.05 mm` press-fit pocket at the top of `lock_thumb_cap` (`20 mm` knurled caps) using pliers or a soft-jaw vise wrapped in cloth.
+6. **Press-fit all `lock_thumb_cap` knobs (`6×` total):** Press `1× M4 × 30 mm` fully-threaded SHCS head (per slider, `2×` total) and `4× M4 × 16 mm` SHCS heads (rear riser height locks, `4×` total) **head-first into the wide `Ø 7.05 mm` pocket** of `lock_thumb_cap` (`20 mm` knurled caps) so the threaded shank exits straight out the open pocket face (`0 mm` wasted collar under the screw head) using pliers or a soft-jaw vise wrapped in cloth. The `Ø 4.4 mm` opposite hole gives `3 mm` hex-key access.
 
    ![Phase 1F Thumb-Cap Press-Fit Assembly](docs/images/05f_phase1_thumb_caps.png)
 
@@ -161,14 +162,16 @@ Build both slider sub-assemblies identically (`rail_wall` for Side Wall, `rail_t
 
 1. **Attach one `end_stop`:** Fasten one `end_stop` onto **one end only** of `rail_wall` / `rail_table` using `2× M3 × 10 mm` SHCS *(tip: on already-printed rails with `5.5 mm` blind end pockets, place `1–2× M3` flat washers under the head — or use `M3 × 8 mm` SHCS — so the tip does not bottom out on the pocket floor; tighten snug)*.
 2. **Thread the gib preload screws partially:** Screw `3× M3 × 10 mm` screws into the `3` bottom `carriage` jaw inserts until tips protrude ~`1 mm` inside the gib channel. Back them flush for easy sliding.
-3. **Load `gib` & slide `carriage` onto the rail:**
+3. **Install `rack_lock` zero-backlash pawl *(before sliding `carriage` onto the rail)*:**
+   - With `carriage` **off** the rail, thread the `M4 × 30 mm` fully-threaded SHCS (with `lock_thumb_cap` pressed flush onto its head) down through the top M4 carriage bridge insert until ~`10 mm` of screw protrudes inside the open pawl pocket.
+   - Thread **`1× M4` hex nut** flush onto the very bottom tip of the screw with a tiny drop of superglue or threadlocker on the last `3 mm` of thread *(or jam `2×` thin `2.2 mm` M4 jam nuts together)* so the nut spins *with* the screw instead of unscrewing off the tip. Let the glue set (~1 min).
+   - Hold `rack_lock` (`3` teeth pointing **down**, open `9.0 mm` T-slot facing **forward** away from the wall/table) and push it straight forward from the back (rail side) of `carriage` so the open T-slot hooks cleanly over the hanging `M4` screw and captured nut.
+   - Turn the red cap counter-clockwise (`~6` turns) to **positively lift** `rack_lock` clear (`4.5 mm` lift) before sliding the carriage onto the rail.
+4. **Load `gib` & slide `carriage` onto the rail:**
    - Orient `gib` so its **tapered 45° bevel matches the rail's lower dovetail flank** and its **`3×` screw dimples face DOWN** toward the `3` M3 preload screws.
-   - Slide `carriage` + `gib` together onto the open end of the rail until centered near the `0` scale mark.
+   - With `rack_lock` still lifted/unlocked, slide `carriage` + `gib` together onto the open end of the rail until centered near the `0` scale mark (once on the rail, `rack_lock` is 100% captured on all sides).
    - Tighten the `3× M3` gib screws **in tiny alternate turns** until all side-to-side/rocking wobble disappears while the carriage still glides smoothly by hand.
-4. **Install `rack_lock` zero-backlash pawl:**
-   - Hold `rack_lock` (`3` teeth pointing **down** toward the rail teeth, open T-slot facing **forward** away from wall/table) inside the carriage's guided front pawl pocket.
-   - Thread the `M4 × 25 mm` SHCS (with `lock_thumb_cap` pressed on) down through the top M4 carriage bridge insert while sliding the screw's cylindrical socket head sideways into `rack_lock`'s upper T-slot.
-   - Verify turning the red cap counter-clockwise **positively lifts** `rack_lock` clear (`4.5 mm` lift) of the rail teeth, and turning clockwise **wedges** all `3` pawl teeth tightly into rack tooth spaces. Leave lifted/unlocked while installing the pinion.
+   - Test locking: turning the red cap clockwise **wedges** all `3` pawl teeth tightly into rack tooth spaces; turning counter-clockwise **positively lifts** them `1.65 mm` clear of the rack tips. Leave lifted/unlocked while installing the pinion.
 5. **Drop in `pinion_knob` & retain:**
    - With `rack_lock` lifted, insert `pinion_knob` gear-first straight into the front `Ø 31.0 mm` bore so its `18T` involute teeth mesh smoothly with the lower rack teeth and its `30.6 mm` cylindrical journal seats in the bore.
    - Install `1× M3 × 10 mm` screw + `1× M3` wide fender washer into the front retainer boss above the bore so the washer overlaps the knob's `35.0 mm` retaining rim (`< 0.5 mm` axial float, free rotation).

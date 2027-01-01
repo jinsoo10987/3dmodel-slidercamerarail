@@ -64,7 +64,7 @@ Every part is modelled flat on `Z = 0` in its **support-free** print orientation
 | `carriage` | 1 | 1 | `63.10 × 82.00 × 76.00` | PLA | Captive 45° dovetail saddle + USB strain-relief loop |
 | `gib` | 1 | 1 | `74.00 × 7.00 × 10.60` | PLA | 45° preload bar with 3× M3 screw dimples |
 | `pinion_knob` | 1 | 1 | `35.00 × 35.00 × 29.50` | PLA | 18-tooth drop-in pinion (`84.8 mm/turn`) + fluted knob |
-| `rack_lock` | 1 | 1 | `13.80 × 27.48 × 20.00` | PLA or PETG | 3-tooth zero-backlash wedge pawl |
+| `rack_lock` | 1 | 1 | `13.80 × 37.48 × 20.00` | PLA or PETG | 3-tooth zero-backlash wedge pawl (`9.0 mm` M4-nut T-slot) |
 | `lock_thumb_cap` | 1 | 5 | `19.81 × 20.00 × 12.00` | PLA | Press-fit M4 SHCS cap (`1` pawl + `4` rear height locks) |
 | `end_stop` | 2 | 2 | `16.00 × 62.00 × 9.00` | PLA | Symmetric cap (fits both rail ends) + cable tie slot |
 | `pan_tilt` | 1 | 1 | `38.00 × 47.00 × 38.50` | PLA | Gusseted `±15°` 2-axis L-knuckle (`10 mm` cheek for `M4 × 8 mm` inserts) |
@@ -93,7 +93,7 @@ Every part is modelled flat on `Z = 0` in its **support-free** print orientation
 | 8 | `M3 × 10 mm` SHCS | `4` for `end_stop` (2/side; use washer or `M3 × 8` on blind rail ends), `3` for `gib` preload, `1` for pinion retainer |
 | 1 | `M3` wide/fender washer (`Ø 9–12 mm`) | Retains `pinion_knob` in front carriage bore |
 | 5 | **M4** brass heat-set inserts (`Kadrick M4 × 8 mm`, `Ø 5.5 mm` OD; `Ø 5.1 × 8.5 mm` pocket) | `1` in `carriage` pawl bridge, `2` in `carriage` pan shelf, `2` in `pan_tilt` `-X` cheek |
-| 1 | `M4 × 25 mm` socket-head cap screw (SHCS) | `rack_lock` captive locking screw (presses into `lock_thumb_cap`) |
+| 1 | `M4 × 30 mm` fully-threaded SHCS + `1 × M4` hex nut | `rack_lock` drive screw (head pressed flush into `lock_thumb_cap`, M4 nut glued/jammed on bottom tip inside pawl T-slot) |
 | 4 | `M4 × 12 mm` SHCS + `4 × M4` washers | `pan_tilt` & `camera_cradle` pivots and `±15°` arc locks |
 | 1 | `1/4"-20 UNC × 3/8"` bolt *(or camera D-ring thumbscrew)* | Bolts `camera_cradle` directly into Uneekor's factory camera bracket |
 
@@ -124,8 +124,8 @@ Every part is modelled flat on `Z = 0` in its **support-free** print orientation
 1. **Verify `# UNVERIFIED` dimensions with calipers first:** Check your Uneekor `1/4"-20` bracket thickness and thread depth (`CAM_BRACKET_T`, `CAM_CRADLE_MOUNT_WALL` in [`params.py`](params.py)) so the `1/4"-20` bolt engages ~4–5 mm of thread without bottoming out against the aluminum camera housing.
 2. **Install heat-set inserts square** using a soldering iron before assembling the carriage, clamps, and risers.
 3. **Assemble each slider:**
+   - Before sliding `carriage` onto the rail, press the `M4 × 30 mm` fully-threaded SHCS head flush into the wide pocket of `lock_thumb_cap`, thread it down through the carriage's top M4 insert, fix `1 × M4` hex nut flush on the bottom tip (drop of superglue/threadlocker), slide `rack_lock` in from the back of the carriage so its `9.0 mm` T-slot hooks over the nut, and unscrew to lift the pawl clear.
    - Slide `gib` into the lower `carriage` jaw, engage the 3 × M3 preload screws into the gib dimples, and slide the carriage onto the rail. Adjust the 3 M3 screws evenly until sliding play is zero without binding.
-   - Insert `rack_lock` up into its carriage slot, drop the `M4 × 25 mm` screw through the top M4 insert so its head captures in the pawl T-slot, and press `lock_thumb_cap` onto the screw head.
    - Drop `pinion_knob` into the front bore and retain with the M3 screw + fender washer. Screw an `end_stop` onto each end of the rail.
 4. **Orient & wire the cameras:**
    - Bolt each camera into `camera_cradle` so it sits **rolled 90° to the left** (portrait orientation per the Uneekor guide). Keep the cradle's anti-twist rails behind the front lens plane so the `165°` fisheye FOV stays clear.

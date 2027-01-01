@@ -185,7 +185,7 @@ PINION_KNOB_H = 9.0                            # fluted grip extending past rim
 PINION_RETAIN_R = 0.5 * PINION_KNOB_RIM_D + 3.8  # 21.3 mm above pinion center
 PINION_RETAIN_WASHER_D = 12.0                  # M3 fender washer / printed cap
 
-# Rack-lock 3-tooth pawl & vertical captive thumbscrew
+# Rack-lock 3-tooth pawl & vertical captive thumbscrew (M4 x 30 mm SHCS + glued/jammed M4 hex nut)
 # Centered at 5 * RACK_PITCH so at slide_x = k * RACK_PITCH pawl teeth land dead-center in rack spaces
 PAWL_X = 5.0 * RACK_PITCH                      # 23.5619 mm
 PAWL_WIDTH = PAWL_TEETH * RACK_PITCH - 0.34    # 13.80 mm
@@ -193,9 +193,14 @@ PAWL_SLOT_WIDTH = PAWL_WIDTH + 2.0 * 0.20      # 14.20 mm tight guide slot
 PAWL_GEAR_Y_MIN = RAIL_BACK_T + 0.5            # 6.5 mm
 PAWL_GEAR_Y_MAX = PAWL_GEAR_Y_MIN + PINION_FACE_WIDTH  # 15.5 mm
 PAWL_FRONT_Y_MAX = 26.5                        # nose projecting through front slot
-PAWL_TOP_Z_LOCKED = 8.0
-PAWL_LIFT_TRAVEL = 4.5                         # vertical lift to clear 3.375 mm teeth
+PAWL_REAR_TOP_Z_LOCKED = 15.0                  # rear toothed section clears rail upper beam (+20 mm) at +4.5 mm lift
+PAWL_TOP_Z_LOCKED = 18.0                       # forward nose top (45-deg ramp from +15.0 -> +18.0 in front of rail)
+PAWL_LIFT_TRAVEL = 4.5                         # vertical lift to clear 3.375 mm teeth (+1.65 mm tip clearance)
+PAWL_POCKET_TOP_Z = 23.5                       # carriage pawl pocket ceiling (1.0 mm clear above unlocked pawl; 14.5 mm top bridge)
 PAWL_SCREW_Y = 21.5                            # in front of rail (Y > 16.0)
+PAWL_SHANK_NECK_H = 2.8                        # upper retention lip above captured M4 nut (Z_locked = +15.2..+18.0)
+PAWL_NUT_POCKET_W = 9.0                        # clears 8.08 mm across-corners M4 hex nut for free rotation
+PAWL_NUT_POCKET_H = 4.6                        # fits 3.2 mm standard M4 hex nut (or 2x 2.2 mm thin jam nuts)
 
 LOCK_THUMB_CAP_D = 20.0
 LOCK_THUMB_CAP_H = 12.0

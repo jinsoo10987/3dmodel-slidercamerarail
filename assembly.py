@@ -103,7 +103,7 @@ def _get_slider_and_head_parts(
         .translate((pinion_x_wall, params.PINION_GEAR_Y_MIN, params.PINION_CENTER_Z))
     )
 
-    # 6. Rack lock pawl & thumbscrew cap
+    # 6. Rack lock pawl & flush-bottom M4x30 thumbscrew cap (open Ø 7.05 mm head pocket faces DOWN)
     lift_z = 0.0 if locked else params.PAWL_LIFT_TRAVEL
     rack_lock = (
         make_rack_lock()
@@ -111,8 +111,16 @@ def _get_slider_and_head_parts(
         .rotate((0.0, 0.0, 0.0), (0.0, 0.0, 1.0), 180.0)
         .translate((slide_x + params.PAWL_X, params.PAWL_GEAR_Y_MIN, lift_z))
     )
-    lock_thumb_cap = make_lock_thumb_cap().translate(
-        (slide_x + params.PAWL_X, params.PAWL_SCREW_Y, params.CARRIAGE_TOP_Z + 2.0 + lift_z)
+    lock_thumb_cap = (
+        make_lock_thumb_cap()
+        .rotate((0.0, 0.0, 0.0), (1.0, 0.0, 0.0), 180.0)
+        .translate(
+            (
+                slide_x + params.PAWL_X,
+                params.PAWL_SCREW_Y,
+                params.CARRIAGE_TOP_Z + 2.4 + lift_z + params.LOCK_THUMB_CAP_H,
+            )
+        )
     )
 
     # 7. Pan/tilt L-knuckle

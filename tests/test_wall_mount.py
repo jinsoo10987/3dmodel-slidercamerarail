@@ -125,6 +125,52 @@ class TestWallSliderMount(unittest.TestCase):
                             f"slide_x={slide_x:.1f}, pan={pan_deg}, tilt={tilt_deg}",
                         )
 
+    def test_rack_lock_m4x30_and_captured_nut_stackup(self) -> None:
+        """Verify M4x30 SHCS + captured M4 hex nut reaches pawl T-slot cleanly in locked & unlocked poses."""
+        screw_len = 30.0
+        nut_ac = params.M4_NUT_AF / math.cos(math.radians(30.0))  # 8.083 mm across corners
+        self.assertGreaterEqual(
+            params.PAWL_NUT_POCKET_W,
+            nut_ac + 0.6,
+            "Pawl nut pocket too narrow for free M4 hex nut rotation",
+        )
+        self.assertGreaterEqual(
+            params.PAWL_NUT_POCKET_H,
+            params.M4_NUT_H + 0.8,
+            "Pawl nut pocket too short for M4 hex nut",
+        )
+
+        # Nut pocket vertical bounds when locked
+        nut_ceil_locked = params.PAWL_TOP_Z_LOCKED - params.PAWL_SHANK_NECK_H
+        nut_floor_locked = nut_ceil_locked - params.PAWL_NUT_POCKET_H
+        # Locked: nut glued flush to screw tip bears down on nut_floor_locked
+        head_bot_locked = nut_floor_locked + screw_len
+        self.assertGreaterEqual(
+            head_bot_locked,
+            params.CARRIAGE_TOP_Z + 1.5,
+            "M4x30 screw head bottoms out on carriage before locking pawl",
+        )
+        # Unlocked: top of nut bears up on nut_ceil_locked + PAWL_LIFT_TRAVEL
+        nut_bot_unlocked = (nut_ceil_locked + params.PAWL_LIFT_TRAVEL) - params.M4_NUT_H
+        head_bot_unlocked = nut_bot_unlocked + screw_len
+        insert_bot = params.CARRIAGE_TOP_Z - params.M4_INSERT_DEPTH
+        self.assertLessEqual(nut_bot_unlocked, insert_bot - 5.0, "M4x30 loses brass insert engagement when lifted")
+        self.assertGreater(head_bot_unlocked, params.CARRIAGE_TOP_Z)
+        # Carriage top bridge must house full M4 insert with solid backing below
+        self.assertGreaterEqual(
+            params.CARRIAGE_TOP_Z - params.PAWL_POCKET_TOP_Z,
+            params.M4_INSERT_DEPTH + 2.0,
+        )
+        # Unlocked pawl must clear both carriage pocket ceiling and rail upper dovetail beam (+20 mm)
+        self.assertLessEqual(
+            params.PAWL_TOP_Z_LOCKED + params.PAWL_LIFT_TRAVEL,
+            params.PAWL_POCKET_TOP_Z - 0.5,
+        )
+        self.assertLessEqual(
+            params.PAWL_REAR_TOP_Z_LOCKED + params.PAWL_LIFT_TRAVEL,
+            params.RAIL_POCKET_HALF_H - 0.4,
+        )
+
 
 if __name__ == "__main__":
     unittest.main()

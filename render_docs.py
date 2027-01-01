@@ -325,8 +325,9 @@ def render_02_carriage_exploded() -> Path:
     m3_es_screw = cq.Workplane("YZ").circle(1.6).extrude(10.0)
     m3_washer = cq.Workplane("XZ").circle(5.5).extrude(1.0)
     m3_pin_screw = cq.Workplane("XZ").circle(1.6).extrude(-10.0)
-    m4_pawl_screw = cq.Workplane("XY").circle(2.1).extrude(-25.0)
+    m4_pawl_screw = cq.Workplane("XY").circle(2.1).extrude(-30.0)
     m4_pawl_head = cq.Workplane("XY").circle(3.5).extrude(4.0)
+    m4_pawl_nut = cq.Workplane("XY").polygon(6, 8.08).extrude(3.2)
 
     items = [
         (parts["rail_wall"], COLORS["charcoal"], 1.0),
@@ -342,6 +343,7 @@ def render_02_carriage_exploded() -> Path:
         (m3_washer.translate((params.PINION_X, dy_car + dy_pin + 26.0, params.PINION_CENTER_Z + params.PINION_RETAIN_R)), COLORS["silver"], 1.0),
         (m4_pawl_screw.translate((params.PAWL_X, dy_car + params.PAWL_SCREW_Y, params.CARRIAGE_TOP_Z + dz_pawl + 24.0)), COLORS["silver"], 1.0),
         (m4_pawl_head.translate((params.PAWL_X, dy_car + params.PAWL_SCREW_Y, params.CARRIAGE_TOP_Z + dz_pawl + 24.0)), COLORS["silver"], 1.0),
+        (m4_pawl_nut.translate((params.PAWL_X, dy_car + params.PAWL_SCREW_Y, params.CARRIAGE_TOP_Z + dz_pawl - 6.0)), COLORS["silver"], 1.0),
     ]
     # 3 x M3 gib preload screws under gib
     for gx in (-24.0, 0.0, 24.0):
@@ -374,8 +376,8 @@ def render_02_carriage_exploded() -> Path:
     _callout(ax, proj, (0.0, dy_car + 8.0, -35.0 + dz_gib), (xlim[0] + 8, ylim[0] + 16), "gib + 3x M3x10 preload screws\n(adjust evenly for zero play)")
     _callout(ax, proj, (params.PINION_X, dy_car + dy_pin + 26.0, params.PINION_CENTER_Z + 12.0), (xlim[1] - 120, ylim[0] + 16), "pinion_knob (18T) + M3x10 screw\n+ M3 wide fender washer into M3 insert", ha="center")
     _callout(ax, proj, (-half_r - dx_es - 4.0, 10.5, -25.5), (xlim[1] - 6, ylim[0] + 54), "Left end_stop + 2x M3x10 SHCS\n(M3 inserts in rail ends)", ha="right")
-    _callout(ax, proj, (params.PAWL_X, dy_car + params.PAWL_SCREW_Y, 12.0 + dz_pawl), (xlim[1] - 6, ylim[1] - 58), "rack_lock 3-tooth pawl\n(captures M4x25 SHCS in T-slot)", ha="right")
-    _callout(ax, proj, (params.PAWL_X, dy_car + params.PAWL_SCREW_Y, params.CARRIAGE_TOP_Z + dz_pawl + dz_cap + 6.0), (xlim[1] - 6, ylim[1] - 18), "lock_thumb_cap (press-fit onto M4x25 head)\nthreads into M4 carriage bridge insert", ha="right")
+    _callout(ax, proj, (params.PAWL_X, dy_car + params.PAWL_SCREW_Y, 16.0 + dz_pawl), (xlim[1] - 6, ylim[1] - 58), "rack_lock 3-tooth pawl\n(9.0 mm T-slot captures M4 hex nut on screw tip)", ha="right")
+    _callout(ax, proj, (params.PAWL_X, dy_car + params.PAWL_SCREW_Y, params.CARRIAGE_TOP_Z + dz_pawl + dz_cap + 6.0), (xlim[1] - 6, ylim[1] - 18), "lock_thumb_cap (flush-pressed on M4x30 head)\nthreads into M4 carriage bridge insert", ha="right")
 
     fig.tight_layout()
     out = DOCS_IMG_DIR / "02_carriage_exploded.png"
@@ -1175,32 +1177,33 @@ def render_05f_phase1_thumb_caps() -> Path:
     arrow_style = {"color": "#b45309", "linestyle": "-", "linewidth": 1.6, "alpha": 0.9}
 
     # Panel 1: 3D press-fit context (at azim=210, +X is screen-left, -X is screen-right!)
+    # Insert SHCS head-first into the open Ø 7.05 mm top pocket so the shank exits straight out the open face.
     cap_left = make_lock_thumb_cap().translate((24.0, 0.0, 0.0))
     cap_right = make_lock_thumb_cap().translate((-24.0, 0.0, 0.0))
 
-    shcs25_head = cq.Workplane("XY").circle(3.5).extrude(4.0).translate((24.0, 0.0, 26.0 + 12.0))
-    shcs25_shaft = cq.Workplane("XY").circle(2.0).extrude(25.0).translate((24.0, 0.0, 1.0 + 12.0))
-    shcs16_head = cq.Workplane("XY").circle(3.5).extrude(4.0).translate((-24.0, 0.0, 26.0 + 12.0))
-    shcs16_shaft = cq.Workplane("XY").circle(2.0).extrude(16.0).translate((-24.0, 0.0, 10.0 + 12.0))
+    shcs30_head = cq.Workplane("XY").circle(3.5).extrude(4.0).translate((24.0, 0.0, 18.0))
+    shcs30_shaft = cq.Workplane("XY").circle(2.0).extrude(30.0).translate((24.0, 0.0, 22.0))
+    shcs16_head = cq.Workplane("XY").circle(3.5).extrude(4.0).translate((-24.0, 0.0, 18.0))
+    shcs16_shaft = cq.Workplane("XY").circle(2.0).extrude(16.0).translate((-24.0, 0.0, 22.0))
 
     items_3d = [
         (cap_left, COLORS["red"], 1.0),
         (cap_right, COLORS["red"], 1.0),
-        (shcs25_head, COLORS["silver"], 1.0),
-        (shcs25_shaft, COLORS["silver"], 1.0),
+        (shcs30_head, COLORS["silver"], 1.0),
+        (shcs30_shaft, COLORS["silver"], 1.0),
         (shcs16_head, COLORS["silver"], 1.0),
         (shcs16_shaft, COLORS["silver"], 1.0),
     ]
     lines_3d = [
-        ((24.0, 0.0, 44.0), (24.0, 0.0, 12.0), arrow_style),
-        ((-24.0, 0.0, 44.0), (-24.0, 0.0, 12.0), arrow_style),
+        ((24.0, 0.0, 22.0), (24.0, 0.0, 12.0), arrow_style),
+        ((-24.0, 0.0, 22.0), (-24.0, 0.0, 12.0), arrow_style),
     ]
     proj_3d, xlim_3d, ylim_3d = _render_scene(
         ax_3d, items_3d, azim_deg=210.0, elev_deg=24.0, xlim_pad=(28.0, 28.0), ylim_pad=(14.0, 18.0), extra_lines=lines_3d
     )
-    ax_3d.set_title("3D Press-Fit Direction (No Soldering Iron Needed)", fontsize=11.0, fontweight="bold", pad=8)
-    _callout(ax_3d, proj_3d, (24.0, 0.0, 40.0), (xlim_3d[0] + 4, ylim_3d[1] - 10), "Pawl Locks (2x total):\nM4 x 25 mm SHCS head\npressed flush into pocket")
-    _callout(ax_3d, proj_3d, (-24.0, 0.0, 40.0), (xlim_3d[1] - 4, ylim_3d[1] - 10), "Riser Locks (4x total):\nM4 x 16 mm SHCS head\npressed flush into pocket", ha="right")
+    ax_3d.set_title("3D Press-Fit Direction (Head-First Into Wide Pocket)", fontsize=11.0, fontweight="bold", pad=8)
+    _callout(ax_3d, proj_3d, (24.0, 0.0, 34.0), (xlim_3d[0] + 4, ylim_3d[1] - 10), "Pawl Locks (2x total):\nM4 x 30 mm fully-threaded SHCS\n(head pressed flush into pocket)")
+    _callout(ax_3d, proj_3d, (-24.0, 0.0, 30.0), (xlim_3d[1] - 4, ylim_3d[1] - 10), "Riser Locks (4x total):\nM4 x 16 mm SHCS\n(head pressed flush into pocket)", ha="right")
 
     # Panel 2: Direct Top-Down Pocket Face (azim=0, elev=-89.9)
     cap_top = make_lock_thumb_cap()

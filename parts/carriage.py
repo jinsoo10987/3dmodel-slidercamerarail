@@ -198,26 +198,27 @@ def make_carriage(**overrides) -> cq.Workplane:
     part = part.cut(retain_insert).cut(retain_screw_relief)
 
     # 6. Cut guided vertical pocket for `rack_lock.py` at Z_print = pawl_z_center
-    # Pawl occupies X_print (Y_wall) in [6.3, 26.8], Y_print (Z_wall) in [-20.0, +13.0] (includes 4.5 mm lift!),
-    # Z_print in [pawl_z_center - 7.1, pawl_z_center + 7.1]
+    # Pawl occupies X_print (Y_wall) in [6.3, 26.8], Y_print (Z_wall) in [-20.0, +23.5] (1.0 mm clear above +22.5 unlocked nose),
+    # Z_print in [pawl_z_center - 7.1, pawl_z_center + 7.1]; leaves 14.5 mm solid top bridge (Z = +23.5..+38.0) for M4x8 insert.
     half_slot = 0.5 * params.PAWL_SLOT_WIDTH  # 7.10 mm
+    pawl_top = params.PAWL_POCKET_TOP_Z       # +23.5 mm
     pawl_pocket = (
         cq.Workplane("XY")
         .workplane(offset=pawl_z_center - half_slot)
-        .center(0.5 * (6.2 + (params.PAWL_FRONT_Y_MAX + 0.35)), 0.5 * (-20.0 + 13.2))
-        .rect((params.PAWL_FRONT_Y_MAX + 0.35) - 6.2, 13.2 - (-20.0))
+        .center(0.5 * (6.2 + (params.PAWL_FRONT_Y_MAX + 0.35)), 0.5 * (-20.0 + pawl_top))
+        .rect((params.PAWL_FRONT_Y_MAX + 0.35) - 6.2, pawl_top - (-20.0))
         .extrude(params.PAWL_SLOT_WIDTH)
     )
     part = part.cut(pawl_pocket)
 
     # Vertical M4 thumbscrew hole + M4 heat-set insert pocket through top bridge at X_print = PAWL_SCREW_Y (21.5 mm)
-    # Axis is along Y_print (Z_wall) from Y = +13.0 up to y_top (+38.0)!
+    # Axis is along Y_print (Z_wall) from Y = +23.5 up to y_top (+38.0)!
     xz_top_plane = cq.Plane(origin=(0.0, y_top + 0.2, 0.0), xDir=(1.0, 0.0, 0.0), normal=(0.0, -1.0, 0.0))
     pawl_screw_thru = (
         cq.Workplane(xz_top_plane)
         .center(params.PAWL_SCREW_Y, pawl_z_center)
         .circle(0.5 * params.M4_CLEAR_D)
-        .extrude(y_top - 12.0)
+        .extrude(y_top - (pawl_top - 1.5))
     )
     pawl_screw_insert = (
         cq.Workplane(xz_top_plane)
