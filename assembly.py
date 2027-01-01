@@ -103,7 +103,8 @@ def _get_slider_and_head_parts(
         .translate((pinion_x_wall, params.PINION_GEAR_Y_MIN, params.PINION_CENTER_Z))
     )
 
-    # 6. Rack lock pawl & flush-bottom M4x30 thumbscrew cap (open Ø 7.05 mm head pocket faces DOWN)
+    # 6. Rack lock pawl & flush-bottom M4x30 thumbscrew cap (open Ø 7.05 x 3.5 mm pocket faces DOWN;
+    # 0.5 mm proud SHCS head sits ~0.45 mm clear above carriage top -> cap bottom at +38.95 mm locked)
     lift_z = 0.0 if locked else params.PAWL_LIFT_TRAVEL
     rack_lock = (
         make_rack_lock()
@@ -118,7 +119,7 @@ def _get_slider_and_head_parts(
             (
                 slide_x + params.PAWL_X,
                 params.PAWL_SCREW_Y,
-                params.CARRIAGE_TOP_Z + 2.4 + lift_z + params.LOCK_THUMB_CAP_H,
+                params.CARRIAGE_TOP_Z + 0.95 + lift_z + params.LOCK_THUMB_CAP_H,
             )
         )
     )

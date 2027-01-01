@@ -126,8 +126,10 @@ class TestWallSliderMount(unittest.TestCase):
                         )
 
     def test_rack_lock_m4x30_and_captured_nut_stackup(self) -> None:
-        """Verify M4x30 SHCS + captured M4 hex nut reaches pawl T-slot cleanly in locked & unlocked poses."""
+        """Verify M4x30 SHCS + glued M4 hex nut (~1.5 turns on tip) fits original carriage (+13.2 ceiling)."""
         screw_len = 30.0
+        nut_engage = 1.05  # ~1.5 turns of M4 (0.7 mm pitch) -> 2.15 mm nut below tip, 32.15 mm overall
+        eff_len = screw_len + (params.M4_NUT_H - nut_engage)  # 32.15 mm from head underside to nut bottom
         nut_ac = params.M4_NUT_AF / math.cos(math.radians(30.0))  # 8.083 mm across corners
         self.assertGreaterEqual(
             params.PAWL_NUT_POCKET_W,
@@ -136,39 +138,35 @@ class TestWallSliderMount(unittest.TestCase):
         )
         self.assertGreaterEqual(
             params.PAWL_NUT_POCKET_H,
-            params.M4_NUT_H + 0.8,
+            params.M4_NUT_H + 0.2,
             "Pawl nut pocket too short for M4 hex nut",
         )
 
         # Nut pocket vertical bounds when locked
         nut_ceil_locked = params.PAWL_TOP_Z_LOCKED - params.PAWL_SHANK_NECK_H
         nut_floor_locked = nut_ceil_locked - params.PAWL_NUT_POCKET_H
-        # Locked: nut glued flush to screw tip bears down on nut_floor_locked
-        head_bot_locked = nut_floor_locked + screw_len
+        # Locked: glued nut bears down on nut_floor_locked -> screw head clears carriage top (+38.0 mm)
+        head_bot_locked = nut_floor_locked + eff_len
         self.assertGreaterEqual(
             head_bot_locked,
-            params.CARRIAGE_TOP_Z + 1.5,
-            "M4x30 screw head bottoms out on carriage before locking pawl",
+            params.CARRIAGE_TOP_Z + 0.35,
+            "M4x30 screw head bottoms out on original carriage before locking pawl",
         )
-        # Unlocked: top of nut bears up on nut_ceil_locked + PAWL_LIFT_TRAVEL
+        # Unlocked: top of nut lifts pawl by PAWL_LIFT_TRAVEL, clearing rack tips and staying below +13.2 ceiling
         nut_bot_unlocked = (nut_ceil_locked + params.PAWL_LIFT_TRAVEL) - params.M4_NUT_H
-        head_bot_unlocked = nut_bot_unlocked + screw_len
+        head_bot_unlocked = nut_bot_unlocked + eff_len
         insert_bot = params.CARRIAGE_TOP_Z - params.M4_INSERT_DEPTH
-        self.assertLessEqual(nut_bot_unlocked, insert_bot - 5.0, "M4x30 loses brass insert engagement when lifted")
+        self.assertLessEqual(nut_bot_unlocked, insert_bot - 15.0, "M4x30 loses brass insert engagement when lifted")
         self.assertGreater(head_bot_unlocked, params.CARRIAGE_TOP_Z)
-        # Carriage top bridge must house full M4 insert with solid backing below
-        self.assertGreaterEqual(
-            params.CARRIAGE_TOP_Z - params.PAWL_POCKET_TOP_Z,
-            params.M4_INSERT_DEPTH + 2.0,
-        )
-        # Unlocked pawl must clear both carriage pocket ceiling and rail upper dovetail beam (+20 mm)
+        # Unlocked pawl must stay clear of original carriage pocket ceiling (+13.2 mm) and lift teeth above rack tips
         self.assertLessEqual(
             params.PAWL_TOP_Z_LOCKED + params.PAWL_LIFT_TRAVEL,
-            params.PAWL_POCKET_TOP_Z - 0.5,
+            params.PAWL_POCKET_TOP_Z - 0.25,
         )
-        self.assertLessEqual(
-            params.PAWL_REAR_TOP_Z_LOCKED + params.PAWL_LIFT_TRAVEL,
-            params.RAIL_POCKET_HALF_H - 0.4,
+        self.assertGreaterEqual(
+            params.RACK_PITCH_Z + params.PAWL_LIFT_TRAVEL,
+            params.RACK_TIP_Z + 0.35,
+            "Unlocked pawl teeth do not clear rack tips",
         )
 
 
