@@ -21,7 +21,6 @@ from pack_plates import (
     MULTIPLATE_GRID_COLS,
     MULTIPLATE_PITCH_X,
     MULTIPLATE_PITCH_Y,
-    PAWL_REPRINT_QUANTITIES,
     REAR_MOUNT_QUANTITIES,
     SIDE_MOUNT_QUANTITIES,
     TEST_COUPON_QUANTITIES,
@@ -79,13 +78,18 @@ class TestPlatePacking(unittest.TestCase):
             )
 
             # Check single-job side, rear, coupon, and TPU plates
+            self.assertNotIn("rack_lock", PART_BUILDERS)
+            self.assertEqual(SIDE_MOUNT_QUANTITIES["lock_thumb_cap"], 1)
+            self.assertEqual(REAR_MOUNT_QUANTITIES["lock_thumb_cap"], 1)
+            self.assertEqual(ALL_RIGID_QUANTITIES["lock_thumb_cap"], 2)
+            self.assertNotIn("rack_lock", ALL_RIGID_QUANTITIES)
+
             expected_single = {
                 "h2d_side_mount_plate.3mf": SIDE_MOUNT_QUANTITIES,
                 "h2d_rear_mount_plate.3mf": REAR_MOUNT_QUANTITIES,
                 "h2d_test_coupon_plate.3mf": TEST_COUPON_QUANTITIES,
                 "h2d_tpu_pads_plate.3mf": TPU_PAD_QUANTITIES,
                 "h2d_kadrick_reprint_plate.3mf": KADRICK_REPRINT_QUANTITIES,
-                "h2d_pawl_reprint_plate.3mf": PAWL_REPRINT_QUANTITIES,
             }
             for fname, expected_qty in expected_single.items():
                 self.assertIn(fname, exported)

@@ -1,9 +1,8 @@
 """Short 8-tooth rail calibration coupon for verifying fits before full print.
 
-Print this (~20 min) along with `gib.py` and `rack_lock.py` to test:
+Print this (~20 min) along with `gib.py` to test:
 1. Dovetail + gib sliding clearance (`params.CLEAR_SLIDE`).
-2. 3-tooth pawl engagement with the module-1.5 rack teeth.
-3. M3 (Ø 4.0 x 5.5 mm for Kadrick M3x5) and M4 (Ø 5.1 x 8.5 mm for Kadrick M4x8) heat-set insert test holes.
+2. M3 (Ø 4.0 x 5.5 mm for Kadrick M3x5) and M4 (Ø 5.1 x 8.5 mm for Kadrick M4x8) heat-set insert test holes.
 """
 
 from __future__ import annotations

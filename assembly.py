@@ -20,7 +20,7 @@ from parts.end_stop import make_end_stop
 from parts.carriage import make_carriage
 from parts.gib import make_gib
 from parts.pinion_knob import make_pinion_knob
-from parts.rack_lock import make_rack_lock, make_lock_thumb_cap
+from parts.rack_lock import make_lock_thumb_cap
 from parts.pan_tilt import make_pan_tilt
 from parts.camera_cradle import make_camera_cradle
 from parts.table_clamp import (
@@ -103,25 +103,14 @@ def _get_slider_and_head_parts(
         .translate((pinion_x_wall, params.PINION_GEAR_Y_MIN, params.PINION_CENTER_Z))
     )
 
-    # 6. Rack lock pawl & flush-bottom M4x30 thumbscrew cap (open Ø 7.05 x 3.5 mm pocket faces DOWN;
-    # 0.5 mm proud SHCS head sits ~0.45 mm clear above carriage top -> cap bottom at +38.95 mm locked)
-    lift_z = 0.0 if locked else params.PAWL_LIFT_TRAVEL
-    rack_lock = (
-        make_rack_lock()
-        .rotate((0.0, 0.0, 0.0), (1.0, 0.0, 0.0), 90.0)
-        .rotate((0.0, 0.0, 0.0), (0.0, 0.0, 1.0), 180.0)
-        .translate((slide_x + params.PAWL_X, params.PAWL_GEAR_Y_MIN, lift_z))
-    )
-    lock_thumb_cap = (
-        make_lock_thumb_cap()
-        .rotate((0.0, 0.0, 0.0), (1.0, 0.0, 0.0), 180.0)
-        .translate(
-            (
-                slide_x + params.PAWL_X,
-                params.PAWL_SCREW_Y,
-                params.CARRIAGE_TOP_Z + 0.95 + lift_z + params.LOCK_THUMB_CAP_H,
-            )
-        )
+    # 6. Direct M4 x 80 mm slide-lock thumbscrew cap (no 3-tooth pawl; M4 x 80 mm SHCS pressed
+    # shank-first through Ø 4.4 mm bore so the Ø 7.05 x 3.5 mm head pocket faces +Z_wall).
+    # Tip meets carriage lower pocket floor (-20.0 mm) -> cap bottom at -20 + 80 - 8.5 = +51.5 mm locked.
+    lift_z = 0.0 if locked else params.SLIDE_LOCK_LIFT_TRAVEL
+    cap_collar_h = params.LOCK_THUMB_CAP_H - params.LOCK_THUMB_CAP_HEAD_DEPTH  # 8.5 mm
+    cap_z0 = params.SLIDE_LOCK_POCKET_FLOOR_Z + params.SLIDE_LOCK_SCREW_LEN - cap_collar_h + lift_z
+    lock_thumb_cap = make_lock_thumb_cap().translate(
+        (slide_x + params.PAWL_X, params.PAWL_SCREW_Y, cap_z0)
     )
 
     # 7. Pan/tilt L-knuckle
@@ -147,7 +136,6 @@ def _get_slider_and_head_parts(
         "carriage": carriage,
         "gib": gib,
         "pinion_knob": pinion_knob,
-        "rack_lock": rack_lock,
         "lock_thumb_cap": lock_thumb_cap,
         "pan_tilt": pan_tilt,
         "camera_cradle": camera_cradle,
@@ -243,21 +231,123 @@ def get_table_mounted_parts(
         )
         active_zs = (-38.0, 2.0) if rail_height >= 21.0 else (-72.0, -38.0)
 
-    # Rotate +90 around X so the open M4 head pocket (Z_p=12) faces -Y_table toward the riser slot;
-    # sits at Y = 36.8 .. 48.8 mm (0.3 mm clear of riser front face, 2.7 mm clear behind rail_table at 51.5 mm).
-    lock_cap_y = params.CLAMP_SPINE_OUT_Y + params.RISER_BAR_T + params.LOCK_THUMB_CAP_H + 0.3
-    height_cap_base = make_lock_thumb_cap().rotate((0.0, 0.0, 0.0), (1.0, 0.0, 0.0), 90.0)
-
     for side, cx in (("left", -params.RISER_OUTER_X), ("right", params.RISER_OUTER_X)):
         mounted[f"table_clamp_{side}"] = clamp_base.translate((cx, 0.0, 0.0))
         mounted[f"clamp_pad_{side}"] = top_pad_base.translate((cx, 0.0, 0.0))
         mounted[f"clamp_swivel_{side}"] = swivel_base.translate((cx, 0.0, 0.0))
         mounted[f"clamp_knob_{side}"] = knob_base.translate((cx, 0.0, 0.0))
         mounted[f"riser_{side}"] = riser_base.translate((cx, 0.0, 0.0))
-        for idx, z_ins in enumerate(active_zs):
-            mounted[f"riser_lock_cap_{side}_{idx}"] = height_cap_base.translate((cx, lock_cap_y, z_ins))
 
     return mounted
+
+
+def _make_annular_disc_y(od: float, id_: float, thick: float) -> cq.Workplane:
+    """Build an annular washer ring aligned along +Y (Y in [0, thick], centered at X=0, Z=0)."""
+    return (
+        cq.Workplane("XY")
+        .circle(0.5 * od)
+        .circle(0.5 * id_)
+        .extrude(thick)
+        .rotate((0.0, 0.0, 0.0), (1.0, 0.0, 0.0), -90.0)
+    )
+
+
+def _make_shcs_y(shank_d: float, shank_len: float, head_d: float, head_h: float) -> cq.Workplane:
+    """Build a socket-head cap screw oriented along -Y with head base at Y = 0 (head in [0, head_h])."""
+    shank = (
+        cq.Workplane("XY")
+        .workplane(offset=-shank_len)
+        .circle(0.5 * shank_d)
+        .extrude(shank_len + 0.05)
+    )
+    head = cq.Workplane("XY").circle(0.5 * head_d).extrude(head_h)
+    return shank.union(head).rotate((0.0, 0.0, 0.0), (1.0, 0.0, 0.0), -90.0)
+
+
+def get_wall_fastener_solids(
+    slide_x: float = 0.0,
+    locked: bool = True,
+) -> dict[str, cq.Workplane]:
+    """Build 3D reference solids for the M4x80 slide-lock screw and flipped Teks pinion retainer."""
+    lift_z = 0.0 if locked else params.SLIDE_LOCK_LIFT_TRAVEL
+
+    # 1. M4 x 80 mm fully-threaded SHCS for slide lock (tip clears -20.0 mm floor by 0.05 mm)
+    z_tip = params.SLIDE_LOCK_POCKET_FLOOR_Z + 0.05 + lift_z
+    z_head_bot = params.SLIDE_LOCK_POCKET_FLOOR_Z + params.SLIDE_LOCK_SCREW_LEN + 0.02 + lift_z
+    m4_80_shank = (
+        cq.Workplane("XY")
+        .workplane(offset=z_tip)
+        .circle(2.0)
+        .extrude(z_head_bot - z_tip + 0.05)
+    )
+    m4_80_head = cq.Workplane("XY").workplane(offset=z_head_bot).circle(3.5).extrude(4.0)
+    slide_lock_m4x80 = m4_80_shank.union(m4_80_head).translate((slide_x + params.PAWL_X, params.PAWL_SCREW_Y, 0.0))
+
+    # 2. Flipped Teks 5/8" Bonded Sealing Washer + M3 x 10 mm SHCS on pinion_knob retainer boss
+    # Steel backing sits inward (facing -Y toward boss & pinion rim); EPDM rubber faces +Y under M3 head.
+    pin_x = slide_x + params.PINION_X
+    pin_z_screw = params.PINION_CENTER_Z + params.PINION_RETAIN_R
+    pin_z_washer = pin_z_screw + params.PINION_TEKS_RADIAL_SHIFT
+    y_steel0 = params.PINION_RETAIN_BOSS_Y + 0.02
+    y_rubber0 = y_steel0 + params.TEKS_WASHER_STEEL_T
+    y_head0 = y_rubber0 + params.TEKS_WASHER_RUBBER_T + 0.02
+
+    pinion_teks_steel = _make_annular_disc_y(
+        params.TEKS_WASHER_OD, params.TEKS_WASHER_ID, params.TEKS_WASHER_STEEL_T
+    ).translate((pin_x, y_steel0, pin_z_washer))
+    pinion_teks_rubber = _make_annular_disc_y(
+        params.TEKS_WASHER_OD, params.TEKS_WASHER_ID, params.TEKS_WASHER_RUBBER_T
+    ).translate((pin_x, y_rubber0, pin_z_washer))
+    pinion_m3x10 = _make_shcs_y(
+        3.0, params.PINION_RETAIN_SCREW_LEN, 5.5, 3.0
+    ).translate((pin_x, y_head0, pin_z_screw))
+
+    return {
+        "slide_lock_m4x80": slide_lock_m4x80,
+        "pinion_teks_washer_steel": pinion_teks_steel,
+        "pinion_teks_washer_rubber": pinion_teks_rubber,
+        "pinion_m3x10": pinion_m3x10,
+    }
+
+
+def get_table_fastener_solids(
+    slide_x: float = 0.0,
+    rail_height: float = params.TABLE_RISER_DEFAULT_Z,
+    locked: bool = True,
+) -> dict[str, cq.Workplane]:
+    """Build 3D reference solids for the rear carriage fasteners + 4x riser M4x25 + Teks 5/8\" washers."""
+    rail_offset = (0.0, params.RISER_RAIL_BACK_Y, rail_height)
+    fasteners = {
+        k: wp.translate(rail_offset)
+        for k, wp in get_wall_fastener_solids(slide_x=slide_x, locked=locked).items()
+    }
+
+    if rail_height < -55.0:
+        active_zs = (-72.0, -38.0) if rail_height <= -91.0 else (-38.0, 2.0)
+    else:
+        active_zs = (-38.0, 2.0) if rail_height >= 21.0 else (-72.0, -38.0)
+
+    # Normal orientation on riser: EPDM rubber faces -Y against riser outer face (+36.5 mm);
+    # galvanized steel backing faces +Y under the M4 x 25 mm SHCS head.
+    y_rubber0 = params.CLAMP_SPINE_OUT_Y + params.RISER_BAR_T + 0.02  # 36.52 mm
+    y_steel0 = y_rubber0 + params.TEKS_WASHER_RUBBER_T                # 38.42 mm
+    y_head0 = y_steel0 + params.TEKS_WASHER_STEEL_T + 0.02            # 39.34 mm
+
+    rubber_base = _make_annular_disc_y(
+        params.TEKS_WASHER_OD, params.TEKS_WASHER_ID, params.TEKS_WASHER_RUBBER_T
+    )
+    steel_base = _make_annular_disc_y(
+        params.TEKS_WASHER_OD, params.TEKS_WASHER_ID, params.TEKS_WASHER_STEEL_T
+    )
+    m4_25_base = _make_shcs_y(4.0, params.RISER_LOCK_SCREW_LEN, 7.0, 4.0)
+
+    for side, cx in (("left", -params.RISER_OUTER_X), ("right", params.RISER_OUTER_X)):
+        for idx, z_ins in enumerate(active_zs):
+            fasteners[f"riser_teks_rubber_{side}_{idx}"] = rubber_base.translate((cx, y_rubber0, z_ins))
+            fasteners[f"riser_teks_steel_{side}_{idx}"] = steel_base.translate((cx, y_steel0, z_ins))
+            fasteners[f"riser_m4x25_{side}_{idx}"] = m4_25_base.translate((cx, y_head0, z_ins))
+
+    return fasteners
 
 
 def get_camera_reference_solids(
@@ -387,7 +477,6 @@ def make_wall_assembly(
         "carriage": cq.Color(0.18, 0.48, 0.78, 1.0),
         "gib": cq.Color(0.90, 0.72, 0.15, 1.0),
         "pinion_knob": cq.Color(0.88, 0.38, 0.14, 1.0),
-        "rack_lock": cq.Color(0.82, 0.20, 0.22, 1.0),
         "lock_thumb_cap": cq.Color(0.82, 0.20, 0.22, 1.0),
         "pan_tilt": cq.Color(0.25, 0.62, 0.45, 1.0),
         "camera_cradle": cq.Color(0.32, 0.72, 0.55, 1.0),
@@ -408,6 +497,10 @@ def make_wall_assembly(
         assy.add(refs["camera_body"], name="ref_swing_optix_body", color=cq.Color(0.12, 0.12, 0.12, 0.75))
         assy.add(refs["fisheye_lens"], name="ref_fisheye_lens", color=cq.Color(0.15, 0.15, 0.18, 0.75))
         assy.add(refs["usb_clearance_box"], name="ref_usb_50mm_clearance", color=cq.Color(0.2, 0.8, 1.0, 0.20))
+        fasteners = get_wall_fastener_solids(slide_x=slide_x, locked=locked)
+        for fname, fwp in fasteners.items():
+            fcol = cq.Color(0.14, 0.14, 0.16, 1.0) if "rubber" in fname else cq.Color(0.72, 0.74, 0.78, 1.0)
+            assy.add(fwp, name=f"ref_{fname}", color=fcol)
 
     return assy
 
@@ -431,7 +524,6 @@ def make_table_assembly(
         "carriage": cq.Color(0.18, 0.48, 0.78, 1.0),
         "gib": cq.Color(0.90, 0.72, 0.15, 1.0),
         "pinion_knob": cq.Color(0.88, 0.38, 0.14, 1.0),
-        "rack_lock": cq.Color(0.82, 0.20, 0.22, 1.0),
         "lock_thumb_cap": cq.Color(0.82, 0.20, 0.22, 1.0),
         "pan_tilt": cq.Color(0.25, 0.62, 0.45, 1.0),
         "camera_cradle": cq.Color(0.32, 0.72, 0.55, 1.0),
@@ -442,8 +534,6 @@ def make_table_assembly(
         base_colors[f"clamp_swivel_{side}"] = cq.Color(0.45, 0.50, 0.55, 1.0)
         base_colors[f"clamp_knob_{side}"] = cq.Color(0.88, 0.38, 0.14, 1.0)
         base_colors[f"riser_{side}"] = cq.Color(0.20, 0.54, 0.68, 1.0)
-        for idx in (0, 1):
-            base_colors[f"riser_lock_cap_{side}_{idx}"] = cq.Color(0.82, 0.20, 0.22, 1.0)
 
     parts = get_table_mounted_parts(
         slide_x=slide_x,
@@ -469,6 +559,10 @@ def make_table_assembly(
         assy.add(refs["camera_body"], name="ref_swing_optix_body", color=cq.Color(0.12, 0.12, 0.12, 0.75))
         assy.add(refs["telephoto_lens"], name="ref_telephoto_lens", color=cq.Color(0.15, 0.15, 0.18, 0.75))
         assy.add(refs["usb_clearance_box"], name="ref_usb_50mm_clearance", color=cq.Color(0.2, 0.8, 1.0, 0.20))
+        fasteners = get_table_fastener_solids(slide_x=slide_x, rail_height=rail_height, locked=locked)
+        for fname, fwp in fasteners.items():
+            fcol = cq.Color(0.14, 0.14, 0.16, 1.0) if "rubber" in fname else cq.Color(0.72, 0.74, 0.78, 1.0)
+            assy.add(fwp, name=f"ref_{fname}", color=fcol)
 
     return assy
 

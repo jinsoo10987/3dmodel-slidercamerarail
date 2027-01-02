@@ -231,8 +231,9 @@ def render_01_overview() -> Path:
     fig, (ax_w, ax_t) = plt.subplots(1, 2, figsize=(16, 7.5), dpi=180)
     fig.patch.set_facecolor("#f8fafc")
 
-    # Left: Side wall mount + 3/4" OSB wall slab + camera + USB box
+    # Left: Side wall mount + 3/4" OSB wall slab + camera + USB box + fasteners
     wall_parts = assembly.get_wall_mounted_parts(slide_x=0.0, pan_deg=0.0, tilt_deg=0.0, locked=True)
+    wall_fast = assembly.get_wall_fastener_solids(slide_x=0.0, locked=True)
     cam_refs = assembly.get_camera_reference_solids(slide_x=0.0, pan_deg=0.0, tilt_deg=0.0)
     osb_slab = (
         cq.Workplane("XY")
@@ -243,6 +244,10 @@ def render_01_overview() -> Path:
     )
     items_w = [(wall_parts[k], _wall_color(k), 1.0) for k in wall_parts]
     items_w += [
+        (wp, COLORS["tpu"] if "rubber" in k else COLORS["silver"], 1.0)
+        for k, wp in wall_fast.items()
+    ]
+    items_w += [
         (osb_slab, COLORS["osb"], 0.35),
         (cam_refs["uneekor_bracket"], COLORS["silver"], 0.9),
         (cam_refs["camera_body"], COLORS["camera"], 0.92),
@@ -250,18 +255,19 @@ def render_01_overview() -> Path:
         (cam_refs["usb_clearance_box"], COLORS["usb"], 0.25),
     ]
     proj_w, xlim_w, ylim_w = _render_scene(
-        ax_w, items_w, azim_deg=215.0, elev_deg=22.0, xlim_pad=(52.0, 52.0), ylim_pad=(28.0, 32.0)
+        ax_w, items_w, azim_deg=215.0, elev_deg=22.0, xlim_pad=(52.0, 52.0), ylim_pad=(28.0, 36.0)
     )
     ax_w.set_title("Side / Face-On Wall Slider (rail_wall: 54T / 254.5 mm)", fontsize=12, fontweight="bold", pad=8)
     _callout(ax_w, proj_w, (-120.0, -8.0, 38.0), (xlim_w[1] - 6, ylim_w[1] - 18), "3/4\" (19 mm) OSB Wall\n(~3.6 ft / 1.10 m height)", ha="right")
     _callout(ax_w, proj_w, (-85.0, 12.0, 22.0), (xlim_w[1] - 6, ylim_w[0] + 32), "rail_wall + 4x #8 screws\n(flat-bottom counterbores)", ha="right")
-    _callout(ax_w, proj_w, (params.PAWL_X, params.PAWL_SCREW_Y, 46.0), (0.5 * (xlim_w[0] + xlim_w[1]), ylim_w[1] - 16), "rack_lock + M4 thumb cap\n(zero-backlash pawl)", ha="center")
+    _callout(ax_w, proj_w, (params.PAWL_X, params.PAWL_SCREW_Y, 58.0), (0.5 * (xlim_w[0] + xlim_w[1]), ylim_w[1] - 16), "M4x80 SHCS + lock_thumb_cap\n(direct slide lock, no pawl)", ha="center")
     _callout(ax_w, proj_w, (params.PAN_PIVOT_X - 24.0, 125.0, 8.0), (xlim_w[0] + 6, ylim_w[1] - 22), "Swing Optix + 2.5 mm Fisheye\n(90 deg left portrait roll)", ha="left")
     _callout(ax_w, proj_w, (params.PAN_PIVOT_X - 24.0, 65.0, 8.0), (xlim_w[0] + 6, ylim_w[0] + 45), ">= 50 mm Open Rear USB Space\n(Micro-USB 3.0 + LED clear)", ha="left")
-    _callout(ax_w, proj_w, (params.PINION_X, 34.0, -5.0), (0.5 * (xlim_w[0] + xlim_w[1]), ylim_w[0] + 12), "pinion_knob (18T)\n84.8 mm / turn", ha="center")
+    _callout(ax_w, proj_w, (params.PINION_X, 34.0, -5.0), (0.5 * (xlim_w[0] + xlim_w[1]), ylim_w[0] + 12), "pinion_knob (18T) + flipped Teks 5/8\"\nwasher (84.8 mm / turn)", ha="center")
 
-    # Right: Rear table mount (default -140 mm drop-down) + 2" tabletop slab + telephoto camera
+    # Right: Rear table mount (default -140 mm drop-down) + 2" tabletop slab + telephoto camera + fasteners
     t_parts = assembly.get_table_mounted_parts(slide_x=0.0, table_thickness=2.0 * params.IN, rail_height=params.TABLE_RISER_DEFAULT_Z)
+    t_fast = assembly.get_table_fastener_solids(slide_x=0.0, rail_height=params.TABLE_RISER_DEFAULT_Z, locked=True)
     t_refs = assembly.get_table_reference_solids(slide_x=0.0, table_thickness=2.0 * params.IN, rail_height=params.TABLE_RISER_DEFAULT_Z)
     items_t = []
     for k, wp in t_parts.items():
@@ -273,13 +279,15 @@ def render_01_overview() -> Path:
             col = COLORS["orange"]
         elif "table_clamp" in k:
             col = COLORS["clamp"]
-        elif "riser_lock" in k:
-            col = COLORS["red"]
         elif "riser" in k:
             col = COLORS["teal"]
         else:
             col = _wall_color(k)
         items_t.append((wp, col, 1.0))
+    items_t += [
+        (wp, COLORS["tpu"] if "rubber" in k else COLORS["silver"], 1.0)
+        for k, wp in t_fast.items()
+    ]
 
     items_t += [
         (t_refs["tabletop"], COLORS["wood"], 0.28),
@@ -318,16 +326,30 @@ def render_02_carriage_exploded() -> Path:
     dy_car = 34.0
     dz_gib = -30.0
     dy_pin = 54.0
-    dz_pawl = 30.0
-    dz_cap = 32.0
+    dz_cap = 26.0
 
-    # Simple solid fastener visual cylinders (silver screws/washers)
+    # Fastener visual solids (M3 end-stop/pinion screws, flipped Teks 5/8" washer, M4x80 slide-lock screw)
     m3_es_screw = cq.Workplane("YZ").circle(1.6).extrude(10.0)
-    m3_washer = cq.Workplane("XZ").circle(5.5).extrude(1.0)
+    teks_steel = (
+        cq.Workplane("XY")
+        .circle(0.5 * params.TEKS_WASHER_OD)
+        .circle(0.5 * params.TEKS_WASHER_ID)
+        .extrude(params.TEKS_WASHER_STEEL_T)
+        .rotate((0.0, 0.0, 0.0), (1.0, 0.0, 0.0), -90.0)
+    )
+    teks_rubber = (
+        cq.Workplane("XY")
+        .circle(0.5 * params.TEKS_WASHER_OD)
+        .circle(0.5 * params.TEKS_WASHER_ID)
+        .extrude(params.TEKS_WASHER_RUBBER_T)
+        .rotate((0.0, 0.0, 0.0), (1.0, 0.0, 0.0), -90.0)
+    )
     m3_pin_screw = cq.Workplane("XZ").circle(1.6).extrude(-10.0)
-    m4_pawl_screw = cq.Workplane("XY").circle(2.1).extrude(-30.0)
-    m4_pawl_head = cq.Workplane("XY").circle(3.5).extrude(4.0)
-    m4_pawl_nut = cq.Workplane("XY").polygon(6, 8.08).extrude(3.2)
+    m4_80_screw = cq.Workplane("XY").circle(2.0).extrude(-params.SLIDE_LOCK_SCREW_LEN)
+    m4_80_head = cq.Workplane("XY").circle(3.5).extrude(4.0)
+
+    pin_z_ret = params.PINION_CENTER_Z + params.PINION_RETAIN_R
+    z_m4_head_bot = params.SLIDE_LOCK_POCKET_FLOOR_Z + params.SLIDE_LOCK_SCREW_LEN + dz_cap
 
     items = [
         (parts["rail_wall"], COLORS["charcoal"], 1.0),
@@ -336,14 +358,13 @@ def render_02_carriage_exploded() -> Path:
         (parts["carriage"].translate((0.0, dy_car, 0.0)), COLORS["blue"], 1.0),
         (parts["gib"].translate((0.0, dy_car, dz_gib)), COLORS["yellow"], 1.0),
         (parts["pinion_knob"].translate((0.0, dy_car + dy_pin, 0.0)), COLORS["orange"], 1.0),
-        (parts["rack_lock"].translate((0.0, dy_car, dz_pawl)), COLORS["red"], 1.0),
-        (parts["lock_thumb_cap"].translate((0.0, dy_car, dz_pawl + dz_cap)), COLORS["red"], 1.0),
+        (parts["lock_thumb_cap"].translate((0.0, dy_car, dz_cap)), COLORS["red"], 1.0),
         # Hardware representations
-        (m3_pin_screw.translate((params.PINION_X, dy_car + dy_pin + 32.0, params.PINION_CENTER_Z + params.PINION_RETAIN_R)), COLORS["silver"], 1.0),
-        (m3_washer.translate((params.PINION_X, dy_car + dy_pin + 26.0, params.PINION_CENTER_Z + params.PINION_RETAIN_R)), COLORS["silver"], 1.0),
-        (m4_pawl_screw.translate((params.PAWL_X, dy_car + params.PAWL_SCREW_Y, params.CARRIAGE_TOP_Z + dz_pawl + 24.0)), COLORS["silver"], 1.0),
-        (m4_pawl_head.translate((params.PAWL_X, dy_car + params.PAWL_SCREW_Y, params.CARRIAGE_TOP_Z + dz_pawl + 24.0)), COLORS["silver"], 1.0),
-        (m4_pawl_nut.translate((params.PAWL_X, dy_car + params.PAWL_SCREW_Y, params.CARRIAGE_TOP_Z + dz_pawl - 6.0)), COLORS["silver"], 1.0),
+        (teks_steel.translate((params.PINION_X, dy_car + dy_pin + 26.0, pin_z_ret + params.PINION_TEKS_RADIAL_SHIFT)), COLORS["silver"], 1.0),
+        (teks_rubber.translate((params.PINION_X, dy_car + dy_pin + 26.9, pin_z_ret + params.PINION_TEKS_RADIAL_SHIFT)), COLORS["tpu"], 1.0),
+        (m3_pin_screw.translate((params.PINION_X, dy_car + dy_pin + 34.0, pin_z_ret)), COLORS["silver"], 1.0),
+        (m4_80_screw.translate((params.PAWL_X, dy_car + params.PAWL_SCREW_Y, z_m4_head_bot)), COLORS["silver"], 1.0),
+        (m4_80_head.translate((params.PAWL_X, dy_car + params.PAWL_SCREW_Y, z_m4_head_bot)), COLORS["silver"], 1.0),
     ]
     # 3 x M3 gib preload screws under gib
     for gx in (-24.0, 0.0, 24.0):
@@ -360,8 +381,8 @@ def render_02_carriage_exploded() -> Path:
     extra_lines = [
         ((-half_r, 8.0, 0.0), (-half_r - dx_es - 15.0, 8.0, 0.0), line_style),
         ((half_r, 8.0, 0.0), (half_r + dx_es + 15.0, 8.0, 0.0), line_style),
-        ((params.PINION_X, 16.0, params.PINION_CENTER_Z), (params.PINION_X, dy_car + dy_pin + 32.0, params.PINION_CENTER_Z), line_style),
-        ((params.PAWL_X, params.PAWL_SCREW_Y, 16.0), (params.PAWL_X, dy_car + params.PAWL_SCREW_Y, params.CARRIAGE_TOP_Z + dz_pawl + dz_cap + 12.0), line_style),
+        ((params.PINION_X, 16.0, params.PINION_CENTER_Z), (params.PINION_X, dy_car + dy_pin + 34.0, params.PINION_CENTER_Z), line_style),
+        ((params.PAWL_X, dy_car + params.PAWL_SCREW_Y, -20.0), (params.PAWL_X, dy_car + params.PAWL_SCREW_Y, z_m4_head_bot + 10.0), line_style),
         ((0.0, dy_car + 8.0, -34.0), (0.0, dy_car + 8.0, params.CARRIAGE_BOT_Z + dz_gib - 14.0), line_style),
     ]
 
@@ -374,10 +395,10 @@ def render_02_carriage_exploded() -> Path:
     _callout(ax, proj, (70.0, 12.0, 22.0), (xlim[0] + 6, ylim[1] - 64), "rail_wall / rail_table\n(Module 1.5, 20 deg involute rack)")
     _callout(ax, proj, (25.0, dy_car + 18.0, 28.0), (xlim[0] + 6, ylim[0] + 62), "carriage (4x M3 + 3x M4 inserts)")
     _callout(ax, proj, (0.0, dy_car + 8.0, -35.0 + dz_gib), (xlim[0] + 8, ylim[0] + 16), "gib + 3x M3x10 preload screws\n(adjust evenly for zero play)")
-    _callout(ax, proj, (params.PINION_X, dy_car + dy_pin + 26.0, params.PINION_CENTER_Z + 12.0), (xlim[1] - 120, ylim[0] + 16), "pinion_knob (18T) + M3x10 screw\n+ M3 wide fender washer into M3 insert", ha="center")
+    _callout(ax, proj, (params.PINION_X, dy_car + dy_pin + 28.0, pin_z_ret), (xlim[1] - 125, ylim[0] + 18), "pinion_knob (18T) + M3x10 SHCS +\nflipped Teks 5/8\" bonded washer\n(steel side toward pinion rim)", ha="center")
     _callout(ax, proj, (-half_r - dx_es - 4.0, 10.5, -25.5), (xlim[1] - 6, ylim[0] + 54), "Left end_stop + 2x M3x10 SHCS\n(M3 inserts in rail ends)", ha="right")
-    _callout(ax, proj, (params.PAWL_X, dy_car + params.PAWL_SCREW_Y, 16.0 + dz_pawl), (xlim[1] - 6, ylim[1] - 58), "rack_lock 3-tooth pawl\n(9.0 mm T-slot captures M4 hex nut on screw tip)", ha="right")
-    _callout(ax, proj, (params.PAWL_X, dy_car + params.PAWL_SCREW_Y, params.CARRIAGE_TOP_Z + dz_pawl + dz_cap + 6.0), (xlim[1] - 6, ylim[1] - 18), "lock_thumb_cap (flush-pressed on M4x30 head)\nthreads into M4 carriage bridge insert", ha="right")
+    _callout(ax, proj, (params.PAWL_X, dy_car + params.PAWL_SCREW_Y, z_m4_head_bot - 42.0), (xlim[1] - 6, ylim[1] - 60), "M4x80 fully-threaded SHCS\n(threads down 58 mm to -20 mm\ncarriage pocket floor — no pawl)", ha="right")
+    _callout(ax, proj, (params.PAWL_X, dy_car + params.PAWL_SCREW_Y, z_m4_head_bot + 2.0), (xlim[1] - 6, ylim[1] - 18), "lock_thumb_cap (shank-first on M4x80)\nthreads into top M4 carriage bridge insert", ha="right")
 
     fig.tight_layout()
     out = DOCS_IMG_DIR / "02_carriage_exploded.png"
@@ -392,6 +413,8 @@ def render_03a_phase3_pan_tilt_stage() -> Path:
     fig.patch.set_facecolor("#f8fafc")
 
     parts = assembly.get_wall_mounted_parts(slide_x=0.0, pan_deg=0.0, tilt_deg=0.0, locked=True)
+    wall_fast = assembly.get_wall_fastener_solids(slide_x=0.0, locked=True)
+    fast_items = [(wp, COLORS["tpu"] if "rubber" in k else COLORS["silver"], 1.0) for k, wp in wall_fast.items()]
     line_style = {"color": "#b45309", "linestyle": "--", "linewidth": 1.3, "alpha": 0.85}
 
     # --- Panel 1: Exploded mechanical stack (carriage shelf -> pan_tilt -> camera_cradle on -X side of cheek) ---
@@ -400,11 +423,10 @@ def render_03a_phase3_pan_tilt_stage() -> Path:
     items_exp = [
         (parts["carriage"], COLORS["blue"], 1.0),
         (parts["pinion_knob"], COLORS["orange"], 1.0),
-        (parts["rack_lock"], COLORS["red"], 1.0),
         (parts["lock_thumb_cap"], COLORS["red"], 1.0),
         (parts["pan_tilt"].translate((0.0, 0.0, dz_pt)), COLORS["green"], 1.0),
         (parts["camera_cradle"].translate((dx_cr, 0.0, dz_pt)), COLORS["green_light"], 1.0),
-    ]
+    ] + fast_items
 
     # Visual M4x12 screws & washers along dashed insertion lines
     m4_v = cq.Workplane("XY").circle(2.2).extrude(-12.0)
@@ -442,11 +464,10 @@ def render_03a_phase3_pan_tilt_stage() -> Path:
     items_asm = [
         (parts["carriage"], COLORS["blue"], 1.0),
         (parts["pinion_knob"], COLORS["orange"], 1.0),
-        (parts["rack_lock"], COLORS["red"], 1.0),
         (parts["lock_thumb_cap"], COLORS["red"], 1.0),
         (parts["pan_tilt"], COLORS["green"], 1.0),
         (parts["camera_cradle"], COLORS["green_light"], 1.0),
-    ]
+    ] + fast_items
     proj_a, xlim_a, ylim_a = _render_scene(
         ax_asm, items_asm, azim_deg=138.0, elev_deg=18.0, xlim_pad=(48.0, 48.0), ylim_pad=(24.0, 26.0)
     )
@@ -459,7 +480,7 @@ def render_03a_phase3_pan_tilt_stage() -> Path:
     ax_asm.set_title("Assembled Empty Cradle: Check Clearances Before Mounting Camera", fontsize=11.0, fontweight="bold", pad=8)
     _callout(ax_asm, proj_a, (params.PAN_PIVOT_X + params.CRADLE_INNER_DX, params.PAN_PIVOT_Y + params.TILT_PIVOT_DY + params.CAM_BOLT_DY_FROM_TILT, params.TILT_PIVOT_Z + params.CAM_BOLT_DZ_FROM_TILT), (xlim_a[0] + 4, ylim_a[1] - 12), "Empty camera seat (+X side)\n29.6 mm gap between top & bottom walls\nØ 6.8 mm hole ready for 1/4\"-20 bolt")
     _callout(ax_asm, proj_a, (params.PAN_PIVOT_X, params.PAN_PIVOT_Y + 24.0, params.PAN_SHELF_TOP_Z + 5.0), (xlim_a[1] - 4, ylim_a[0] + 18), "0 deg index tick on pan flange\nLeave M4 screws lightly snug for aiming", ha="right")
-    _callout(ax_asm, proj_a, (params.PAN_PIVOT_X, 62.0, 4.0), (xlim_a[1] - 4, ylim_a[1] - 14), ">= 50 mm open space behind cradle\n(clears pinion_knob & rack_lock)", ha="right")
+    _callout(ax_asm, proj_a, (params.PAN_PIVOT_X, 62.0, 4.0), (xlim_a[1] - 4, ylim_a[1] - 14), ">= 50 mm open space behind cradle\n(clears pinion_knob & slide lock)", ha="right")
 
     fig.suptitle("Phase 3 — 2-Axis Pan/Tilt Knuckle & Cradle Mechanics (Build 2x)", fontsize=13.5, fontweight="bold")
     fig.tight_layout(rect=[0.0, 0.0, 1.0, 0.92])
@@ -581,10 +602,12 @@ def render_03c_phase4_lenses_and_cabling() -> Path:
     ax_usb = fig.add_subplot(gs[:, 1])
 
     parts = assembly.get_wall_mounted_parts(slide_x=0.0, pan_deg=0.0, tilt_deg=0.0, locked=True)
+    wall_fast = assembly.get_wall_fastener_solids(slide_x=0.0, locked=True)
     cam_refs = assembly.get_camera_reference_solids(slide_x=0.0, pan_deg=0.0, tilt_deg=0.0)
 
-    head_keys = ["carriage", "pinion_knob", "rack_lock", "lock_thumb_cap", "pan_tilt", "camera_cradle"]
-    base_head = [(parts[k], _wall_color(k), 1.0) for k in head_keys]
+    head_keys = ["carriage", "pinion_knob", "lock_thumb_cap", "pan_tilt", "camera_cradle"]
+    fast_items = [(wp, COLORS["tpu"] if "rubber" in k else COLORS["silver"], 1.0) for k, wp in wall_fast.items()]
+    base_head = [(parts[k], _wall_color(k), 1.0) for k in head_keys] + fast_items
     cam_cx = params.PAN_PIVOT_X + params.CRADLE_INNER_DX - params.CAM_BRACKET_T - 0.5 * params.CAM_BODY_W
     y_cam_cy = params.PAN_PIVOT_Y + params.TILT_PIVOT_DY + params.CAM_BOLT_DY_FROM_TILT
     y_cam_front = y_cam_cy + 0.5 * params.CAM_BODY_L
@@ -649,7 +672,7 @@ def render_03c_phase4_lenses_and_cabling() -> Path:
     )
     led_dot = cq.Workplane("XY").circle(1.6).extrude(2.0).translate((cam_cx - 9.0, y_cam_rear - 1.0, z_cam_cz + 10.0))
 
-    items_usb = [(parts[k], _wall_color(k), 1.0) for k in parts] + [
+    items_usb = [(parts[k], _wall_color(k), 1.0) for k in parts] + fast_items + [
         (cam_refs["uneekor_bracket"], COLORS["silver"], 0.9),
         (cam_refs["camera_body"], COLORS["camera"], 0.92),
         (cam_refs["fisheye_lens"], COLORS["tpu"], 0.95),
@@ -682,6 +705,7 @@ def render_03c_phase4_lenses_and_cabling() -> Path:
 def _single_clamp_mode_items(rail_height: float, table_thickness: float = 2.0 * params.IN):
     """Build single-side clamp + riser + tabletop slice + rail section for clear side-iso view."""
     t_parts = assembly.get_table_mounted_parts(slide_x=0.0, table_thickness=table_thickness, rail_height=rail_height)
+    t_fast = assembly.get_table_fastener_solids(slide_x=0.0, rail_height=rail_height, locked=True)
     t_refs = assembly.get_table_reference_solids(slide_x=0.0, table_thickness=table_thickness, rail_height=rail_height)
 
     # Keep all parts except right-side clamp/riser noise if we focus cleanly around left clamp + center camera
@@ -697,13 +721,15 @@ def _single_clamp_mode_items(rail_height: float, table_thickness: float = 2.0 * 
             col = COLORS["orange"]
         elif "table_clamp" in k:
             col = COLORS["clamp"]
-        elif "riser_lock" in k:
-            col = COLORS["red"]
         elif "riser" in k:
             col = COLORS["teal"]
         else:
             col = _wall_color(k)
         items.append((wp, col, 1.0))
+    for k, wp in t_fast.items():
+        if "_right" in k:
+            continue
+        items.append((wp, COLORS["tpu"] if "rubber" in k else COLORS["silver"], 1.0))
 
     # M8 screw shaft extending cleanly from knob up to swivel pad
     m8_shaft = (
@@ -745,7 +771,7 @@ def render_04_table_clamp_riser_modes() -> Path:
     ax_d.set_title("Tall Table (> 3.6 ft): Drop-Down Mode (-245 to -69 mm)", fontsize=12, fontweight="bold", pad=8)
     _callout(ax_d, proj_d, (-params.RISER_OUTER_X, -20.0, 10.0), (xlim_d[0] + 6, ylim_d[1] - 18), "clamp_pad recessed into top jaw\n(10-55 mm jaw opening)")
     _callout(ax_d, proj_d, (-params.RISER_OUTER_X, params.CLAMP_SCREW_Y, -90.0), (xlim_d[0] + 6, ylim_d[0] + 22), "M8x90 bolt + regular M8 nuts\n+ captive M8-nut swivel foot")
-    _callout(ax_d, proj_d, (-params.RISER_OUTER_X, params.CLAMP_SPINE_OUT_Y, -55.0), (xlim_d[1] - 6, ylim_d[0] + 22), "45 deg spine keyway (3x M4 inserts)\n+ 2x M4x16 + lock_thumb_cap", ha="right")
+    _callout(ax_d, proj_d, (-params.RISER_OUTER_X, params.CLAMP_SPINE_OUT_Y, -55.0), (xlim_d[1] - 6, ylim_d[0] + 22), "45 deg spine keyway (3x M4 inserts)\n+ 2x M4x25 SHCS + Teks 5/8\" washers", ha="right")
     _callout(ax_d, proj_d, (-params.RISER_OUTER_X, params.RISER_RAIL_BACK_Y + 2.0, -140.0), (xlim_d[0] + 6, ylim_d[0] + 68), "rail_table bolted to stepped riser head\n(M4x10 low-head SHCS <= 2.8 mm, 2x/side)")
     _callout(ax_d, proj_d, (-params.RISER_OUTER_X, 30.0, 75.0), (xlim_d[1] - 6, ylim_d[1] - 22), "Riser tail projects above clamp\n(10 mm scale marks for leveling)", ha="right")
 
@@ -755,8 +781,8 @@ def render_04_table_clamp_riser_modes() -> Path:
         ax_u, items_u, azim_deg=-68.0, elev_deg=14.0, xlim_pad=(52.0, 52.0), ylim_pad=(25.0, 28.0)
     )
     ax_u.set_title("Shorter Table: Flip-Up Mode (Bar Flipped 180°, -8 to +185 mm)", fontsize=12, fontweight="bold", pad=8)
-    _callout(ax_u, proj_u, (-params.RISER_OUTER_X, 30.0, 100.0), (xlim_u[1] - 6, ylim_u[1] - 18), "Stepped head flipped UP\n(2.7 mm clear behind rail_table)", ha="right")
-    _callout(ax_u, proj_u, (-params.RISER_OUTER_X, params.CLAMP_SPINE_OUT_Y, -18.0), (xlim_u[1] - 6, ylim_u[0] + 80), "Same 2x M4x16 + washers +\nlock_thumb_cap lock bar at any Z", ha="right")
+    _callout(ax_u, proj_u, (-params.RISER_OUTER_X, 30.0, 100.0), (xlim_u[1] - 6, ylim_u[1] - 18), "Stepped head flipped UP\n(8.2 mm clear behind rail_table)", ha="right")
+    _callout(ax_u, proj_u, (-params.RISER_OUTER_X, params.CLAMP_SPINE_OUT_Y, -18.0), (xlim_u[1] - 6, ylim_u[0] + 80), "Same 2x M4x25 SHCS + Teks 5/8\"\nbonded washers lock bar at any Z", ha="right")
     _callout(ax_u, proj_u, (-params.RISER_OUTER_X, -20.0, -12.7), (xlim_u[0] + 6, ylim_u[1] - 32), "Shown on 1/2\" (12.7 mm) thin table\n(tighten regular M8 lock nut vs jaw)")
     _callout(ax_u, proj_u, (-params.RISER_OUTER_X, params.CLAMP_SCREW_Y, -90.0), (xlim_u[0] + 6, ylim_u[0] + 20), "clamp_knob + M8x90 bolt\nreaches 10..55 mm tables cleanly")
 
@@ -929,7 +955,7 @@ def render_05b_phase1_carriage_inserts() -> Path:
         ax_3d, items_3d, azim_deg=142.0, elev_deg=22.0, xlim_pad=(48.0, 48.0), ylim_pad=(20.0, 22.0), extra_lines=lines_3d
     )
     ax_3d.set_title("3D Context: Upright & Inverted Carriage (All 7 Inserts)", fontsize=10.8, fontweight="bold", pad=8)
-    _callout(ax_3d, proj_3d, (pawl_pt[0], pawl_pt[1], pawl_pt[2] + 14.0), (xlim_3d[0] + 4, ylim_3d[1] - 12), "1x M4 Top Pawl Bridge")
+    _callout(ax_3d, proj_3d, (pawl_pt[0], pawl_pt[1], pawl_pt[2] + 14.0), (xlim_3d[0] + 4, ylim_3d[1] - 12), "1x M4 Top Slide-Lock Bridge")
     _callout(ax_3d, proj_3d, (boss_pt[0], boss_pt[1] + 14.0, boss_pt[2]), (xlim_3d[1] - 4, ylim_3d[1] - 14), "1x M3 Front Pinion Boss", ha="right")
     _callout(ax_3d, proj_3d, (params.PAN_PIVOT_X, params.PAN_PIVOT_Y + params.PAN_ARC_R, params.PAN_SHELF_TOP_Z + 62.0), (xlim_3d[0] + 4, 0.5 * (ylim_3d[0] + ylim_3d[1]) + 8), "2x M4 Pan Shelf Top")
     _callout(ax_3d, proj_3d, (0.0, -8.0, 6.0), (xlim_3d[1] - 4, ylim_3d[0] + 14), "3x M3 Bottom Gib Jaw", ha="right")
@@ -951,7 +977,7 @@ def render_05b_phase1_carriage_inserts() -> Path:
     _target_ring(ax_top, proj_t, (params.PAN_PIVOT_X, params.PAN_PIVOT_Y, params.PAN_SHELF_TOP_Z), radius_mm=5.0)
     _target_ring(ax_top, proj_t, (params.PAN_PIVOT_X, params.PAN_PIVOT_Y + params.PAN_ARC_R, params.PAN_SHELF_TOP_Z), radius_mm=5.0)
     ax_top.set_title("Direct Top-Down Face (+Z Facing Viewer): 3x M4 Inserts", fontsize=10.8, fontweight="bold", pad=8)
-    _callout(ax_top, proj_t, (params.PAWL_X, params.PAWL_SCREW_Y, params.CARRIAGE_TOP_Z), (xlim_t[1] - 4, ylim_t[0] + 14), f"1x M4: Pawl Screw Bridge\n(Z = +{params.CARRIAGE_TOP_Z:.0f} mm upper boss)")
+    _callout(ax_top, proj_t, (params.PAWL_X, params.PAWL_SCREW_Y, params.CARRIAGE_TOP_Z), (xlim_t[1] - 4, ylim_t[0] + 14), f"1x M4: Slide-Lock Screw Bridge\n(Z = +{params.CARRIAGE_TOP_Z:.0f} mm upper boss)")
     _callout(ax_top, proj_t, (params.PAN_PIVOT_X, params.PAN_PIVOT_Y, params.PAN_SHELF_TOP_Z), (xlim_t[0] + 4, ylim_t[1] - 10), f"M4 Pan Pivot (inner)\nY = {params.PAN_PIVOT_Y:.1f} mm")
     _callout(ax_top, proj_t, (params.PAN_PIVOT_X, params.PAN_PIVOT_Y + params.PAN_ARC_R, params.PAN_SHELF_TOP_Z), (xlim_t[1] - 4, ylim_t[1] - 12), f"M4 Pan Lock (outer)\nY = {params.PAN_PIVOT_Y + params.PAN_ARC_R:.1f} mm ({params.PAN_ARC_R:.1f} mm pitch)", ha="right")
 
@@ -1169,42 +1195,32 @@ def render_05e_phase1_riser_inserts() -> Path:
 
 
 def render_05f_phase1_thumb_caps() -> Path:
-    """Phase 1F: lock_thumb_cap press-fit assembly (3D context + direct top-down pocket view)."""
+    """Phase 1F: lock_thumb_cap press-fit assembly (2x M4x80 slide-lock knobs + top pocket view)."""
     from parts.rack_lock import make_lock_thumb_cap
 
     fig, (ax_3d, ax_top) = plt.subplots(1, 2, figsize=(15.0, 6.2), dpi=180)
     fig.patch.set_facecolor("#f8fafc")
     arrow_style = {"color": "#b45309", "linestyle": "-", "linewidth": 1.6, "alpha": 0.9}
 
-    # Panel 1: 3D press-fit context (at azim=210, +X is screen-left, -X is screen-right!)
-    # Left (2x Pawl Locks): head-first into wide Ø 7.05 mm pocket (full 30 mm reach).
-    # Right (4x Riser Locks): shank-first through Ø 4.4 mm bore (~22 mm exposed shank for 16 mm riser + 8.5 mm clamp insert).
-    cap_left = make_lock_thumb_cap().translate((24.0, 0.0, 0.0))
-    cap_right = make_lock_thumb_cap().translate((-24.0, 0.0, 0.0))
-
-    shcs_pawl_head = cq.Workplane("XY").circle(3.5).extrude(4.0).translate((24.0, 0.0, 18.0))
-    shcs_pawl_shaft = cq.Workplane("XY").circle(2.0).extrude(30.0).translate((24.0, 0.0, 22.0))
-    shcs_riser_head = cq.Workplane("XY").circle(3.5).extrude(4.0).translate((-24.0, 0.0, 44.0))
-    shcs_riser_shaft = cq.Workplane("XY").circle(2.0).extrude(30.0).translate((-24.0, 0.0, 14.0))
+    # Panel 1: 3D press-fit context (both Side & Rear slide locks press M4x80 SHCS shank-first)
+    cap_left = make_lock_thumb_cap().translate((0.0, 0.0, 0.0))
+    shcs_head = cq.Workplane("XY").circle(3.5).extrude(4.0).translate((0.0, 0.0, 96.0))
+    shcs_shaft = cq.Workplane("XY").circle(2.0).extrude(params.SLIDE_LOCK_SCREW_LEN).translate((0.0, 0.0, 16.0))
 
     items_3d = [
         (cap_left, COLORS["red"], 1.0),
-        (cap_right, COLORS["red"], 1.0),
-        (shcs_pawl_head, COLORS["silver"], 1.0),
-        (shcs_pawl_shaft, COLORS["silver"], 1.0),
-        (shcs_riser_head, COLORS["silver"], 1.0),
-        (shcs_riser_shaft, COLORS["silver"], 1.0),
+        (shcs_head, COLORS["silver"], 1.0),
+        (shcs_shaft, COLORS["silver"], 1.0),
     ]
     lines_3d = [
-        ((24.0, 0.0, 22.0), (24.0, 0.0, 12.0), arrow_style),
-        ((-24.0, 0.0, 44.0), (-24.0, 0.0, 12.0), arrow_style),
+        ((0.0, 0.0, 96.0), (0.0, 0.0, 12.0), arrow_style),
     ]
     proj_3d, xlim_3d, ylim_3d = _render_scene(
-        ax_3d, items_3d, azim_deg=210.0, elev_deg=24.0, xlim_pad=(28.0, 28.0), ylim_pad=(14.0, 18.0), extra_lines=lines_3d
+        ax_3d, items_3d, azim_deg=210.0, elev_deg=20.0, xlim_pad=(46.0, 46.0), ylim_pad=(14.0, 16.0), extra_lines=lines_3d
     )
-    ax_3d.set_title("3D Press-Fit Directions (2 Orientations)", fontsize=11.0, fontweight="bold", pad=8)
-    _callout(ax_3d, proj_3d, (24.0, 0.0, 34.0), (xlim_3d[0] + 4, ylim_3d[1] - 10), "Pawl Locks (2x total):\nM4 x 30 mm SHCS head-first\ninto wide pocket (full 30 mm reach)")
-    _callout(ax_3d, proj_3d, (-24.0, 0.0, 44.0), (xlim_3d[1] - 4, ylim_3d[1] - 10), "Riser Locks (4x total):\nM4 x 30 mm SHCS shank-first\nthrough cap (~22 mm exposed shank)", ha="right")
+    ax_3d.set_title("3D Press-Fit Direction (Shank-First, 2x Total)", fontsize=11.0, fontweight="bold", pad=8)
+    _callout(ax_3d, proj_3d, (0.0, 0.0, 96.0), (xlim_3d[0] + 4, ylim_3d[1] - 12), "M4 x 80 mm fully-threaded SHCS\n(longer >= 80 mm fine; must have >= 65 mm threads)\nDrop shank-first through Ø 4.4 mm bore")
+    _callout(ax_3d, proj_3d, (0.0, 0.0, 6.0), (xlim_3d[1] - 4, ylim_3d[0] + 18), "2x Red lock_thumb_cap (1 Side + 1 Rear)\n~71.5 mm exposed shank clears 58 mm drop\n(Rear risers use M4x25 + Teks 5/8\" washers — no caps)", ha="right")
 
     # Panel 2: Direct Top-Down Pocket Face (azim=0, elev=-89.9)
     cap_top = make_lock_thumb_cap()
@@ -1213,10 +1229,10 @@ def render_05f_phase1_thumb_caps() -> Path:
     )
     _target_ring(ax_top, proj_t, (0.0, 0.0, 12.0), radius_mm=5.0)
     ax_top.set_title("Direct Top-Down Pocket View (Facing Viewer)", fontsize=11.0, fontweight="bold", pad=8)
-    _callout(ax_top, proj_t, (2.6, 1.5, 12.0), (xlim_t[1] - 2, ylim_t[1] - 6), "Ø 7.05 mm press-fit pocket\n(captures knurled SHCS head)", ha="right")
-    _callout(ax_top, proj_t, (0.0, 0.0, 12.0), (xlim_t[0] + 2, ylim_t[0] + 6), "Ø 4.3 mm thru bore\n(press screw squarely with pliers/vise + cloth)")
+    _callout(ax_top, proj_t, (2.6, 1.5, 12.0), (xlim_t[1] - 2, ylim_t[1] - 6), "Ø 7.05 x 3.5 mm press-fit pocket\n(captures knurled M4 SHCS head)", ha="right")
+    _callout(ax_top, proj_t, (0.0, 0.0, 12.0), (xlim_t[0] + 2, ylim_t[0] + 6), "Ø 4.4 mm thru bore\n(press head flush with pliers/vise + cloth)")
 
-    fig.suptitle("Phase 1F — Press-Fit Thumb Caps: 6x Red lock_thumb_cap Knobs", fontsize=13.0, fontweight="bold")
+    fig.suptitle("Phase 1F — Press-Fit Slide-Lock Thumb Caps: 2x Red lock_thumb_cap Knobs", fontsize=13.0, fontweight="bold")
     fig.tight_layout(rect=[0.0, 0.0, 1.0, 0.91])
     out = DOCS_IMG_DIR / "05f_phase1_thumb_caps.png"
     fig.savefig(out, dpi=180)

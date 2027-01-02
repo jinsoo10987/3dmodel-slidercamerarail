@@ -1,15 +1,13 @@
-"""3-tooth 20-degree rack-engaging locking pawl and press-fit M4 thumbscrew cap.
+"""Press-fit M4 slide-lock thumbscrew cap (active) and legacy 3-tooth rack locking pawl.
 
-`make_rack_lock()` print orientation (sitting flat on XY plane, Z = 0):
-- Back face (Y_wall = 6.5 mm) lies flat on Z = 0.
-- Z = 0.0 .. 9.0:   full pawl guide block + 3 downward-pointing (-Y_print) 20-deg rack teeth
-                    (tooth profile lies in XY plane, 0 overhangs; tips reach the exact rack pitch
-                    line -18.125 mm for 1.50 mm wedge engagement across 3 teeth, clearing rack tips
-                    by +0.40 mm with 1.90 mm lift inside the original +13.2 mm carriage pocket).
-- Z = 9.0 .. 20.0:  forward nose stepping inward at the bottom (Y_print in [-14.0, +11.0 mm]),
-                    housing a 9.0 mm wide open-front T-slot at Z_print = 15.0 mm (Y_wall = 21.5 mm)
-                    for a standard M4 hex nut threaded ~1.5 turns (~1.0 mm) and glued onto the
-                    bottom tip of a fully-threaded M4 x 30 mm SHCS.
+Active exported part:
+- `make_lock_thumb_cap()`: knurled press-fit cap for the `M4 x 80 mm` fully-threaded SHCS
+  carriage slide lock (inserted shank-first through the Ø 4.4 mm bore into the Ø 7.05 x 3.5 mm
+  head pocket; 1 per carriage, 2 total across both mounts).
+
+Legacy unused helper (retained for reference, excluded from exports and build plates):
+- `make_rack_lock()`: 3-tooth zero-backlash locking pawl (omitted in favor of direct
+  `M4 x 80 mm` screw locking on the printed carriage).
 """
 
 from __future__ import annotations
@@ -134,7 +132,7 @@ def make_lock_thumb_cap(**overrides) -> cq.Workplane:
         "outer_d": params.LOCK_THUMB_CAP_D,
         "height": params.LOCK_THUMB_CAP_H,
         "m4_head_press_d": 7.05,  # snug press fit onto standard Ø 7.0 mm M4 SHCS head
-        "m4_head_depth": 3.5,     # leaves 0.5 mm of steel 4.0 mm SHCS head proud (zero lost reach!)
+        "m4_head_depth": params.LOCK_THUMB_CAP_HEAD_DEPTH,  # 3.5 mm pocket (8.5 mm collar shank-first)
         "m4_clear_d": params.M4_CLEAR_D,
         "flute_count": 10,
         "flute_r": 1.6,

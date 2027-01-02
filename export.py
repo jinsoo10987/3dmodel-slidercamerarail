@@ -12,7 +12,7 @@ from parts.gib import make_gib
 from parts.end_stop import make_end_stop
 from parts.carriage import make_carriage
 from parts.pinion_knob import make_pinion_knob
-from parts.rack_lock import make_rack_lock, make_lock_thumb_cap
+from parts.rack_lock import make_lock_thumb_cap
 from parts.pan_tilt import make_pan_tilt
 from parts.camera_cradle import make_camera_cradle
 from parts.test_fit_coupon import make_test_fit_coupon
@@ -35,7 +35,6 @@ PART_BUILDERS: dict[str, Callable[[], cq.Workplane]] = {
     "end_stop": make_end_stop,
     "carriage": make_carriage,
     "pinion_knob": make_pinion_knob,
-    "rack_lock": make_rack_lock,
     "lock_thumb_cap": make_lock_thumb_cap,
     "pan_tilt": make_pan_tilt,
     "camera_cradle": make_camera_cradle,
@@ -56,8 +55,11 @@ def export_all(
     step_dir = out_dir / "step"
     stl_dir = out_dir / "stl"
     threemf_dir = out_dir / "3mf"
-    for d in (step_dir, stl_dir, threemf_dir):
+    for d, ext in ((step_dir, "*.step"), (stl_dir, "*.stl"), (threemf_dir, "*.3mf")):
         d.mkdir(parents=True, exist_ok=True)
+        for stale in d.glob(ext):
+            if stale.stem not in PART_BUILDERS:
+                stale.unlink()
 
     bboxes: dict[str, tuple[float, float, float]] = {}
 

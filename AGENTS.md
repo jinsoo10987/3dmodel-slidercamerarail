@@ -33,7 +33,7 @@ All geometry is generated **from code in `params.py` and `parts/`**. Never hand-
 - **Rack-and-pinion constants (shared across both mounts):**
   - **Module `m = 1.5 mm`, `20°` pressure angle, `10 mm` face width** (`p = π·m ≈ 4.712 mm`, tooth depth `3.375 mm`), implemented analytically in `parts/gears.py`.
   - **Pinion:** `z = 18` teeth (`27.0 mm` pitch Ø, `30.0 mm` tip Ø, `84.8 mm/turn`).
-  - **Lock:** 3-tooth 20° wedge pawl (`rack_lock.py`) captured by an `M4` thumbscrew so unscrewing lifts the pawl positively and tightening wedges out all backlash.
+  - **Lock:** Direct `M4 × 80 mm` fully-threaded SHCS with press-fit `lock_thumb_cap` (`parts/rack_lock.py: make_lock_thumb_cap`) threading through the carriage top M4 bridge (`58 mm` drop to `-20 mm` pocket floor; no 3-tooth pawl).
   - **Tooth count parity:** Always use **even** tooth counts (`54` wall, `62` table) so `slide_x = 0.0` (the center `0` scale mark) aligns with a rack tooth space for dead-center locking, and keep lengths `< 300 mm` for single-piece H2D dual-nozzle printing.
 
 ## 3. Environment & repository layout
@@ -51,7 +51,7 @@ parts/                 # One module per printable part, exposing make_<part>(**o
   rail.py              # Parameterized 45° dovetail rack rail (`54T` wall / `62T` table)
   carriage.py          # Captive dovetail saddle, gib housing, pinion bore, pawl slot, pan shelf
   pinion_knob.py       # 1-piece 18T spur pinion + bearing journal + fluted knob
-  rack_lock.py         # 3-tooth zero-backlash pawl (`make_rack_lock`, `make_lock_thumb_cap`)
+  rack_lock.py         # Press-fit M4 slide-lock thumbscrew cap (`make_lock_thumb_cap`; legacy `make_rack_lock` unused)
   gib.py               # 45° preload gib strip
   end_stop.py          # Symmetric dual-M3 rail end cap
   pan_tilt.py          # ±15° 2-axis pan/tilt L-knuckle (`make_curved_slot_solid` helper)
@@ -86,7 +86,7 @@ Run both checks after any edit to `params.py`, `parts/*.py`, `assembly.py`, `exp
 # 1. Automated B-rep, H2D bed-fit, multi-pose collision, USB-clearance, FOV & plate-packing tests
 .venv/bin/python -m unittest discover -s tests -v
 
-# 2. Validate and regenerate all 48 single-part deliverables + 7 packed & 8 color-grouped H2D .3mf files
+# 2. Validate and regenerate all 45 single-part deliverables + 7 packed & 8 color-grouped H2D .3mf files
 .venv/bin/python export.py
 ```
 

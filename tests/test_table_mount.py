@@ -9,7 +9,11 @@ import cadquery as cq
 
 import params
 from export import PART_BUILDERS
-from assembly import get_table_mounted_parts, get_table_reference_solids
+from assembly import (
+    get_table_mounted_parts,
+    get_table_reference_solids,
+    get_table_fastener_solids,
+)
 
 
 def _intersection_volume(a: cq.Workplane, b: cq.Workplane) -> float:
@@ -141,25 +145,58 @@ class TestTableSliderMount(unittest.TestCase):
                             f"slide_x={slide_x:.1f}, pan={pan_deg}, tilt={tilt_deg}, t={t_thick:.1f}, h={rail_h}",
                         )
 
-    def test_riser_height_lock_m4x30_stackup(self) -> None:
-        """Verify M4x30 SHCS passed shank-first through lock_thumb_cap engages clamp M4 insert without bottoming out."""
-        screw_len = 30.0
-        washer_t = 0.8
+    def test_riser_m4x25_teks_washer_and_table_fasteners(self) -> None:
+        """Verify 4x M4x25 SHCS + Teks 5/8\" bonded washers clamp risers cleanly and clear rail_table."""
+        # Teks 5/8" (15.875 mm OD) bridges across 9.8 mm riser recess onto the 28 mm flat bar face (+36.5 mm)
+        bearing_per_side = 0.5 * (params.TEKS_WASHER_OD - params.RISER_SLOT_CBORE_D)
+        self.assertGreaterEqual(bearing_per_side, 3.0, "Teks washer does not bridge riser recess cleanly")
+        self.assertLess(params.TEKS_WASHER_OD, params.RISER_WIDTH)
+
         # Riser outer face (+36.5 mm) to clamp spine keyway floor / insert face (+20.5 mm) = 16.0 mm
         riser_to_insert_face = params.RISER_BAR_T + params.CLAMP_KEY_DEPTH  # 16.0 mm
-        for pocket_depth in (4.2, 3.5):  # both already-printed 4.2 mm and updated 3.5 mm caps
-            cap_collar = params.LOCK_THUMB_CAP_H - pocket_depth  # 7.8 mm or 8.5 mm
-            exposed = screw_len - cap_collar - washer_t          # 21.4 mm or 20.7 mm
-            engage = exposed - riser_to_insert_face              # 5.4 mm or 4.7 mm
-            self.assertGreaterEqual(engage, 4.0, f"Insufficient M4 insert engagement ({engage:.1f} mm)")
-            self.assertLessEqual(
-                engage,
-                params.M4_INSERT_DEPTH - 1.5,
-                f"M4x30 bottoms out in {params.M4_INSERT_DEPTH} mm blind clamp insert ({engage:.1f} mm)",
-            )
-            # Cap outer face must also stay clear behind rail_table back face (+51.5 mm)
-            cap_front_y = params.CLAMP_SPINE_OUT_Y + params.RISER_BAR_T + washer_t + params.LOCK_THUMB_CAP_H
-            self.assertLessEqual(cap_front_y, params.RISER_RAIL_BACK_Y - 1.5)
+        for screw_len in (params.RISER_LOCK_SCREW_LEN, 26.0):
+            for washer_t in (params.TEKS_WASHER_T_MIN, params.TEKS_WASHER_T, params.TEKS_WASHER_T_MAX):
+                engage = screw_len - washer_t - riser_to_insert_face
+                self.assertGreaterEqual(
+                    engage,
+                    5.5,
+                    f"Insufficient M4 insert engagement for M4x{screw_len:.0f} ({engage:.2f} mm)",
+                )
+                self.assertLessEqual(
+                    engage,
+                    params.M4_INSERT_DEPTH - 0.7 + 1e-6,
+                    f"M4x{screw_len:.0f} bottoms out in {params.M4_INSERT_DEPTH} mm clamp pocket ({engage:.2f} mm)",
+                )
+                head_front_y = params.CLAMP_SPINE_OUT_Y + params.RISER_BAR_T + washer_t + 4.0
+                self.assertLessEqual(
+                    head_front_y,
+                    params.RISER_RAIL_BACK_Y - 7.5,
+                    f"M4x{screw_len:.0f} head too close behind rail_table ({params.RISER_RAIL_BACK_Y - head_front_y:.2f} mm)",
+                )
+
+        # rail_table to riser stepped head: 4x M4 x 10 mm low-head SHCS (6.0 - 3.2 = 2.8 mm web -> 7.2 mm engage)
+        rail_web = params.RAIL_BACK_T - params.WALL_SCREW_CBORE_DEPTH
+        rail_bolt_engage = 10.0 - rail_web
+        self.assertGreaterEqual(rail_bolt_engage, 6.5)
+        self.assertLessEqual(rail_bolt_engage, params.M4_INSERT_DEPTH - 1.0)
+
+        # 3D boolean clearance of all table fastener solids across drop-down and flip-up riser modes
+        for rail_h, t_thick in ((-140.0, 2.0 * params.IN), (100.0, 0.5 * params.IN)):
+            with self.subTest(rail_height=rail_h):
+                parts = get_table_mounted_parts(slide_x=0.0, table_thickness=t_thick, rail_height=rail_h, locked=True)
+                refs = get_table_reference_solids(slide_x=0.0, table_thickness=t_thick, rail_height=rail_h)
+                fasteners = get_table_fastener_solids(slide_x=0.0, rail_height=rail_h, locked=True)
+                self.assertNotIn("rack_lock", parts)
+                self.assertFalse(any("riser_lock_cap" in k for k in parts))
+                for fkey, fwp in fasteners.items():
+                    for pkey, pwp in parts.items():
+                        self.assertLess(
+                            _intersection_volume(fwp, pwp),
+                            1e-2,
+                            f"Fastener '{fkey}' collides with '{pkey}' at rail_height={rail_h}",
+                        )
+                    self.assertLess(_intersection_volume(fwp, refs["tabletop"]), 1e-2)
+                    self.assertLess(_intersection_volume(fwp, refs["usb_clearance_box"]), 1e-2)
 
     def test_swivel_pad_regular_m8_nut_clearance_retention_and_stackup(self) -> None:
         """Verify regular M8 hex nut (DIN 934 / ISO 4032) spins freely inside clamp_swivel_pad and is retained."""

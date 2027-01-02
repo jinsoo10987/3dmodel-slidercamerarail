@@ -52,7 +52,17 @@ M3_INSERT_DEPTH = 5.5
 M3_CLEAR_D = 3.4
 M3_HEAD_D = 6.2
 M3_HEAD_H = 3.2
-M3_WASHER_D = 9.0  # wide/fender washer for pinion retention
+M3_WASHER_D = 9.0  # legacy M3 fender washer size (replaced by flipped Teks 5/8" bonded washer)
+
+# Teks 5/8" Bonded Sealing Washer (#9/#10, galvanized steel + vulcanized EPDM rubber, e.g. Teks #21270)
+# Used flipped on pinion_knob (steel toward rim, rubber under M3x10 head) and rubber-inward on rear risers.
+TEKS_WASHER_OD = 0.625 * IN   # 15.875 mm (5/8 in)
+TEKS_WASHER_ID = 4.9          # ~4.8-5.0 mm nominal hole for #9/#10 screws
+TEKS_WASHER_STEEL_T = 0.9     # galvanized conical steel backing thickness
+TEKS_WASHER_RUBBER_T = 1.9    # compressed EPDM sealing layer thickness
+TEKS_WASHER_T = TEKS_WASHER_STEEL_T + TEKS_WASHER_RUBBER_T  # 2.8 mm nominal compressed height
+TEKS_WASHER_T_MIN = 2.2       # heavily compressed lower bound for bottom-out checks
+TEKS_WASHER_T_MAX = 3.3       # uncompressed upper bound for min-engagement checks
 
 # M4 hardware & heat-set inserts (Kadrick M4 x 8mm(H): knurl OD 5.5 mm, pilot OD 5.0 mm)
 M4_INSERT_D = 5.1
@@ -183,26 +193,33 @@ PINION_KNOB_RIM_D = 35.0                       # retaining flange dia
 PINION_KNOB_RIM_H = 1.8                        # vertical rim above 2.2 mm 45-deg flare
 PINION_KNOB_H = 9.0                            # fluted grip extending past rim
 PINION_RETAIN_R = 0.5 * PINION_KNOB_RIM_D + 3.8  # 21.3 mm above pinion center
-PINION_RETAIN_WASHER_D = 12.0                  # M3 fender washer / printed cap
+PINION_RETAIN_BOSS_Y = 27.35                     # front face of carriage pinion-retainer boss
+PINION_RETAIN_WASHER_D = TEKS_WASHER_OD          # flipped Teks 5/8" (15.875 mm) bonded sealing washer
+PINION_RETAIN_SCREW_LEN = 10.0                   # M3 x 10 mm SHCS through flipped Teks washer
+PINION_TEKS_RADIAL_SHIFT = 0.8                   # upward +Z shift within 4.9 mm washer ID on M3 shank
 
-# Rack-lock 3-tooth pawl & vertical captive thumbscrew (M4 x 30 mm SHCS + glued M4 hex nut, original carriage!)
-# Centered at 5 * RACK_PITCH so at slide_x = k * RACK_PITCH pawl teeth land dead-center in rack spaces
+# Direct carriage slide-lock screw (M4 x 80 mm fully-threaded SHCS + lock_thumb_cap, no 3-tooth pawl)
+# Carriage pocket geometry preserved to match already-printed parts; screw drops 58.0 mm from +38.0 to -20.0.
 PAWL_X = 5.0 * RACK_PITCH                      # 23.5619 mm
 PAWL_WIDTH = PAWL_TEETH * RACK_PITCH - 0.34    # 13.80 mm
-PAWL_SLOT_WIDTH = PAWL_WIDTH + 2.0 * 0.20      # 14.20 mm tight guide slot
+PAWL_SLOT_WIDTH = PAWL_WIDTH + 2.0 * 0.20      # 14.20 mm carriage slot width
 PAWL_GEAR_Y_MIN = RAIL_BACK_T + 0.5            # 6.5 mm
 PAWL_GEAR_Y_MAX = PAWL_GEAR_Y_MIN + PINION_FACE_WIDTH  # 15.5 mm
-PAWL_FRONT_Y_MAX = 26.5                        # nose projecting through front slot
-PAWL_TOP_Z_LOCKED = 11.0                       # locked top (+11.0 mm) -> +12.90 mm unlocked (0.30 mm below +13.2 carriage ceiling)
-PAWL_LIFT_TRAVEL = 1.90                        # lifts pitch-line teeth (-18.125 mm) to -16.225 mm (+0.40 mm clear of rack tips)
-PAWL_POCKET_TOP_Z = 13.2                       # original printed carriage pawl pocket ceiling (UNCHANGED)
+PAWL_FRONT_Y_MAX = 26.5                        # carriage boss front pocket reference
+PAWL_TOP_Z_LOCKED = 11.0                       # legacy pawl constant
+PAWL_LIFT_TRAVEL = 1.90                        # legacy pawl constant
+PAWL_POCKET_TOP_Z = 13.2                       # printed carriage pocket ceiling
 PAWL_SCREW_Y = 21.5                            # in front of rail (Y > 16.0)
-PAWL_SHANK_NECK_H = 1.25                       # upper retention lip above captured M4 nut (Z_locked = +9.75..+11.00)
-PAWL_NUT_POCKET_W = 9.0                        # clears 8.08 mm across-corners M4 hex nut for free rotation
-PAWL_NUT_POCKET_H = 3.45                       # crisp 0.25 mm axial clearance over 3.20 mm standard M4 hex nut (Z = +6.30..+9.75)
+PAWL_SHANK_NECK_H = 1.25                       # legacy pawl constant
+PAWL_NUT_POCKET_W = 9.0                        # legacy pawl constant
+PAWL_NUT_POCKET_H = 3.45                       # legacy pawl constant
 
 LOCK_THUMB_CAP_D = 20.0
 LOCK_THUMB_CAP_H = 12.0
+LOCK_THUMB_CAP_HEAD_DEPTH = 3.5                # 8.5 mm collar under M4 SHCS head (shank-first)
+SLIDE_LOCK_SCREW_LEN = 80.0                    # M4 x 80 mm fully-threaded SHCS (longer >= 80 mm fine)
+SLIDE_LOCK_POCKET_FLOOR_Z = -RAIL_POCKET_HALF_H  # -20.0 mm (58.0 mm below CARRIAGE_TOP_Z = +38.0)
+SLIDE_LOCK_LIFT_TRAVEL = 2.0                   # ~3 turns unscrewed when unlocked
 
 # ---------------------------------------------------------------------------
 # 2-axis pan/tilt knuckle & direct 1/4"-20 portrait camera cradle
@@ -282,6 +299,7 @@ RISER_SLOT_L_MIN = 36.0
 RISER_SLOT_L_MAX = 260.0
 RISER_SLOT_CBORE_D = 9.8
 RISER_SLOT_CBORE_DEPTH = 3.2
+RISER_LOCK_SCREW_LEN = 25.0  # M4 x 25 mm SHCS + Teks 5/8" bonded sealing washer (no thumb cap)
 RISER_RAIL_BACK_Y = CLAMP_SPINE_OUT_Y + RISER_BAR_T + RISER_HEAD_STANDOFF  # +51.5 mm
 TABLE_RISER_DEFAULT_Z = -140.0  # default drop-down height for tables > 3.6 ft (range -245..+185 mm)
 RISER_OUTER_X = 0.5 * (TABLE_RAIL_LEN - 64.0)  # 116.4405 mm (exact outer rail_table screw X)

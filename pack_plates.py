@@ -33,7 +33,6 @@ SIDE_MOUNT_QUANTITIES: dict[str, int] = {
     "carriage": 1,
     "gib": 1,
     "pinion_knob": 1,
-    "rack_lock": 1,
     "lock_thumb_cap": 1,
     "end_stop": 2,
     "pan_tilt": 1,
@@ -47,8 +46,7 @@ REAR_MOUNT_QUANTITIES: dict[str, int] = {
     "carriage": 1,
     "gib": 1,
     "pinion_knob": 1,
-    "rack_lock": 1,
-    "lock_thumb_cap": 5,  # 1 pawl lock + 4 height-lock knobs
+    "lock_thumb_cap": 1,  # 1 carriage slide lock (risers use M4x25 + Teks 5/8" washers)
     "end_stop": 2,
     "pan_tilt": 1,
     "camera_cradle": 1,
@@ -64,7 +62,6 @@ for _src in (SIDE_MOUNT_QUANTITIES, REAR_MOUNT_QUANTITIES):
 TEST_COUPON_QUANTITIES: dict[str, int] = {
     "test_fit_coupon": 1,
     "gib": 1,
-    "rack_lock": 1,
 }
 
 TPU_PAD_QUANTITIES: dict[str, int] = {
@@ -76,11 +73,6 @@ KADRICK_REPRINT_QUANTITIES: dict[str, int] = {
     "riser": 2,
     "table_clamp": 2,
     "pan_tilt": 2,
-}
-
-PAWL_REPRINT_QUANTITIES: dict[str, int] = {
-    "rack_lock": 2,
-    "lock_thumb_cap": 2,
 }
 
 
@@ -131,12 +123,11 @@ COLOR_PLATE_SPECS: tuple[ColorPlateSpec, ...] = (
     ),
     ColorPlateSpec(
         key="red",
-        title="Red (Rack Locks & Thumb Caps)",
+        title="Red (Slide Lock Thumb Caps)",
         color_hex="#D13338",
         filament_type="PLA",
         quantities={
-            "rack_lock": 2,
-            "lock_thumb_cap": 6,
+            "lock_thumb_cap": 2,
         },
     ),
     ColorPlateSpec(
@@ -808,7 +799,6 @@ def pack_all_plates(
         | set(TEST_COUPON_QUANTITIES)
         | set(TPU_PAD_QUANTITIES)
         | set(KADRICK_REPRINT_QUANTITIES)
-        | set(PAWL_REPRINT_QUANTITIES)
     )
     meshes = {name: _tessellate_part(name, builders[name]) for name in sorted(all_needed)}
 
@@ -819,7 +809,6 @@ def pack_all_plates(
         ("h2d_test_coupon_plate", TEST_COUPON_QUANTITIES),
         ("h2d_tpu_pads_plate", TPU_PAD_QUANTITIES),
         ("h2d_kadrick_reprint_plate", KADRICK_REPRINT_QUANTITIES),
-        ("h2d_pawl_reprint_plate", PAWL_REPRINT_QUANTITIES),
     ]
 
     # Remove stale numbered plates before writing fresh ones
